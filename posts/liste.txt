@@ -1,0 +1,14 @@
+# ════════════════════════════════════════════════════════════════
+#  BLOG YAZI LİSTESİ  ·  blogda ve ana sayfada görünecek yazılar
+# ════════════════════════════════════════════════════════════════
+#  Her satır = posts klasöründeki bir yazı dosyasının adı.
+#
+#  YENİ YAZI:  1) posts/_sablon.md dosyasını kopyala, yeni adla kaydet  (örn. ag-izleme.md)
+#              2) içini doldur (en üstteki başlık, tarih, kategori, özet + yazın)
+#              3) dosyanın adını aşağıya bir satır olarak ekle
+#  Sıra önemli değil, yazılar tarihe göre kendiliğinden dizilir.
+#  Yazıyı geçici gizlemek için satırın başına  #  koy.  Silmek için satırı ve dosyayı sil.
+#  Dosya adı küçük harf, boşluksuz olsun (GitHub büyük/küçük harfe duyarlıdır).
+# ════════════════════════════════════════════════════════════════
+
+ilk-yazi.md

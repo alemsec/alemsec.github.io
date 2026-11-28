@@ -1,0 +1,143 @@
+# alemSecurity
+
+Statik site: GitHub Pages'te çalışır, sunucu ya da derleme gerekmez.
+
+## En sık yapacakların (en kolay yol)
+
+Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyayı aç → kalem simgesi → yaz → *Commit changes*. 1-2 dakikada yayına çıkar. Python, terminal, program gerekmez. Bilgisayarında yapmak istersen aynı dosyaları metin düzenleyicide aç, kaydet, GitHub'a yükle.
+
+| Ne yapacaksın | Hangi dosya | Nasıl |
+|---|---|---|
+| **Link eklemek** | `data/links.js` | Yeni satır: `adres \| görünen ad \| kategori`. Örnek: `tryhackme.com \| TryHackMe \| methodology`. Açıklama ve renk istersen sonra eklersin. Kategori kimliklerini `gateway.html?duzenle` sayfasının en üstünde görürsün. |
+| **Link silmek** | `data/links.js` | Satırı sil (geçici kapatmak için başına `#` koy). |
+| **Blog yazısı eklemek** | `posts/` klasörü + `posts/liste.txt` | 1) `posts/_sablon.md`'yi kopyala, yeni adla kaydet (`ag-izleme.md`). 2) En üstteki başlık, tarih, kategori, özeti doldur; altına yazını yaz. 3) `posts/liste.txt`'ye dosyanın adını bir satır olarak ekle. |
+| **Fotoğraf eklemek** | `posts/` klasörüne yükle | github.com'da `posts` klasörünü aç → *Add file → Upload files* → resmi sürükle (küçük harf, boşluksuz ad: `foto.jpg`). Yazıda tek satır: `![Altta görünecek açıklama](foto.jpg)` |
+| **Video eklemek** | yazının içine | YouTube linkini satırda **tek başına** yapıştır, video olur. Kendi dosyan için (mp4/webm) önce `posts/`'a yükle, yazıya `![açıklama](video.mp4)` yaz. |
+| **Yazıyı değiştirmek** | `posts/<ad>.md` | Aç, düzelt, kaydet. Başlık/tarih/kategori/özet aynı dosyanın en üstünde. |
+| **Yazıyı gizlemek / silmek** | `posts/liste.txt` | Satırın başına `#` koy (gizler) ya da satırı sil. |
+| **Vizyon yazısını değiştirmek** | `sayfalar/vizyon.md` | Düz yazı dosyası, Türkçe. İngilizcesi `sayfalar/vizyon.en.md`. |
+| **Menü, sosyal hesap, kanal** | `data/config.js` | Satır ekle/sil. |
+| **Sitedeki diğer yazılar** | `data/texts.js` | `tr:` ve `en:` içindeki metni değiştir. |
+
+Yazı dosyalarında kullanabileceklerin: `## Başlık`, `- madde`, `**kalın**`, `*eğik*`, `[yazı](https://link)`, `> alıntı`, kod için üç ters tırnak (kod bloğunun sağ üstünde otomatik **Kopyala** düğmesi çıkar; bloğa tıklamak da kodu kopyalar). Enter satırı alta geçirir, boş satır yeni paragraf açar. Yazarken hata varsa `blog.html?duzenle` adresi neyin yanlış olduğunu listeler.
+
+## Klasörler: hangisine dokunacaksın?
+
+```
+index.html  gateway.html  blog.html  vizyon.html  404.html   sayfalar (genelde dokunma)
+data/                                              ← SENİN DOSYALARIN (hepsini buradan düzenlersin)
+  links.js        Gateway linkleri, bir satır = bir link
+  categories.js   Gateway kategorileri
+  texts.js        sitedeki tüm yazılar (TR/EN yan yana) + sorumluluk reddi metni
+  config.js       menü, sosyal hesaplar, Telegram kanalları, blog kategorileri
+assets/                                            ← KOD (dokunma)
+  site.css / site.js      ortak: menü, alt bilgi, dil, arka plan
+  index.* gateway.* blog.* vizyon.*  sayfaya özel stil ve kod
+  md.js                   yazı listesi + markdown (resim, video)
+  icons.js  vendor/       simgeler, markdown kütüphaneleri
+posts/            blog yazıları: liste.txt (hangileri görünsün) + her yazı bir .md + resimler + _sablon.md
+sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
+tools/check_links.py      ölü link kontrolü (isteğe bağlı)
+```
+
+## Bilgisayarında açmak
+
+`index.html`'e çift tıklamak çoğu şeyi gösterir ama blog ve son yazılar çalışmaz (tarayıcı `file://` ile dosya okutmaz). Doğru yol:
+
+- **VS Code:** *Live Server* eklentisini kur → `index.html`'e sağ tık → *Open with Live Server*.
+- **ya da** klasörde `python3 -m http.server 8000` çalıştır → tarayıcıda `http://localhost:8000`.
+
+Değişiklik sonrası **Ctrl+F5**.
+
+## GitHub'a yüklemek
+
+1. github.com → *New repository* (örn. `alemsecurity`), **Public**.
+2. *Add file → Upload files* ile bu klasörün **içindekileri** sürükle (klasörün kendisini değil; `index.html` en üstte olmalı). Gizli `.nojekyll` dosyası da gitsin.
+3. *Settings → Pages → Build and deployment*: Source = *Deploy from a branch*, Branch = `main` / `(root)` → Save.
+4. 1-2 dakika sonra adres: `https://KULLANICIADI.github.io/alemsecurity/`.
+
+Sonradan düzenleme: dosyayı github.com'da aç → kalem simgesi → değiştir → *Commit changes*. Yayına 1-2 dakikada yansır.
+
+**Önemli:** dosya ve klasör adları **küçük harf** kalsın (GitHub büyük/küçük harfe duyarlı). Yollar zaten göreli yazıldı, alt klasör adıyla da çalışır.
+
+## Link eklemek / silmek / "!" açıklamasını değiştirmek
+
+Hepsi `data/links.js` içinde. **Bir satır = bir link:**
+
+```
+adres | görünen ad | TR açıklama | EN açıklama | kategori | renk
+tria.ge | Tria.ge | Ücretsiz sandbox | Free sandbox | malware/sandbox | yesil
+```
+
+- **Ekle:** yeni bir satır yaz (herhangi bir yere, kategoriye göre kendiliğinden dağılır).
+- **Sil:** satırı sil. **Geçici kapat:** satırın başına `#` koy.
+- **"!" yazısını değiştir:** aynı satırın 3. (TR) ve 4. (EN) alanı.
+- **Kategori:** `categories.js` içindeki id. Alt başlık için `malware/sandbox`. Birden fazlası için virgül: `malware,cti`.
+- **Renk (isteğe bağlı):** `sari` ★ favori · `kirmizi` ⚠ canlı zararlı olabilir · `mor` ◆ ileri seviye · `yesil` ● ücretsiz/yeni başlayan. Virgülle birden fazla.
+- Metin içinde `|` ve `` ` `` kullanma.
+- Bozuk satır yalnızca kendini atlatır, sayfa bozulmaz.
+
+**Kolaylaştırıcı:** adresin sonuna `?duzenle` ekle (`gateway.html?duzenle`). Her linkin "!" kutusu yazılabilir olur; düzeltince *Satırı kopyala*, sonra `links.js`'te aynı satırın yerine yapıştır. Açıklaması boş linkler kesikli çerçeveyle görünür, "Eksikleri göster" yalnızca onları listeler. Hatalı satırlar da bu çubukta yazılır. (Bu mod hiçbir şeyi kaydetmez, sadece kopyalanacak metin üretir. Kapatmak için `config.js` → `EDIT_MODE: false`.)
+
+## Kategori eklemek
+
+`data/categories.js` içine bir satır:
+
+```
+id | TR ad | EN ad | TR açıklama | EN açıklama | (isteğe bağlı) TR uyarı notu | EN uyarı notu
+```
+
+Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin üstünde tek satır görünür (Malware'de var).
+
+## Menü, sosyal hesaplar, yazılar
+
+- **Menü:** `config.js` → `NAV`. Sayfa henüz yoksa `soon: true` (menüde "Yakında" olur, 404 vermez). `roadmap.html` şu an böyle; sayfayı yükleyince `soon: true`'yu sil.
+- **Vizyon sayfası:** `sayfalar/vizyon.md` (Türkçe), `sayfalar/vizyon.en.md` (İngilizce). Düz yazı dosyası; `# başlık`, `## ara başlık`, paragraf, `> alıntı`. `- **Başlık.** açıklama` biçimindeki maddeler kart olur.
+- **Sosyal hesaplar / kanallar:** `config.js` → `SOCIAL`, `CHANNELS`. Bir satır = bir buton.
+- **Sitedeki yazılar:** `texts.js`. `"anahtar": { tr: "…", en: "…" }`.
+- **Sorumluluk reddi:** sayfa altındaki "Sorumluluk reddi" bağlantısı açar; metni `texts.js` içindeki `legal.*` satırları.
+- **Blog yazısı:** aşağıdaki "Blog yazısı eklemek" bölümüne bak.
+- **"Yaptıklarım", e-posta, PGP:** `config.js` → `PROOF`, `CONTACT`. Boşsa görünmez.
+
+## Blog yazısı eklemek
+
+1. `posts/_sablon.md` dosyasını kopyala, yeni adla kaydet: `posts/ag-izleme.md` (küçük harf, boşluksuz, `.md` ile biter).
+2. Dosyanın en üstündeki `---` arası bloğu doldur:
+
+   ```
+   ---
+   baslik: Arch'ta ağ izleme
+   tarih: 2026-11-28
+   kategori: linux
+   ozet: Listede görünen kısa özet.
+   ---
+   ```
+   İngilizce başlık/özet istersen `baslik-en:` ve `ozet-en:` satırları ekle (boşsa Türkçesi görünür). Kategori: `malware`, `cti`, `linux`, `gizlilik`, `genel` (`data/config.js` → `BLOG_CATEGORIES`).
+3. Bloğun altına yazını yaz.
+4. `posts/liste.txt` dosyasına dosyanın adını bir satır olarak ekle: `ag-izleme.md`. **Bu satır yoksa yazı görünmez.**
+
+Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıyı gösterir.
+
+- **Fotoğraf:** resmi `posts/` klasörüne yükle, yazıda `![açıklama](foto.jpg)`. Açıklama resmin altında yazı olarak görünür. Büyük fotoğrafları küçült (500 KB altı iyi olur), sayfa hızlı açılsın.
+- **YouTube:** linki satırda tek başına yapıştır. Belirli saniyeden başlasın istersen `?t=90` gibi eklenmiş link de çalışır.
+- **Kendi video dosyan:** `posts/`'a yükle, `![açıklama](video.mp4)`.
+- **Gizlemek/silmek:** `liste.txt`'de satırın başına `#` koy ya da satırı sil.
+- **Hata bulmak:** `blog.html?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
+- Yazıyı yerelde görmek için siteyi sunucuyla aç (yukarıdaki "Bilgisayarında açmak"); çift tıklayınca blog `file://` ile çalışmaz. GitHub'da sorun olmaz.
+
+## Ölü link kontrolü (isteğe bağlı)
+
+Klasörde: `python3 tools/check_links.py` → sorunlular `link-raporu.txt`'e yazılır. `403`/`429`, sitenin botları engellemesidir, ölü demek değildir.
+
+## Yayından önce son kontrol
+
+- [ ] `config.js`'te GitHub, LinkedIn, Signal vb. adresleri doğru mu?
+- [ ] Olmayan sayfa (`roadmap.html`) `soon: true` mu?
+- [ ] `sayfalar/vizyon.md` metni senin istediğin gibi mi?
+- [ ] `blog.html?duzenle` açınca "sorun yok ✓" yazıyor mu?
+- [ ] `404.html` içinde "Proje sayfasıysa" notunu okudun mu? (`kullaniciadi.github.io/repo` ise `href="/repo/"` yap.)
+- [ ] Telefonda aç: menü (☰), kategoriler, "!" kutuları, Sorumluluk reddi.
+
+## Lisanslar
+
+`assets/vendor/`: marked (MIT) ve DOMPurify (MPL-2.0 / Apache-2.0), blog yazılarını güvenle göstermek için yerel kopya.

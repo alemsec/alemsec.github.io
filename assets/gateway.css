@@ -1,0 +1,182 @@
+/* ═══════════════════════════════════════════════════════════════════
+   alemSecurity · GATEWAY STİLİ  (sadece gateway.html)
+   Ortak parçalar (menü, alt bilgi, düğmeler) site.css'te.
+   İçindekiler: 1 Sayfa · 2 Panel · 3 Kategori kartları · 4 Link satırı ve "!" ·
+   5 Renk etiketleri · 6 Arama · 7 Uyarı notu · 8 Düzenleme modu · 9 Geçit penceresi · 10 Mobil
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Sayfa ── */
+main.wide{max-width:1120px}           /* Gateway paneli ana sayfadan biraz geniş; menü çubuğu aynı kalır */
+main>section{border-top:0;padding:44px 0 48px}
+.p{color:var(--blue)}.g{color:var(--gold)}
+
+/* ── 2. Panel (üst çubuk + yan menü + sonuçlar) ── */
+.panel{border:1px solid rgba(201,164,92,.28);border-radius:10px;background:rgba(8,20,42,.8);box-shadow:0 0 40px rgba(201,164,92,.07),0 0 60px rgba(46,168,255,.06)}
+.pbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(201,164,92,.22);border-radius:10px 10px 0 0;font-family:var(--mono);font-size:.82rem;color:var(--mute)}
+.pbar .clock{margin-left:auto;color:var(--blue)}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 8px #3ddc97;animation:dotp 3.4s ease-in-out infinite}
+@keyframes dotp{0%,100%{opacity:1}50%{opacity:.4}}
+.pbody{display:grid;grid-template-columns:230px 1fr;border-radius:0 0 10px 10px}
+.side{min-width:0;padding:16px;border-right:1px solid var(--line);border-radius:0 0 0 10px;display:flex;flex-direction:column;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{border:1px solid var(--line);border-radius:6px;padding:8px 2px}
+.stats b{display:block;font-family:var(--mono);font-size:1.25rem;color:var(--gold)}
+.stats small{color:var(--mute);font-size:.72rem}
+.cats{display:flex;flex-direction:column;gap:6px}
+.cats button{font:inherit;text-align:left;background:none;color:var(--mute);border:1px solid transparent;border-radius:6px;padding:8px 10px;cursor:pointer;font-family:var(--mono);font-size:.86rem;transition:.15s}
+.cats button:hover{color:var(--text);border-color:var(--line)}
+.cats button[aria-pressed=true]{color:var(--gold);border-color:rgba(201,164,92,.6);background:rgba(201,164,92,.08)}
+.gate{cursor:pointer;font:inherit;font-weight:600;margin-top:auto}
+.pmain{min-width:0;padding:16px}
+.cnt{font:.8rem var(--mono);color:var(--mute);margin:0 0 10px}
+
+/* ── 3. Kategori kartları ve kategori içi başlıklar ── */
+.cg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.cc{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);transition:.15s}
+.cc:hover{border-color:rgba(201,164,92,.6);box-shadow:0 0 16px rgba(201,164,92,.14)}
+.cc h3{margin:0;font-size:1rem}
+.cc .n{font:.76rem var(--mono);color:var(--gold)}
+.cc p{margin:8px 0 0;color:var(--mute);font-size:.86rem}
+.cc .cid{display:none}
+.edit .cc .cid{display:inline-block;margin-left:8px;padding:0 6px;border:1px dashed rgba(255,77,109,.6);border-radius:4px;color:#ff4d6d;font:.7rem var(--mono)}
+.ct{margin:0 0 4px;font-size:1.15rem}
+.ct i,.grp h4 i{color:var(--gold);font-style:normal;font-size:.8rem}
+.cd{margin:0 0 6px;color:var(--mute);font-size:.9rem}
+.grp{margin-bottom:30px}.grp:last-child{margin-bottom:0}
+.grp h4{margin:16px 0 8px;font:700 .86rem var(--mono);color:var(--gold)}
+.bk{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:0 14px;min-height:40px;font:600 .82rem var(--mono);color:var(--glow);background:rgba(46,168,255,.08);border:1px solid rgba(46,168,255,.35);border-radius:8px;cursor:pointer}
+.bk:hover{background:rgba(46,168,255,.14)}
+
+/* ── 4. Link satırı ve "!" açıklaması ── */
+.rg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr))}
+.it{position:relative;display:flex;align-items:flex-start;border:1px solid var(--line);border-radius:6px;background:rgba(8,20,42,.55);box-shadow:inset 2px 0 0 var(--c,transparent);transition:background .15s,border-color .15s}
+.it:hover{border-color:rgba(127,151,181,.45);background:color-mix(in srgb,var(--c,#7f97b5) 8%,rgba(8,20,42,.55))}
+.it>a{flex:1;min-width:0;display:block;padding:10px 11px}
+.it b{display:flex;align-items:center;gap:7px;font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+.it small{display:block;margin-top:2px;color:var(--mute);font-size:.82rem;overflow-wrap:anywhere}
+.it .tgi{width:14px;height:14px}
+.it>a:hover .tgi{fill:#8ec5ee}
+.mk{display:inline-flex;margin-left:3px;color:var(--c);font-size:0;line-height:0}
+.mk svg,.lg svg{width:12px;height:12px;fill:currentColor;display:block}
+.ib{flex:none;width:28px;height:28px;margin:9px 8px 0 0;border-radius:50%;border:1px solid rgba(201,164,92,.5);background:none;color:var(--gold);font:700 .78rem var(--mono);cursor:pointer;opacity:.4;transition:opacity .15s}
+.it:hover .ib,.it:focus-within .ib,.it.open .ib{opacity:1}
+.tip{display:none;position:absolute;right:6px;top:100%;z-index:6;margin-top:4px;max-width:min(260px,80vw);padding:7px 10px;background:#0b1830;border:1px solid rgba(127,151,181,.38);border-radius:6px;font-size:.8rem;color:var(--text);box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.tip.up{top:auto;bottom:100%;margin:0 0 4px}
+.it:hover .tip,.it.open .tip,.ib:focus-visible+.tip{display:block}
+@media(hover:none){
+  .ib{opacity:1;width:36px;height:36px;margin:5px 6px 0 0}
+  .it:hover .tip{display:none}.it.open .tip{display:block}
+}
+@media(hover:hover){.cc:hover{transform:translateY(-2px)}}
+
+/* ── 5. Renk etiketleri (üstteki filtre şeridi) ── */
+.legend{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin:0 0 12px;padding:2px 0;overflow-x:auto;scrollbar-width:none;font-family:var(--mono);font-size:.8rem;color:var(--mute)}
+.legend::-webkit-scrollbar{display:none}
+.lg{flex:none;display:inline-flex;align-items:center;gap:7px;font:500 .76rem var(--mono);color:var(--mute);background:rgba(8,20,42,.6);border:1px solid var(--line);border-radius:6px;padding:0 11px;min-height:34px;white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.lg i{display:inline-flex;font-style:normal;color:var(--c)}
+.lg:hover{color:var(--text);border-color:color-mix(in srgb,var(--c,#7f97b5) 55%,transparent)}
+.lg[aria-pressed=true]{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.lg.frz{cursor:default;user-select:none}
+.lg.frz:hover{color:var(--mute);border-color:var(--line);background:rgba(8,20,42,.6)}
+
+/* ── 6. Arama kutusu ── */
+#q{width:100%;padding:11px 14px 11px 42px;margin-bottom:14px;border-radius:6px;border:1px solid var(--line);color:var(--text);font-family:var(--mono);font-size:.9rem;
+  background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237f97b5' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center}
+#q:focus{outline:none;border-color:var(--gold);box-shadow:0 0 14px rgba(201,164,92,.25)}
+#q::placeholder{color:#5f7894;opacity:1;transition:opacity .3s}
+#q.po::placeholder{opacity:0}
+
+/* ── 7. Kategori uyarı notu (categories.js'te doluysa görünür) ── */
+.cw{display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;padding:9px 12px;border:1px solid rgba(229,100,111,.3);border-left:3px solid #e5646f;border-radius:6px;background:rgba(229,100,111,.07);color:#e3c2c6;font-size:.85rem;line-height:1.5}
+.cw svg{flex:none;width:15px;height:15px;margin-top:3px;fill:#e5646f}
+
+/* ── 8. Düzenleme modu (gateway.html?duzenle) ── */
+.eb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px dashed rgba(255,77,109,.6);border-radius:8px;font:.8rem var(--mono);color:var(--mute)}
+.eb[hidden]{display:none}
+.eb b{color:#ff4d6d}
+.eb .lg{--c:#ff4d6d}
+.eb ul{flex:1 0 100%;margin:4px 0 0;padding-left:18px;color:#ff9aab}
+.eb .ebk{flex:1 0 100%;line-height:1.9}
+.eb .ebk code{padding:1px 6px;border:1px solid var(--line);border-radius:4px;color:var(--text);font:inherit}
+.add{display:block;width:100%;margin:10px 0 0;padding:12px;border:1px dashed rgba(201,164,92,.6);border-radius:6px;background:none;color:var(--gold);font:.82rem var(--mono);cursor:pointer;transition:background .15s}
+.add:hover,.add:focus-visible{background:rgba(201,164,92,.08)}
+.it.miss{border-style:dashed}
+.it.miss .ib{border:1px dashed #ff4d6d;color:#ff4d6d;opacity:1}
+.tip.ed{min-width:min(290px,80vw)}
+.tip.ed label{display:grid;grid-template-columns:24px 1fr;gap:6px;align-items:center;margin:0 0 6px;font:.7rem var(--mono);color:var(--mute)}
+.tip.ed input{min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--text);font:.82rem var(--sans)}
+.tip.ed input:focus{outline:none;border-color:var(--blue)}
+.tip.ed .ed-cp{width:100%;min-height:36px;margin-top:2px;border:1px dashed rgba(201,164,92,.6);border-radius:6px;background:none;color:var(--gold);font:.78rem var(--mono);cursor:pointer}
+.tip.ed small{display:block;margin-top:6px;color:var(--mute);font-size:.7rem}
+.edit .it:focus-within .tip.ed{display:block}
+
+/* ── 9. Yukarı çık düğmesi, geçit (overlay) penceresi, sonuç animasyonu ── */
+.up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(160,190,230,.25);background:rgba(10,20,40,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--glow);font-size:0;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .3s,transform .3s,border-color .2s,box-shadow .2s}
+.up.on{opacity:1;pointer-events:auto;transform:none}
+.up:hover{border-color:rgba(76,195,255,.6);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(46,168,255,.3)}
+.up svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-2.5px)}}
+
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;background:rgba(5,11,23,.93);overflow:auto;overscroll-behavior:contain}
+.ov[hidden],.ov [hidden]{display:none}
+.ov .term{width:min(520px,90vw)}
+.ov .row{display:flex;gap:12px}
+.ov .btn{min-height:46px}
+
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#res.anim .cc,#res.anim .it,#res.anim .ct,#res.anim .cd,#res.anim .cw,#res.anim .grp h4,#res.anim .bk{animation:rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n,0)*32ms)}
+@media(prefers-reduced-motion:reduce){.dot,.up svg{animation:none!important}}
+
+/* ── 10. Mobil (≤720px): tek sütun, büyük dokunma alanları, kutu içinde kutu yok ── */
+@media(max-width:720px){
+  main>section{padding:44px 0 28px}
+  .sub{font-size:.92rem}
+  .pbody{display:flex;flex-direction:column}
+  .side{display:contents}
+  .stats,.pbar .clock{display:none}
+  .pbar{flex-wrap:wrap;padding:9px 12px;font-size:.78rem}
+  .cats{order:1;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0;padding:12px 12px 10px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cats::-webkit-scrollbar{display:none}
+  .cats button{flex:none;white-space:nowrap;min-height:40px;padding:0 14px;font-size:.82rem;border-color:var(--line);border-radius:999px}
+  body.gw-ov .cats{display:none}                      /* kategori kartları zaten menü; aynı listeyi iki kez gösterme */
+  .pmain{order:2;padding:12px;display:flex;flex-direction:column}
+  .pmain>.eb{order:0}
+  .pmain>#q{order:1;margin-bottom:10px}               /* önce arama, sonra etiketler */
+  .pmain>.legend{order:2;flex-wrap:wrap;overflow:visible;margin:0 0 14px;padding:0}
+  .pmain>.res{order:3}
+  .pmain>noscript{order:4}
+  .legend .lg{min-height:34px;padding:0 10px;font-size:.72rem}
+  body.gw-ov .legend .frz{display:none}               /* ⚠ ◆ ● açıklamaları sadece linkler görünürken anlamlı */
+  .gate{order:3;margin:0 12px 14px;width:calc(100% - 24px);min-height:48px}
+  #q{min-height:48px;border-radius:12px;font-size:16px}
+  .cg{gap:10px}
+  .cc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;padding:14px 16px;border-radius:12px;
+    border-color:rgba(127,151,181,.16);background:linear-gradient(180deg,rgba(11,27,54,.72),rgba(6,14,30,.72))}
+  .cc h3{font-size:1.02rem;line-height:1.3}
+  .cc .n{display:inline;padding:0;border:0;font-size:.74rem;white-space:nowrap}
+  .cc .n::after{content:"›";margin-left:8px;font-size:1.3rem;line-height:1;vertical-align:-2px;color:var(--gold)}
+  .cc p{grid-column:1/-1;margin:6px 0 0;font-size:.86rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cc:active{border-color:rgba(201,164,92,.5);background:rgba(201,164,92,.07)}
+  .ct{font-size:1.15rem}
+  .grp h4{margin:18px 0 8px}
+  .rg{grid-template-columns:minmax(0,1fr);gap:8px}
+  .it{flex-wrap:wrap;align-items:center;min-height:56px;border-radius:10px;border-color:rgba(127,151,181,.16)}
+  .it>a{min-height:56px;display:flex;flex-direction:column;justify-content:center;padding:10px 12px}
+  .it b{font-size:.95rem}
+  .it:active{background:color-mix(in srgb,var(--c,#7f97b5) 14%,rgba(8,20,42,.55))}
+  .ib{width:38px;height:38px;margin:0 8px 0 0;opacity:1}
+  .tip{position:static;flex:1 0 100%;max-width:none;margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 10px 10px;background:color-mix(in srgb,var(--c,#c9a45c) 7%,transparent);padding:9px 12px;box-shadow:none;font-size:.84rem}
+  .ov .row{flex-wrap:wrap;justify-content:center}
+}
+@media(max-width:560px){
+  main>section{padding:44px 0 20px}
+  section>.sub{display:none}
+  section>h2{font-size:1.35rem}
+  /* dış panel kutusu kalkar: kartlar doğrudan sayfada durur, kenarlarda daha çok yer kalır */
+  .panel{border:0;border-radius:0;background:none;box-shadow:none}
+  .pbar{margin:0 0 12px;border:1px solid rgba(201,164,92,.22);border-radius:10px;background:rgba(8,20,42,.55)}
+  .cats{padding:0 0 12px;border-bottom:0}
+  .pmain{padding:0}
+  .gate{margin:8px 0 0;width:100%}
+}
+@media(min-width:721px){.up{display:grid}}

@@ -1,0 +1,94 @@
+/* ════════════════════════════════════════════════════════════════
+   SİTE AYARLARI  ·  menü, sosyal hesaplar, kanallar, yazı/proje listesi
+   ════════════════════════════════════════════════════════════════
+   Bu dosya SENİN dosyan: burada yaptığın her değişiklik iki sayfaya
+   (ana sayfa + gateway) birden yansır. Kod dosyalarına (assets/) dokunma.
+
+   Kural: her satır virgülle biter, tırnaklar " ile açılıp kapanır.
+   Kaydettikten sonra tarayıcıda Ctrl+F5 (mobilde sayfayı yenile).
+   ════════════════════════════════════════════════════════════════ */
+window.SITE_CONFIG = {
+
+  name: "alemSecurity",
+
+  /* ── ÜST MENÜ ──────────────────────────────────────────────────
+     k    : data/texts.js içindeki metin anahtarı (TR/EN yazı orada)
+     href : gidilecek adres
+     page : sayfa kimliği (o sayfadayken menüde altın renkli görünür)
+     soon : true yaparsan "Yakında" olur ve tıklanmaz (sayfayı yükleyince bu ifadeyi sil;
+            yoksa GitHub'da 404 hatası verir)
+     Menüden bir öğeyi kaldırmak için satırı sil, sırayı değiştirmek için yerlerini değiştir. */
+  NAV: [
+    { k: "nav.about",   href: "index.html#hakkimda" },
+    { k: "nav.vision",  href: "vizyon.html",  page: "vision" },
+    { k: "nav.blog",    href: "blog.html",    page: "blog" },
+    { k: "nav.roadmap", href: "roadmap.html", page: "roadmap", soon: true },
+    { k: "nav.gateway", href: "gateway.html", page: "gateway" },
+    { k: "nav.contact", href: "index.html#iletisim" }
+  ],
+
+  /* ── SOSYAL HESAPLAR ───────────────────────────────────────────
+     id     : simge adı (assets/icons.js içinde: tg li md sg xx ig gh)
+     name   : butonda görünen ad
+     url    : adres
+     sub    : altındaki küçük yazı (düz metin)   — ya da —
+     subKey : altındaki yazı için texts.js anahtarı (TR/EN çeviri istersen)
+     color  : marka rengi,  glow: parlama şiddeti (0-1)
+     where  : "contact" = İletişim bölümü,  "footer" = sayfa altı          */
+  SOCIAL: [
+    { id: "tg", name: "Telegram",  url: "https://t.me/Muhterizim",
+      sub: "âlem🌙 #AFK", color: "#26A5E4", glow: 0.40, where: "contact" },
+    { id: "li", name: "LinkedIn",  url: "https://www.linkedin.com/in/kaptan-%C4%B1-derya-3305a728b",
+      subKey: "soc.li", color: "#0A66C2", glow: 0.55, where: "contact" },
+    { id: "md", name: "Medium",    url: "https://medium.com/@Alemsec",
+      subKey: "soc.md", color: "#F0F6FC", glow: 0.22, where: "contact" },
+    { id: "sg", name: "Signal",    url: "https://signal.me/#eu/qmLaUszmiZDl92x0Z0GUwWTdyHJuGOgJR5Gw7Id3sZVxQmohqcNED6Wkvpp5M9fL",
+      subKey: "soc.sg", color: "#3A76F0", glow: 0.50, where: "contact" },
+    { id: "xx", name: "X",         url: "https://x.com/alems3c",
+      color: "#F0F6FC", glow: 0.22, where: "contact" },
+    { id: "ig", name: "Instagram", url: "https://www.instagram.com/alem.cve",
+      color: "#E1306C", glow: 0.50, where: "contact" },
+    { id: "gh", name: "GitHub",    url: "https://github.com/alemsec",
+      subKey: "soc.gh", color: "#F0F6FC", glow: 0.22, where: "footer" }
+  ],
+
+  /* ── TELEGRAM KANALLARI (ana sayfada "Telegram'da" satırı) ─────
+     name   : görünen ad   — ya da —   nameKey : texts.js anahtarı      */
+  CHANNELS: [
+    { name: "alem Security",  url: "https://t.me/alemsec" },
+    { name: "faydalikaynak",  url: "https://t.me/faydalikaynak" },
+    { nameKey: "library",     url: "https://t.me/+pktnOi5D6uIzYzZk" }
+  ],
+
+  /* Gateway sayfasındaki "Kanala geç" düğmesinin açtığı kanal */
+  GATEWAY_CHANNEL: "https://t.me/faydalikaynak",
+
+  /* ── BLOG KATEGORİLERİ (blog.html'deki filtre düğmeleri) ───────
+     Yeni kategori = yeni satır. id, posts/index.json içindeki "category" ile aynı olmalı. */
+  BLOG_CATEGORIES: [
+    { id: "malware",  name: { tr: "Malware",  en: "Malware" } },
+    { id: "cti",      name: { tr: "CTI",      en: "CTI" } },
+    { id: "linux",    name: { tr: "Linux",    en: "Linux" } },
+    { id: "gizlilik", name: { tr: "Gizlilik", en: "Privacy" } },
+    { id: "genel",    name: { tr: "Genel",    en: "General" } }
+  ],
+
+  /* ── SON YAZILAR ───────────────────────────────────────────────
+     Ana sayfa bu dosyadan okur: posts/index.json  (yazı yoksa bölüm gizli kalır) */
+  POSTS_URL: "posts/index.json",
+
+  /* ── "YAPTIKLARIM" (boşsa bölüm hiç görünmez) ──────────────────
+     p projeler · w write-up · c CTF/HTB · s sertifikalar
+     öğe: { t: "Başlık", u: "https://…", d: { tr: "kısa not", en: "short note" } }
+     (u ve d isteğe bağlı)  Örnek:
+       p: [ { t: "Proje adı", u: "https://github.com/alemsec/proje", d: { tr: "Ne işe yarar", en: "What it does" } } ]   */
+  PROOF: { p: [], w: [], c: [], s: [] },
+
+  /* ── E-POSTA / PGP (boşsa görünmez) ──────────────────────────── */
+  CONTACT: { email: "", pgp: "", pgpUrl: "" },
+
+  /* Gateway'de adrese ?duzenle ekleyince açılan düzenleme modu.
+     Sadece kopyalanacak satır üretir, sunucuya hiçbir şey kaydetmez.
+     Herkese kapatmak istersen false yap. */
+  EDIT_MODE: true
+};

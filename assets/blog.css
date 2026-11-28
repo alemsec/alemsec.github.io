@@ -1,0 +1,55 @@
+/* ═══════════════════════════════════════════════════════════════════
+   alemSecurity · BLOG STİLİ  (sadece blog.html)
+   Kartlar, menü, alt bilgi site.css'te.
+   ═══════════════════════════════════════════════════════════════════ */
+.bh{padding:44px 0 8px;text-align:left}
+.bh h1{margin:0;font-size:clamp(2rem,7vw,3rem);line-height:1.05;letter-spacing:-1px}
+.bh .lead{margin:10px 0 0;max-width:560px;color:var(--mute);font-size:1.05rem}
+#q{width:100%;margin:14px 0;padding:11px 14px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-family:var(--mono);font-size:.9rem}
+#q:focus{outline:none;border-color:var(--gold);box-shadow:0 0 14px rgba(201,164,92,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips button{font:inherit;font-family:var(--mono);font-size:.86rem;color:var(--mute);background:none;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:40px;cursor:pointer;transition:.15s}
+.chips button:hover{color:var(--text)}
+.chips button[aria-pressed=true]{color:var(--gold);border-color:rgba(201,164,92,.6);background:rgba(201,164,92,.08)}
+#plist{margin-bottom:56px}
+.back{display:inline-block;margin:36px 0 12px;padding:8px 0;color:var(--glow);font-family:var(--mono);font-size:.9rem}
+.back:hover{color:var(--gold)}
+#ptitle{margin:0;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.15}
+.meta{margin:6px 0 22px;color:var(--mute);font-family:var(--mono);font-size:.85rem}
+.md{padding-bottom:64px;overflow-wrap:anywhere}
+.md h2,.md h3{display:block;margin:1.6em 0 .4em}
+.md h2::before{display:none}
+.md a{color:var(--glow);text-decoration:underline}
+.md img{max-width:100%;height:auto}
+.md blockquote{margin:1em 0;padding:2px 16px;border-left:2px solid var(--gold);color:var(--mute)}
+.md code{font-family:var(--mono);background:rgba(46,168,255,.1);padding:2px 6px;border-radius:4px;font-size:.88em}
+.md pre{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.md table{display:block;overflow-x:auto;border-collapse:collapse}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px}
+@media(max-width:720px){
+  .bh{padding-top:28px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 18px;padding:0 16px 4px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none}
+  #q{font-size:16px;min-height:44px}
+}
+
+/* ── Yazı sayfası ──────────────────────────────────────────────────
+   Parıltı/ızgara (.phero), altın yan çizgiler (.rails) ve soluk ağ
+   çizgileri site.css'te "10. Okuma sayfaları" bölümünde.
+   Burada sadece blog'a özel parçalar: ortalanmış yazı sütunu ve
+   üstteki okuma ilerleme çizgisi (.rp).                                */
+#post{max-width:760px;margin-inline:auto}
+.rp{position:fixed;top:0;left:0;right:0;height:3px;z-index:16;pointer-events:none;opacity:0;transition:opacity .3s}
+body.is-read .rp{opacity:1}
+.rp i{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--gold),var(--glow));box-shadow:0 0 12px rgba(76,195,255,.55)}
+.md pre{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
+@media(prefers-reduced-motion:reduce){.rp{transition:none}}
+
+/* düzenleme modu (blog.html?duzenle): yazı sorunlarını listeler */
+.bwarn{grid-column:1/-1;padding:12px 16px;border:1px dashed rgba(201,164,92,.5);border-radius:8px;background:rgba(201,164,92,.06);font:.85rem var(--mono);color:var(--mute)}
+.bwarn b{color:var(--gold)}
+.bwarn ul{margin:8px 0 0;padding-left:18px;color:#e5a0a6}
+.bwarn small{display:block;margin-top:8px}

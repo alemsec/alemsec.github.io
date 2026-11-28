@@ -1,0 +1,106 @@
+/* ═══════════════════════════════════════════════════════════════════
+   alemSecurity · ANA SAYFA KODU  (sadece index.html)
+   Terminal animasyonu, iletişim butonları, son yazılar, "yaptıklarım".
+   Metinler: data/texts.js · hesaplar ve listeler: data/config.js
+   ═══════════════════════════════════════════════════════════════════ */
+(function () {
+"use strict";
+const { $, esc, T, pick } = Site;
+const C = Site.config;
+
+/* güvenli adres süzgeci: sadece http(s), mailto ve site içi yollar */
+const okU = u => (/^(https?:\/\/|mailto:)/i.test(u) || /^[\w.\/%-]+(\?[\w=&%.-]*)?$/.test(u)) ? u : "";
+
+/* ── İletişim butonları + Telegram kanalları (data/config.js) ── */
+$("#contact-soc").innerHTML = (C.SOCIAL || []).filter(s => s.where !== "footer").map(Site.socialHTML).join("");
+$(".tgrow").insertAdjacentHTML("beforeend", (C.CHANNELS || []).map(c =>
+  '<a href="' + esc(c.url) + '" target="_blank" rel="noopener"><svg class="tgi" aria-hidden="true"><use href="#tg"/></svg>' +
+  (c.nameKey ? '<span data-i18n="' + esc(c.nameKey) + '"></span>' : esc(c.name)) + "</a>").join(""));
+
+/* ── Hero terminali ── */
+const term = $("#t");
+const P1 = '<span class="kf">┌──(</span><span class="ku">alem㉿arch</span><span class="kf">)-[</span><span class="kp">~</span><span class="kf">]</span>\n';
+const P2 = '<span class="kf">└─</span><span class="kd">$</span> ';
+const PR = P1 + P2;
+const gh = (C.SOCIAL || []).find(s => s.id === "gh");
+const LK = [["blog", "blog.html", "#e0b45a"], ["gateway", "gateway.html", "#e0b45a"]].concat(gh ? [["github", gh.url, "#F0F6FC"]] : []);
+const lkHTML = () => LK.map(([n, u, c]) => '<a class="lk" style="color:' + c + '" href="' + u + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" + n + "</a>").join("  ");
+const SCRIPT = () => [
+  { cmd: "whoami", out: esc(T("term.who")) },
+  { cmd: "ls ~/links", out: lkHTML() },
+  { cmd: T("term.contact"), link: "#iletisim" }
+];
+const st = { i: 0, n: 0, done: false };
+function drawTerm() {
+  let h = "";
+  SCRIPT().forEach((it, k) => {
+    if (!st.done && k > st.i) return;
+    const typing = !st.done && k === st.i, c = typing ? it.cmd.slice(0, st.n) : it.cmd;
+    const ready = !typing || st.n >= it.cmd.length;
+    h += PR + (it.link && ready ? '<a class="tlink" href="' + it.link + '">' + esc(c) + "</a>" : esc(c)) + (typing ? '<span class="cur"></span>' : "") + "\n";
+    if (!typing && it.out) h += it.out + "\n";
+  });
+  if (st.done) h += PR + '<span class="cur"></span>';
+  term.innerHTML = h;
+}
+function stepTerm() {
+  const S = SCRIPT(), it = S[st.i];
+  if (st.n < it.cmd.length) { st.n++; drawTerm(); setTimeout(stepTerm, 60 + Math.random() * 55); return; }
+  drawTerm();
+  setTimeout(() => {
+    if (st.i < S.length - 1) { st.i++; st.n = 0; drawTerm(); setTimeout(stepTerm, 320); }
+    else { st.done = true; drawTerm(); }
+  }, it.out ? 450 : 250);
+}
+
+/* ── "Yaptıklarım", son yazılar, e-posta ── */
+let POSTS = [];
+function renderExtras() {
+  const PROOF = C.PROOF || {}, CONTACT = C.CONTACT || {};
+  let h = "";
+  [["p", "proof.p"], ["w", "proof.w"], ["c", "proof.c"], ["s", "proof.s"]].forEach(([k, tk]) => {
+    const a = PROOF[k] || [];
+    if (!a.length) return;
+    h += '<div class="pg"><h4>' + esc(T(tk)) + '</h4><div class="grid">' + a.map(x => {
+      const u = okU(x.u || ""), d = pick(x.d);
+      return (u ? '<a class="card" href="' + esc(u) + '" target="_blank" rel="noopener">' : '<div class="card">') + "<h3>" + esc(x.t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
+    }).join("") + "</div></div>";
+  });
+  const pr = $("#proof");
+  pr.hidden = !h;
+  pr.innerHTML = h ? "<h3>" + esc(T("proof.h")) + "</h3>" + h : "";
+
+  const ps = $("#yazilar");
+  ps.hidden = !POSTS.length;
+  $("#plist").innerHTML = POSTS.map(p => {
+    const u = okU(p.url || p.link || ""), t = pick(p.title || p.baslik), d = pick(p.summary || p.ozet), dt = String(p.date || p.tarih || "");
+    return (u ? '<a class="card" href="' + esc(u) + '"' + (/^http/i.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" : '<div class="card">') +
+      (dt ? '<div class="h">' + esc(dt) + "</div>" : "") + "<h3>" + esc(t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
+  }).join("");
+
+  let m = "";
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CONTACT.email || "")) m += "<div><small>" + esc(T("mail.e")) + '</small><a href="mailto:' + esc(CONTACT.email) + '">' + esc(CONTACT.email) + "</a></div>";
+  if (CONTACT.pgp) {
+    const ku = okU(CONTACT.pgpUrl || "");
+    m += "<div><small>" + esc(T("mail.p")) + "</small><code>" + esc(CONTACT.pgp) + "</code>" + (ku ? ' <a href="' + esc(ku) + '" target="_blank" rel="noopener">' + esc(T("mail.k")) + "</a>" : "") + "</div>";
+  }
+  const mb = $("#mailbox");
+  mb.hidden = !m;
+  mb.innerHTML = m;
+}
+/* son yazılar: posts/liste.txt'deki yazıların başlıklarını assets/md.js okur (burada yüklenir) */
+if (typeof fetch === "function") {
+  const ms = document.createElement("script");
+  ms.src = "assets/md.js";
+  ms.onload = () => Site.loadPosts().then(r => {
+    POSTS = r.posts.slice(0, 3).map(p => ({ title: p.title, summary: p.summary, date: p.date, url: "blog.html?p=" + encodeURIComponent(p.id) }));
+    renderExtras();
+  }).catch(() => {});
+  document.head.appendChild(ms);
+}
+
+/* ── dil değişince yeniden çiz, sonra başlat ── */
+Site.onLang(() => { drawTerm(); renderExtras(); });
+Site.start();
+if (Site.reduceMotion()) { st.done = true; drawTerm(); } else setTimeout(stepTerm, 600);
+})();
