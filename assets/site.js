@@ -305,6 +305,37 @@ function tilt() {
   });
 }
 
+/* ── gezinme yardımcıları: iç sayfalarda "← Ana sayfa" hapı + her sayfada "Yukarı çık" düğmesi ── */
+function navAids() {
+  const pg = document.body.dataset.page, main = document.querySelector("main");
+  if (main && pg && pg !== "home") {
+    const a = document.createElement("a");
+    a.className = "backpill"; a.href = "index.html"; a.dataset.i18n = "nav.back"; a.textContent = T("nav.back");
+    main.insertBefore(a, main.firstChild);
+  }
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "to-top"; b.dataset.i18nAria = "gw.up";
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>';
+  b.addEventListener("click", () => { try { window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" }); } catch (e) { window.scrollTo(0, 0); } });
+  document.body.appendChild(b);
+  let t = 0;
+  const upd = () => { t = 0; b.classList.toggle("on", (window.scrollY || 0) > 420); };
+  addEventListener("scroll", () => { if (!t) t = requestAnimationFrame(upd); }, { passive: true });
+  upd();
+}
+
+/* ── ilk açılış kapısı ──
+   Sayfa, menü + metinler + (varsa) yazı listesi hazır olana kadar gizli kalır, sonra TEK SEFERDE görünür;
+   böylece telefonda ilk yarım saniyede her şeyin üst üste binip sonra yerine oturması görünmez.
+   Sayfanın internetten bir şey beklemesi gerekiyorsa (yazı listesi, vizyon metni) Site.hold(söz) ile bildirir.
+   En fazla 2,2 sn beklenir; takılırsa yine de açılır. */
+const holds = [];
+const hold = p => { holds.push(Promise.resolve(p).then(() => {}, () => {})); };
+function reveal() {
+  const go = () => requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("rdy")));
+  go();
+}
+
 /* ── başlat: sayfa kodu Site.onLang(...) ile kancalarını ekledikten sonra çağırır ── */
 function start() {
   document.body.insertAdjacentHTML("afterbegin", window.SITE_ICONS || "");
@@ -312,14 +343,15 @@ function start() {
   buildFooter();
   background();
   tilt();
-  apply();
-  document.documentElement.classList.add("rdy");      /* menü + metinler hazır: içerik yumuşakça görünsün (site.css → .rdy) */
+  navAids();
+  apply();                                            /* (onLang kancaları burada çalışır; Site.hold çağrıları da burada toplanır) */
+  Promise.race([Promise.all(holds), new Promise(r => setTimeout(r, 2200))]).then(reveal);   /* menü + metinler hazır: içerik görünsün (site.css → .rdy) */
 }
 
 window.Site = {
   config: C, $, $$, esc, norm, md, T, pick, i18n, socialHTML, hscroll, reduceMotion,
   get L() { return L; },
-  setLang, start,
+  setLang, start, hold,
   onLang: f => { hooks.push(f); }
 };
 })();

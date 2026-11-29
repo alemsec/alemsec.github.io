@@ -22,6 +22,7 @@ malware | Malware | Malware | Zararlı yazılım analizi, örnek paylaşımı ve
   malware/re | Tersine mühendislik | Reverse engineering
   malware/ioc | IOC ve takip | IOC and tracking
   malware/shell | Shell ve yetki yükseltme | Shells and privilege escalation
+  malware/dev | Malware geliştirme | Malware development
 cti | CTI (Siber Tehdit İstihbaratı) | CTI (Cyber Threat Intelligence) | CTI = Siber Tehdit İstihbaratı; OSINT = Açık Kaynak İstihbaratı. Tarama motorları, DNS, sızıntı ve analiz araçları. | CTI = Cyber Threat Intelligence; OSINT = Open-Source Intelligence. Scan engines, DNS, leak and analysis tools.
 leak | Fidye & sızıntı takibi | Ransomware & leak tracking | Fidye yazılımı grupları, sızıntı siteleri ve veri ihlali sorgu servisleri. | Ransomware groups, leak sites and breach-lookup services.
 link | Link analizi | Link analysis | Şüpheli linki açmadan inceleme, kısa link çözme, arşiv. | Inspect suspicious links safely: unshorten, trace, archive.

@@ -6,6 +6,7 @@
 # │  baslik    : yazının başlığı                                   (zorunlu)
 # │  tarih     : 2026-11-28 biçiminde                              (zorunlu)
 # │  kategori  : malware, cti, linux, gizlilik, genel              (config.js → BLOG_CATEGORIES)
+# │  yazar     : yazarın kimliği (config.js → AUTHORS). Boş = ilk yazar. Başta foto+ad, en altta Signal çıkar.
 # │  ozet      : blog listesinde görünen 1-2 cümle
 # │  baslik-en, ozet-en : İngilizce başlık/özet, isteğe bağlı (boşsa Türkçesi görünür)
 # │  en-dosya  : İngilizce metin ayrı dosyadaysa adı, isteğe bağlı (örn. ag-izleme.en.md)
@@ -14,6 +15,7 @@ baslik: Yazının başlığı
 baslik-en:
 tarih: 2026-11-28
 kategori: genel
+yazar: alem
 ozet: Listede görünen kısa özet.
 ozet-en:
 ---

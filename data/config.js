@@ -61,8 +61,25 @@ window.SITE_CONFIG = {
     { nameKey: "library",     url: "https://t.me/+pktnOi5D6uIzYzZk" }
   ],
 
-  /* Gateway sayfasındaki "Kanala geç" düğmesinin açtığı kanal */
-  GATEWAY_CHANNEL: "https://t.me/faydalikaynak",
+
+  /* ── YAZARLAR (blogdaki yazar bilgisi) ─────────────────────────
+     Bir yazının en üstüne  yazar: arkadas  yazarsan, o kişinin fotoğrafı + adı yazının başında,
+     Signal bağlantısı da yazının en altında görünür. "yazar:" yazmazsan ilk kişi (alem) sayılır.
+       id     : yazıdaki  yazar:  satırıyla aynı olmalı (küçük harf, boşluksuz)
+       name   : görünen ad
+       photo  : posts klasörüne yüklediğin fotoğrafın adı (örn. alem.jpg) ya da https:// adresi.
+                Boş bırakırsan adın baş harfi yuvarlak içinde görünür. Kare fotoğraf en iyisi.
+       bio    : yazının altındaki kutuda görünen kısa tanıtım, { tr: "…", en: "…" }  (boş olabilir)
+       signal : Signal bağlantısı (https://signal.me/#eu/…). Boşsa düğme görünmez.
+     Yeni yazar = yeni satır (virgüle dikkat). */
+  AUTHORS: [
+    { id: "alem",    name: "alem",          photo: "",
+      bio:    { tr: "alemSecurity’nin sahibi. Siber güvenlik, malware ve Linux üzerine notlar tutuyor.", en: "Runs alemSecurity. Keeps notes on cybersecurity, malware and Linux." },
+      signal: "https://signal.me/#eu/qmLaUszmiZDl92x0Z0GUwWTdyHJuGOgJR5Gw7Id3sZVxQmohqcNED6Wkvpp5M9fL" },
+    { id: "arkadas", name: "Arkadaşımın adı", photo: "",
+      bio:    { tr: "", en: "" },
+      signal: "" }
+  ],
 
   /* ── BLOG KATEGORİLERİ (blog.html'deki filtre düğmeleri) ───────
      Yeni kategori = yeni satır. id, yazının başındaki  kategori:  satırıyla aynı olmalı. */

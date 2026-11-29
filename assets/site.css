@@ -127,12 +127,41 @@ footer{position:relative;z-index:1;flex:none;padding:28px 0 calc(36px + env(safe
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;will-change:transform;
   background:radial-gradient(38% 32% at 18% 22%,rgba(46,168,255,.13),transparent 70%),radial-gradient(34% 30% at 82% 68%,rgba(201,164,92,.11),transparent 70%),radial-gradient(28% 24% at 62% 12%,rgba(201,164,92,.07),transparent 70%);}
 
-/* ── ilk açılışta menü + metinler hazır olana kadar içerik gizli; sonra yumuşakça görünür.
-   (Dil değişimi / menünün sonradan belirmesi görünmesin.) JS çalışmazsa 1,5 sn sonra yine görünür. ── */
-body>:is(header,main,footer){transition:opacity .3s ease-out}
-html:not(.rdy) body>:is(header,main,footer){opacity:0;animation:rdyfb 0s 1.5s forwards}
+/* ── ilk açılış kapısı: menü + metinler (+ yazı listesi) hazır olana kadar içerik gizli, sonra yumuşakça görünür;
+   bu sırada ortada küçük bir halka döner. Telefonda "animasyonları azalt" açık olsa bile kapı çalışır
+   (eskiden orada kapı kapalıydı: menü ve listeler sonradan belirip her şeyi kaydırıyordu).
+   JS hiç çalışmazsa sayfaların <head>'indeki küçük yedek kod 4 sn sonra, o da olmazsa 3,2 sn sonra bu CSS yine görünür kılar. ── */
+body>:is(header,main,footer){transition:opacity .35s ease-out}
+html:not(.rdy) body>:is(header,main,footer){opacity:0;animation:rdyfb 0s 3.2s forwards}
+html:not(.rdy) body::after{content:"";position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  border:2px solid rgba(76,195,255,.16);border-top-color:var(--gold);z-index:40;pointer-events:none;animation:ldspin .8s linear infinite,ldoff 0s 3.2s forwards}
+html.rdy body>main{transition:none;animation:pgin .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rdyfb{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){html:not(.rdy) body>:is(header,main,footer){opacity:1}}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+@keyframes ldoff{to{opacity:0;visibility:hidden}}
+@keyframes pgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  body>:is(header,main,footer){transition:none}
+  html.rdy body>main{animation:none}
+  html:not(.rdy) body::after{animation:ldoff 0s 3.2s forwards}
+}
+
+/* ── gezinme: "← Ana sayfa" hapı (iç sayfaların en üstü) ve "Yukarı çık" düğmesi (aşağı kayınca belirir) ── */
+.backpill{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;padding:0 18px;min-height:44px;border:1px solid rgba(201,164,92,.55);border-radius:999px;background:rgba(201,164,92,.09);color:var(--gold);font:600 .88rem var(--mono);text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
+.backpill:hover{background:rgba(201,164,92,.18);border-color:var(--gold)}
+.backpill:active{transform:scale(.97)}
+body[data-page=blog].is-read .backpill{display:none}                       /* yazı açıkken "← Tüm yazılar" zaten var */
+.to-top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;
+  border:1.5px solid rgba(201,164,92,.7);background:rgba(8,18,38,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--gold);cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 4px rgba(201,164,92,.08);opacity:0;pointer-events:none;transform:translateY(14px) scale(.9);
+  transition:opacity .25s,transform .25s,border-color .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.to-top.on{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{border-color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 20px rgba(201,164,92,.35)}
+.to-top:active{transform:scale(.93)}
+.to-top:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.to-top svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(1.5px)}50%{transform:translateY(-2.5px)}}
+@media(prefers-reduced-motion:reduce){.to-top svg{animation:none}.to-top{transition:opacity .2s}}
 
 /* ── 8. Yardımcılar ── */
 /* terminal penceresi (ana sayfa girişi ve Gateway geçidi kullanır) */
@@ -344,6 +373,17 @@ body.is-read #net{opacity:.28}
 .code-copy:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .code.ok{border-color:rgba(201,164,92,.5)}
 .code-copy svg{flex:none}
+.code-copy,.code-copy *{-webkit-tap-highlight-color:transparent}
+.code-copy{touch-action:manipulation;-webkit-user-select:none;user-select:none}      /* çift dokunuşta yakınlaşma olmasın: hızlı arka arkaya basış kaçmasın */
+.code-copy *{pointer-events:none}                                                    /* tıklamayı hep düğmenin kendisi alır; içi değişse de basış düşmez */
+.code-copy .ci{display:inline-flex}.code-copy .ci-ok,.code-copy .ci-er{display:none}
+.code.ok .code-copy .ci-n,.code.err .code-copy .ci-n{display:none}
+.code.ok .code-copy .ci-ok,.code.err .code-copy .ci-er{display:inline-flex}
+.code-copy .cl{display:inline-grid;justify-items:start}.code-copy .cl>span{grid-area:1/1;visibility:hidden}  /* üç yazı üst üste durur: genişlik sabit, düğme kaymaz */
+.code-copy .cl>.cl-n{visibility:visible}
+.code.ok .code-copy .cl>.cl-n,.code.err .code-copy .cl>.cl-n{visibility:hidden}
+.code.ok .code-copy .cl>.cl-ok,.code.err .code-copy .cl>.cl-er{visibility:visible}
+.code.ok .code-copy{color:var(--gold)}
 .code.ok .code-copy{border-color:rgba(201,164,92,.4);background:rgba(201,164,92,.08);animation:cflash .5s ease-out}
 .code.ok .code-copy svg{color:var(--gold);animation:cpop .28s ease-out}                 /* kopyalanınca simge küçük bir tike döner */
 .code.err .code-copy svg{color:#e5a0a6}

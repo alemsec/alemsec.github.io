@@ -91,7 +91,7 @@ function renderExtras() {
   if (ps.hidden) { $("#plist").innerHTML = ""; } else $("#plist").innerHTML = POSTS.map(p => {
     const u = okU(p.url || p.link || ""), t = pick(p.title || p.baslik), d = pick(p.summary || p.ozet), dt = String(p.date || p.tarih || "");
     return (u ? '<a class="card" href="' + esc(u) + '"' + (/^http/i.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" : '<div class="card">') +
-      (dt ? '<div class="h">' + esc(dt) + "</div>" : "") + "<h3>" + esc(t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
+      (dt ? '<div class="h">' + esc(dt) + (p.by ? " · " + esc(p.by) : "") + "</div>" : "") + "<h3>" + esc(t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
   }).join("");
 
   let m = "";
@@ -103,15 +103,22 @@ function renderExtras() {
   const mb = $("#mailbox");
   if (mb) { mb.hidden = !m; mb.innerHTML = m; }
 }
-/* son yazılar: posts/liste.txt'deki yazıların başlıklarını assets/md.js okur (burada yüklenir) */
-if (typeof fetch === "function") {
-  const ms = document.createElement("script");
-  ms.src = "assets/md.js";
-  ms.onload = () => Site.loadPosts().then(r => {
-    POSTS = r.posts.slice(0, 3).map(p => ({ title: p.title, summary: p.summary, date: p.date, url: "blog.html?p=" + encodeURIComponent(p.id) }));
-    renderExtras();
-  }).catch(() => {});
-  document.head.appendChild(ms);
+/* son yazılar: posts/liste.txt'deki yazıların başlıklarını assets/md.js okur (burada yüklenir).
+   Sayfa, liste gelene kadar (en fazla 2,2 sn) görünmez: "Son yazılar" bölümü sonradan belirip sayfayı kaydırmasın. */
+{
+  let done = () => {};
+  Site.hold(new Promise(r => { done = r; }));
+  if (typeof fetch === "function") {
+    const ms = document.createElement("script");
+    ms.src = "assets/md.js";
+    ms.onload = () => Site.loadPosts().then(r => {
+      const multi = Site.multiAuthor(r.posts);
+      POSTS = r.posts.slice(0, 3).map(p => ({ title: p.title, summary: p.summary, date: p.date, by: multi ? (Site.author(p.author) || {}).name || "" : "", url: "blog.html?p=" + encodeURIComponent(p.id) }));
+      renderExtras();
+    }).catch(() => {}).then(() => done());
+    ms.onerror = () => done();
+    document.head.appendChild(ms);
+  } else done();
 }
 
 /* ── dil değişince yeniden çiz, sonra başlat ── */

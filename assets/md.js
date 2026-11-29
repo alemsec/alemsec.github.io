@@ -31,6 +31,28 @@ function parseFront(text) {
   return { meta: meta, body: text.slice(m[0].length) };
 }
 
+/* ── yazarlar: data/config.js → AUTHORS ── */
+const AUTHORS = (C.AUTHORS || []).filter(a => a && a.id).map(a => Object.assign({}, a, { id: String(a.id).toLowerCase() }));
+const author = id => AUTHORS.find(a => a.id === String(id || "").toLowerCase()) || AUTHORS[0] || null;     /* yazı yazar belirtmediyse ilk yazar */
+const photoUrl = u => { u = String(u || "").trim(); return !u ? "" : /^(?:https?:|\/|data:image\/|posts\/|assets\/)/i.test(u) ? u : DIR + u; };
+const signalUrl = u => { u = String(u || "").trim(); return /^https:\/\/signal\.(me|group)\//i.test(u) ? u : ""; };   /* sadece signal.me / signal.group */
+/* yuvarlak profil fotoğrafı; foto yoksa ya da açılmazsa adın baş harfi görünür */
+function avatar(a, cls) {
+  const s = document.createElement("span");
+  s.className = "av" + (cls ? " " + cls : ""); s.setAttribute("aria-hidden", "true");
+  s.textContent = (String(a && a.name || "?").match(/[\p{L}\p{N}]/u) || ["?"])[0].toUpperCase();
+  const src = photoUrl(a && a.photo);
+  if (src) {
+    const i = new Image();
+    i.alt = ""; i.decoding = "async";
+    i.onload = () => s.classList.add("ph"); i.onerror = () => i.remove();
+    i.src = src; s.appendChild(i);
+  }
+  return s;
+}
+/* birden fazla yazar yazı yazdıysa kartlarda yazar adı görünür; tek kişiyse gereksiz tekrar olmasın */
+const multiAuthor = posts => new Set(posts.map(p => (author(p.author) || {}).id)).size > 1;
+
 /* ── liste.txt → tüm yazılar (başlıklarıyla) ── */
 let cache;
 function loadPosts() {
@@ -69,10 +91,12 @@ function loadPosts() {
       if (!g("baslik")) problems.push(name + ": en üstteki bloğa  baslik: ...  satırı eklenmemiş");
       const date = g("tarih");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push(name + ": tarih  2026-11-28  biçiminde yazılmalı" + (date ? " (şu an: " + date + ")" : ""));
+      const au = (g("yazar") || g("author")).toLowerCase();
+      if (au && AUTHORS.length && !AUTHORS.some(a => a.id === au)) problems.push(name + ": '" + au + "' yazarı data/config.js → AUTHORS içinde yok");
       const cat = g("kategori") || "genel";
       if (cats.length && cats.indexOf(cat) < 0) problems.push(name + ": '" + cat + "' kategorisi data/config.js → BLOG_CATEGORIES içinde yok");
       posts.push({
-        id: id, file: name, date: date, category: cat, body: f.body, enFile: g("en-dosya"),
+        id: id, file: name, date: date, category: cat, body: f.body, enFile: g("en-dosya"), author: au,
         title: { tr: title, en: g("baslik-en") || title },
         summary: { tr: g("ozet"), en: g("ozet-en") || g("ozet") }
       });
@@ -125,7 +149,7 @@ function copyText(t) {
 }
 
 /* ── her kod bloğuna başlık çubuğu + "Kopyala" düğmesi; bloğun kendisine tıklamak da kopyalar ── */
-const CP = { tr: { b: "Kopyala", ok: "Kopyalandı", er: "Kopyalanamadı", k: "kod", wr: "Uzun satırları kır", sel: "Kopyalamak için dokun" }, en: { b: "Copy", ok: "Copied", er: "Copy failed", k: "code", wr: "Wrap long lines", sel: "Tap to copy" } };
+const CP = { tr: { b: "Kopyala", ok: "Kopyalandı", er: "Kopyalanamadı", ef: "Olmadı", k: "kod", wr: "Uzun satırları kır", sel: "Kopyalamak için dokun" }, en: { b: "Copy", ok: "Copied", er: "Copy failed", ef: "Failed", k: "code", wr: "Wrap long lines", sel: "Tap to copy" } };
 const SVG = d => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
 const CP_ICO = SVG('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');   /* kopya simgesi */
 const CP_TICK = SVG('<path d="M4.5 12.5l5 5L19.5 7"/>');                                                    /* kopyalandı: küçük tik */
@@ -160,16 +184,19 @@ function codeBlocks(el) {
     btn.type = "button"; btn.className = "code-copy";
     const say = document.createElement("span");                  /* ekran okuyucular için görünmez durum bildirimi */
     say.className = "code-sr"; say.setAttribute("role", "status");
+    /* Düğmenin içi BİR KEZ kurulur, sonra hiç yeniden yazılmaz (innerHTML yok): basış sırasında alt eleman
+       DOM'dan çıkarsa tarayıcı "click"i düşürür; hızlı arka arkaya basışlar bu yüzden kaçıyordu.
+       Simge ve yazı, bloğun .ok / .err sınıfıyla CSS'ten değişir. */
+    btn.innerHTML = '<span class="ci ci-n">' + CP_ICO + '</span><span class="ci ci-ok">' + CP_TICK + '</span><span class="ci ci-er">' + CP_FAIL + '</span>' +
+      '<span class="cl"><span class="cl-n">' + W.b + '</span><span class="cl-ok">' + W.ok + '</span><span class="cl-er">' + W.ef + '</span></span>';
+    btn.title = W.b;
     const show = (state) => {
       wrap.classList.remove("ok", "err");
       void wrap.offsetWidth;                                   /* animasyon her basışta baştan oynasın (sınırsız basış) */
       if (state) wrap.classList.add(state);
-      btn.innerHTML = (state === "ok" ? CP_TICK : state === "err" ? CP_FAIL : CP_ICO) + "<span>" + W.b + "</span>";
-      btn.title = state === "err" ? W.er : W.b;
       say.textContent = "";
       if (state) setTimeout(() => { say.textContent = state === "ok" ? W.ok : W.er; }, 30);
     };
-    show("");
     const wr = document.createElement("button");               /* uzun satırları kır / kaydır (telefonda işe yarar) */
     wr.type = "button"; wr.className = "code-wrap"; wr.innerHTML = CP_WRAP; wr.title = W.wr;
     wr.setAttribute("aria-label", W.wr); wr.setAttribute("aria-pressed", "false");
@@ -280,4 +307,5 @@ Site.parseFront = parseFront;
 Site.loadPosts = loadPosts;
 Site.renderMd = renderMd;
 Site.postDir = DIR;
+Site.author = author; Site.avatar = avatar; Site.signalUrl = signalUrl; Site.multiAuthor = multiAuthor;
 })();

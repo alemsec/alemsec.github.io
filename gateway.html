@@ -10,6 +10,7 @@
 <title>Gateway · alemSecurity</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/gateway.css">
+<script>setTimeout(function(){document.documentElement.classList.add("rdy")},4000)</script>
 </head>
 <body data-page="gateway">
 
@@ -29,7 +30,6 @@
             <div><b id="sV">0</b><small data-i18n="shown">görünen</small></div>
           </div>
           <div class="cats" id="cats" role="group" data-i18n-aria="gw.cats"></div>
-          <button class="btn fill gate" id="gate" type="button" data-i18n="open-gateway">Kanala geç</button>
         </aside>
         <div class="pmain">
           <div class="eb" id="eb" hidden></div>
@@ -44,14 +44,6 @@
 </main>
 
 <footer id="site-footer"></footer>
-
-<div class="ov" id="ov" role="dialog" aria-modal="true" hidden>
-  <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre id="ovt"></pre></div>
-  <div class="row">
-    <a class="btn fill" id="go" href="https://t.me/faydalikaynak" target="_blank" rel="noopener" hidden><svg class="tgi" aria-hidden="true"><use href="#tg"/></svg><span data-i18n="open-channel">Kanalı aç</span></a>
-    <button class="btn line" id="cl" type="button" style="font:inherit;background:none;cursor:pointer" data-i18n="close">Kapat</button>
-  </div>
-</div>
 
 <script src="data/config.js"></script>
 <script src="data/texts.js"></script>

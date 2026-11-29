@@ -32,7 +32,7 @@
    ════════════════════════════════════════════════════════════════ */
 window.GW_LINKS = String.raw`
 
-# ───── Metodoloji (methodology) · 11 ─────
+# ───── Metodoloji (methodology) · 13 ─────
 attack.mitre.org | MITRE ATT&CK | Saldırganlar nasıl saldırır? (TTP) | How do attackers operate? (TTPs) | methodology | sari
 capec.mitre.org | CAPEC | Yaygın saldırı kalıpları | Common attack patterns | methodology
 d3fend.mitre.org | MITRE D3FEND | Nasıl savunuruz? | How do we defend? | methodology
@@ -43,12 +43,15 @@ portswigger.net/web-security | PortSwigger Academy | Sıfırdan ileri seviyeye w
 vulnhub.com | VulnHub | Canlı deneyim için zafiyetli makineler | Vulnerable VMs for hands-on practice | methodology | sari,yesil
 pentesterlab.com | PentesterLab | Kendini test et | Test yourself | methodology
 pwn.college |  | Düşük seviye tersine mühendislik | Low-level reverse engineering | methodology | sari,mor
-hacktricks.wiki | HackTricks | Pentest ve red team bilgi tabanı | Pentest and red-team knowledge base | methodology,blog | sari,mor
 
-# ───── Malware (malware) · 42 ─────
-bazaar.abuse.ch |  | Zararlı örnek arşivi | Malware sample archive | malware/ornek | kirmizi
+hacktricks.wiki | HackTricks | Pentest ve red team bilgi tabanı | Pentest and red-team knowledge base | methodology,blog | sari,mor
+ost2.fyi/Learning-Paths.html | OpenSecurityTraining2 | Bedava, ciddi eğitim: öğrenme yolları; tersine mühendislik, Windows ve firmware güvenliği | Free, serious training: learning paths for reverse engineering, Windows and firmware security | methodology | sari,yesil
+hackers-arise.com | Hackers-Arise | Master OTW’den etik hacking: ücretsiz yazılar, ücretli canlı kurslar | Ethical hacking from Master OTW: free articles, paid live courses | methodology,blog
+
+# ───── Malware (malware) · 44 ─────
+bazaar.abuse.ch | MalwareBazaar | Zararlı örnek çekmek için standart; API’si var | The standard place to pull samples; has an API | malware/ornek | kirmizi
 threatfox.abuse.ch |  | IOC paylaşım platformu | IOC sharing platform | malware/ioc
-tria.ge |  | Ücretsiz sandbox | Free sandbox | malware/sandbox | yesil
+tria.ge | Triage | Hızlı, ücretsiz sandbox; raporu okunur | Fast, free sandbox with readable reports | malware/sandbox | yesil
 intezer.com |  | Kod benzerlik analizi | Code similarity analysis | malware/sandbox
 ghidra-sre.org |  | Tersine mühendislik aracı | Reverse engineering tool | malware/re | mor
 vx-underground.org |  | Zararlı yazılım arşivi | Malware archive | malware/ornek | kirmizi,sari
@@ -59,9 +62,11 @@ koodous.com |  | Android zararlı analizi | Android malware analysis | malware/o
 filescan.io |  | Dosya tarama sandbox’ı | File scan sandbox | malware/sandbox
 malshare.com |  | Zararlı örnek deposu | Malware sample repo | malware/ornek | kirmizi
 cybercrime-tracker.net |  | C2 sunucu takibi | C2 server tracker | malware/ioc
-malpedia.caad.fkie.fraunhofer.de |  | Zararlı ansiklopedisi | Malware encyclopedia | malware/ioc
+malpedia.caad.fkie.fraunhofer.de | Malpedia | Zararlı aile profilleri + YARA | Malware family profiles + YARA | malware/ioc
 class.malware.re |  | Malware analiz dersi | Malware analysis course | malware/re | mor
 revshells.com |  | Reverse shell üretici | Reverse shell generator | malware/shell
+0xpat.github.io | 0xPat | Sıfırdan C++ loader, AV atlatma | A C++ loader from scratch, AV bypass | malware/dev,blog
+github.com/rootkit-io/awesome-malware-development | Awesome Malware Development | Malware geliştirme kaynaklarının derlemesi; kalan her şeyin dizini | Curated malware-development resources; an index of everything else | malware/dev,index
 gtfobins.github.io |  | Yetki yükseltme listesi | Privilege escalation list | malware/shell
 docguard.io |  | Zararlı belge analizi | Malicious document analysis | malware
 capesandbox.com |  | CAPE sandbox’ı | CAPE sandbox | malware/sandbox
@@ -173,7 +178,7 @@ phishstats.info |  | Oltalama beslemesi | Phishing feed | cti
 otx.alienvault.com |  | Topluluk tehdit verisi | Community threat intel | cti
 maltiverse.com |  |  |  | cti
 ransomware.live |  | Fidye yazılımı gruplarını ve kurbanlarını canlı takip eder | Live tracker of ransomware groups and their victims | cti,leak,malware/ioc | sari,yesil
-ransomlook.io |  | Fidye grubu takibi | Ransom group tracker | cti,leak
+ransomlook.io | RansomLook | Açık ve API’li fidye grubu takibi | Open ransomware group tracker with an API | cti,leak
 github.com/montysecurity/C2-Tracker |  | C2 sunucu listesi | C2 server list | cti
 malpedia.caad.fkie.fraunhofer.de/actors |  |  |  | cti
 attack.mitre.org/groups |  |  |  | cti
@@ -197,11 +202,12 @@ haveibeenpwned.com |  | Sızıntıda mıyım? | Was I breached? | cti,leak
 databreaches.net |  |  |  | cti,leak
 ahmia.fi |  | Tor arama motoru | Tor search engine | cti
 
-# ───── Fidye & sızıntı takibi (leak) · 4 ─────
+# ───── Fidye & sızıntı takibi (leak) · 5 ─────
 github.com/joshhighet/ransomwatch |  | Fidye sitesi izleyici | Leak-site monitor | leak
 x.com/DarkWebInformer | Dark Web Informer | Günlük sızıntı haberleri | Daily leak news | leak,cti
 haveibeensold.app |  | Veri satışında mıyım? | Am I in sold data? | leak
 cavalier.hudsonrock.com | Hudson Rock Cavalier | Infostealer sızıntı sorgusu | Infostealer leak lookup | leak,cti
+ransomwhere.org | Ransomwhere | Fidye ödemesi takibi; diğerlerinde yok | Ransom payment tracking, which the others lack | leak
 
 # ───── Link analizi (link) · 3 ─────
 web.archive.org | Wayback Machine | Sayfa arşivi | Page archive | link
@@ -217,8 +223,6 @@ social-searcher.com |  | Sosyal medya arama | Social media search | osint
 # ───── Blog / Arşiv (blog) · 63 ─────
 tmpout.sh |  | Tersine mühendislik zini | Reverse engineering zine | blog | mor
 phrack.org |  | Hacker e-dergisi | Hacker e-zine | blog | mor
-elhacker.info |  |  |  | blog
-midnightcomputerlab.net/directory/ |  |  |  | blog
 gynvael.coldwind.pl |  | Güvenlik araştırma blogu | Security research blog | blog
 0xtoxin.github.io |  |  |  | blog
 d01a.github.io |  |  |  | blog
@@ -229,12 +233,12 @@ vmfunc.re |  |  |  | blog
 ducks.party |  |  |  | blog
 itm4n.github.io |  | Windows güvenlik blogu | Windows security blog | blog
 blog.coffinsec.com |  |  |  | blog
-cocomelonc.github.io |  | Malware geliştirme yazıları | Malware dev posts | blog
+cocomelonc.github.io | cocomelonc | Kodla, adım adım; hem Linux hem Windows | Code-first, step by step; Linux and Windows | malware/dev,blog
 blackfes.com |  |  |  | blog
 ti.qianxin.com/blog/ |  | Tehdit istihbaratı blogu | Threat intel blog | blog
 gokhansengun.com |  |  |  | blog
 rapid7.com/blog/ |  | Şirket güvenlik blogu | Vendor security blog | blog
-thedfirreport.com |  | Saldırı vaka raporları | Intrusion case reports | blog
+thedfirreport.com | The DFIR Report | Fidye yazılımı saldırılarının uçtan uca, IOC’li anlatımı | End-to-end ransomware intrusion write-ups, with IOCs | blog,cti | sari
 reverse.put.as |  | Tersine mühendislik yazıları | Reverse engineering posts | blog | mor
 labs.nettitude.com/blog/ |  | Kırmızı takım blogu | Red team blog | blog
 windowsir.blogspot.com |  | Windows adli bilişim | Windows forensics | blog
@@ -242,6 +246,8 @@ securelist.com |  | Kaspersky araştırmaları | Kaspersky research | blog
 thehackernews.com |  | Güvenlik haberleri | Security news | blog
 schneier.com |  | Güvenlik yorumları | Security commentary | blog
 polaryse.github.io |  |  |  | blog
+malwaretech.com | MalwareTech | Marcus Hutchins: teknik anlatım + bağlam | Marcus Hutchins: technical depth plus context | blog
+alisezisli.com.tr | Ali Sezişli | Linux sistem yöneticisinin kişisel sitesi: Linux, kabuk betikleri, açık kaynak | A Linux sysadmin’s personal site: Linux, shell scripting, open source | blog
 infosecwriteups.com |  | Güvenlik yazıları | Security write-ups | blog
 devilinside.me |  |  |  | blog
 basriakkaya.com |  |  |  | blog
@@ -359,7 +365,8 @@ t.me/GithubBox |  |  |  | tg-malware | kirmizi
 t.me/MalwareResearch |  |  |  | tg-malware | kirmizi
 t.me/androidMalware |  |  |  | tg-malware | kirmizi
 
-# ───── Telegram · Siber güvenlik kanalları (telegram) · 66 ─────
+# ───── Telegram · Siber güvenlik kanalları (telegram) · 67 ─────
+t.me/faydalikaynak | faydalikaynak | Bu sitenin kanalı: beğenilen ve işe yarayan bağlantılar | This site’s channel: links worth keeping | telegram! | sari
 t.me/AnonOperation |  |  |  | telegram
 t.me/activedirectorypentesting |  |  |  | telegram
 t.me/cibsecurity |  |  |  | telegram
@@ -432,11 +439,13 @@ tgstat.com |  | Kanal istatistikleri | Channel analytics | tgk
 telemetr.io |  | Telegram analitiği | Telegram analytics | tgk
 tganaliz.com/tr |  | Türkçe Telegram analizi | Turkish Telegram analytics | tgk
 
-# ───── Forum / topluluk (forum) · 2 ─────
+# ───── Forum / topluluk (forum) · 4 ─────
 codeby.net |  | Rus güvenlik topluluğu | Russian infosec community | forum
 r10.net |  | Türk webmaster forumu | Turkish webmaster forum | forum
+0x00sec.org | 0x00sec | Malware geliştirme ve tersine mühendislik forumu; kalite yüksek | Malware development and reverse-engineering forum; high quality | forum
+kernelmode.info/forum/ | KernelMode.info | Eski ama rootkit arşivi hâlâ referans | Old, but its rootkit archive is still a reference | forum
 
-# ───── Index (index) · 10 ─────
+# ───── Index (index) · 13 ─────
 start.me/p/aNrBJX/3-iter-bit |  | start.me dizin sayfası | start.me index page | index
 reddit.com/r/selfhosted/wiki |  | Self-hosted wiki’si | Self-hosted wiki | index
 digdeeper.club |  |  |  | index
@@ -447,8 +456,11 @@ start.me/p/L1rCVZ/osint-tools |  |  |  | index
 tracelabs.org |  |  |  | index
 osintcombine.com |  |  |  | index
 github.com/fastfire/deepdarkCTI |  |  |  | index,leak
+elhacker.info | elhacker.INFO | İspanyolca kurs, kılavuz, kitap ve araç indirme dizini | Spanish-language download index of courses, manuals, books and tools | index | sari
+midnightcomputerlab.net/directory/ | Midnight Computer Lab | Hacking, phreaking, virüs araştırması, zine ve eski bilgisayar kültürü için derlenmiş dizin | Curated directory on hacking, phreaking, virus research, zines and vintage computing | index | sari,mor
+dr-farfar.com | Dr.FarFar | Kırılmış (crack) premium yazılım indirme sitesi; zararlı riski yüksek, açacaksan sanal makinede aç | Cracked premium-software download site; high malware risk, open only in a VM | index | kirmizi
 
-# ───── YouTube (youtube) · 32 ─────
+# ───── YouTube (youtube) · 33 ─────
 # Kanal eklemek: yeni satır →  youtube.com/@kanaladi | Ad | TR açıklama | EN açıklama | youtube/bug
 # (YouTube simgesi adresten otomatik gelir; alt başlıklar: bug malware egitim belgesel kripto yazilim genel)
 youtube.com/@gkhck | GKHCK | Bug bounty (zafiyet ödül programları) üzerine Türkçe içerik; zafiyet avına yönelenler için. | Turkish content on bug bounty programs, for people getting into vulnerability hunting. | youtube/bug
@@ -484,6 +496,6 @@ youtube.com/@rektmillionaire | Mr. Cassandra | Kişisel gelişim, bağımlılık
 youtube.com/@psikologhuseyinparlakyildiz | Psikolog Hüseyin Parlakyıldız | Psikoloji üzerine bilgilendirici anlatımlar. | Informative talks on psychology. | youtube/genel
 youtube.com/@kafamkzd1861 | Kafam Kızdı | Projeler ve karışık içerikler; kafa dağıtmak için. | Projects and mixed content, for a break. | youtube/genel
 
-# ── Kasım 2026 · son eklenenler ──
+# ───── Son eklenenler (karışık) · 1 ─────
 intelrecord.com | IntelRecord | Infostealer logları ve sızıntı veritabanları için arama motoru (ücretli) | Search engine for infostealer logs and breached databases (paid) | cti! | sari,mor
 `;

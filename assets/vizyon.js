@@ -65,6 +65,7 @@ async function render() {
   });
 }
 
-Site.onLang(render);
+let first = true;
+Site.onLang(() => { const p = render(); if (first) { first = false; Site.hold(p); } });   /* ilk metin gelmeden sayfa açılmasın */
 Site.start();
 })();

@@ -10,6 +10,7 @@
 <title>Blog · alemSecurity</title>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/blog.css">
+<script>setTimeout(function(){document.documentElement.classList.add("rdy")},4000)</script>
 </head>
 <body data-page="blog">
 
@@ -31,8 +32,16 @@
     <div class="phero" aria-hidden="true"></div>
     <a class="back" href="blog.html" data-i18n="blog.back">← Tüm yazılar</a>
     <h1 id="ptitle"></h1>
-    <div class="meta" id="pmeta"></div>
+    <div class="by" id="pby"><span class="by-av" id="pav" hidden></span><div class="by-t"><b id="pname" hidden></b><span class="meta" id="pmeta"></span></div></div>
     <div class="md" id="pbody"></div>
+    <aside class="acard" id="pcard" hidden>
+      <div class="ac-who"><span id="cav"></span><div><small data-i18n="blog.by">Yazar</small><b id="cname"></b></div></div>
+      <p class="ac-bio" id="cbio" hidden></p>
+      <div class="ac-cta" id="ccta" hidden>
+        <span data-i18n="blog.talk">Bu yazı hakkında konuşmak ister misin?</span>
+        <a class="sig" id="csig" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#sg"/></svg><span data-i18n="blog.sig">Signal’den yaz</span></a>
+      </div>
+    </aside>
   </article>
 </main>
 

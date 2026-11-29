@@ -16,6 +16,7 @@ Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyay�
 | **Blog yazısı eklemek** | `posts/` klasörü + `posts/liste.txt` | 1) `posts/_sablon.md`'yi kopyala, yeni adla kaydet (`ag-izleme.md`). 2) En üstteki başlık, tarih, kategori, özeti doldur; altına yazını yaz. 3) `posts/liste.txt`'ye dosyanın adını bir satır olarak ekle. |
 | **Fotoğraf eklemek** | `posts/` klasörüne yükle | github.com'da `posts` klasörünü aç → *Add file → Upload files* → resmi sürükle (küçük harf, boşluksuz ad: `foto.jpg`). Yazıda tek satır: `![Altta görünecek açıklama](foto.jpg)` |
 | **Video eklemek** | yazının içine | YouTube linkini satırda **tek başına** yapıştır, video olur. Kendi dosyan için (mp4/webm) önce `posts/`'a yükle, yazıya `![açıklama](video.mp4)` yaz. |
+| **Yazar eklemek / değiştirmek** | `data/config.js` → `AUTHORS` | Her yazar bir satır: `id`, `name`, `photo` (posts klasörüne yüklediğin foto adı, örn. `alem.jpg`), `bio`, `signal` (Signal bağlantısı). Yazının en üstüne `yazar: arkadas` yazarsan yazının **başında foto + ad**, **en altında Signal kutusu** çıkar. `yazar:` yazmazsan ilk kişi (alem) sayılır. Foto yoksa adın baş harfi görünür; Signal boşsa düğme görünmez. |
 | **Yazıyı değiştirmek** | `posts/<ad>.md` | Aç, düzelt, kaydet. Başlık/tarih/kategori/özet aynı dosyanın en üstünde. |
 | **Yazıyı gizlemek / silmek** | `posts/liste.txt` | Satırın başına `#` koy (gizler) ya da satırı sil. |
 | **Vizyon yazısını değiştirmek** | `sayfalar/vizyon.md` | Düz yazı dosyası, Türkçe. İngilizcesi `sayfalar/vizyon.en.md`. |
@@ -32,7 +33,7 @@ data/                                              ← SENİN DOSYALARIN (hepsin
   links.js        Gateway linkleri, bir satır = bir link
   categories.js   Gateway kategorileri
   texts.js        sitedeki tüm yazılar (TR/EN yan yana) + sorumluluk reddi metni
-  config.js       menü, sosyal hesaplar, Telegram kanalları, blog kategorileri
+  config.js       menü, sosyal hesaplar, Telegram kanalları, blog kategorileri, yazarlar (foto + Signal)
 assets/                                            ← KOD (dokunma)
   site.css / site.js      ortak: menü, alt bilgi, dil, arka plan
   index.* gateway.* blog.* vizyon.*  sayfaya özel stil ve kod
@@ -103,6 +104,7 @@ Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin ü
 - **Sitedeki yazılar:** `texts.js`. `"anahtar": { tr: "…", en: "…" }`.
 - **Sorumluluk reddi:** sayfa altındaki "Sorumluluk reddi" bağlantısı açar; metni `texts.js` içindeki `legal.*` satırları.
 - **Blog yazısı:** aşağıdaki "Blog yazısı eklemek" bölümüne bak.
+- **Otomatik gelenler (dokunma):** iç sayfaların en üstünde "← Ana sayfa" düğmesi, aşağı kayınca sağ altta "Yukarı çık" düğmesi çıkar. Sayfa, menü ve metinler hazır olana kadar (en fazla ~2 sn) küçük bir halkayla bekler, sonra tek seferde açılır; böylece telefonda ilk açılışta öğeler üst üste binmez.
 - **"Yaptıklarım", e-posta, PGP:** `config.js` → `PROOF`, `CONTACT`. Boşsa görünmez.
 
 ## Blog yazısı eklemek
@@ -115,15 +117,17 @@ Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin ü
    baslik: Arch'ta ağ izleme
    tarih: 2026-11-28
    kategori: linux
+   yazar: alem
    ozet: Listede görünen kısa özet.
    ---
    ```
-   İngilizce başlık/özet istersen `baslik-en:` ve `ozet-en:` satırları ekle (boşsa Türkçesi görünür). Kategori: `malware`, `cti`, `linux`, `gizlilik`, `genel` (`data/config.js` → `BLOG_CATEGORIES`).
+   İngilizce başlık/özet istersen `baslik-en:` ve `ozet-en:` satırları ekle (boşsa Türkçesi görünür). Kategori: `malware`, `cti`, `linux`, `gizlilik`, `genel` (`data/config.js` → `BLOG_CATEGORIES`). `yazar:` değeri `data/config.js` → `AUTHORS` içindeki `id` ile aynı olmalı; boş bırakırsan ilk yazar sayılır.
 3. Bloğun altına yazını yaz.
 4. `posts/liste.txt` dosyasına dosyanın adını bir satır olarak ekle: `ag-izleme.md`. **Bu satır yoksa yazı görünmez.**
 
 Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıyı gösterir.
 
+- **Arkadaşın yazısı:** 1) Fotoğrafını `posts/` klasörüne yükle (örn. `zeynep.jpg`, kare ve 400×400 civarı iyi). 2) `data/config.js` → `AUTHORS` içindeki ikinci satırı doldur: `id: "zeynep"`, `name`, `photo: "zeynep.jpg"`, `signal: "https://signal.me/#eu/…"`. 3) Onun yazısının en üstüne `yazar: zeynep` yaz. İki kişi yazı yazınca blog kartlarında ve ana sayfada da yazar adı görünür.
 - **Fotoğraf:** resmi `posts/` klasörüne yükle, yazıda `![açıklama](foto.jpg)`. Açıklama resmin altında yazı olarak görünür. Büyük fotoğrafları küçült (500 KB altı iyi olur), sayfa hızlı açılsın.
 - **YouTube:** linki satırda tek başına yapıştır. Belirli saniyeden başlasın istersen `?t=90` gibi eklenmiş link de çalışır.
 - **Kendi video dosyan:** `posts/`'a yükle, `![açıklama](video.mp4)`.

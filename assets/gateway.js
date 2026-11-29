@@ -112,14 +112,17 @@ function renderEB() {
     (ERR.length ? "<ul>" + ERR.map(e => "<li><b>" + esc(e.why) + "</b>: " + esc(e.t.slice(0, 90)) + "</li>").join("") + "</ul>" : "");
 }
 
+let legSig = "";
 function render() {
   let h = "", n = 0;
   renderEB();
   document.body.classList.toggle("gw-ov", !key && !words.length && !col && !onlyMiss);   /* sadece kategori listesi görünüyor (mobilde sade görünüm için) */
   const LIVE = ["sari"];                           /* tıklanabilir etiketler; diğerleri sadece anahtar */
+  const lsig = Site.L + "|" + col;                 /* şerit sadece dil/seçim değişince yenilenir; yazarken animasyon sıfırlanmasın */
+  if (lsig !== legSig) { legSig = lsig;
   leg.innerHTML = LEGO.map(k => LIVE.indexOf(k) > -1
     ? '<button type="button" class="lg" style="--c:' + COL[k][1] + '" data-c="' + k + '" title="' + esc(T("gw.l." + k)) + '" aria-pressed="' + (col === k) + '"><i>' + COL[k][0] + "</i>" + esc(T("gw.s." + k)) + "</button>"
-    : '<span class="lg frz" style="--c:' + COL[k][1] + '" title="' + esc(T("gw.l." + k)) + '"><i>' + COL[k][0] + "</i>" + esc(T("gw.s." + k)) + "</span>").join("");
+    : '<span class="lg frz" style="--c:' + COL[k][1] + '" title="' + esc(T("gw.l." + k)) + '"><i>' + COL[k][0] + "</i>" + esc(T("gw.s." + k)) + "</span>").join(""); }
   if (words.length || ((col || onlyMiss) && !key)) {
     const m = favFirst(ITEMS.filter(match)); n = m.length;
     h = '<p class="cnt">' + n + " " + esc(T("gw.res")) + "</p>" + (n ? '<div class="rg">' + m.map(i => row(i, 1)).join("") + "</div>" : '<div class="none">' + esc(T("gw.none")) + "</div>");
@@ -241,37 +244,16 @@ const PH = {
   en: ["nmap, shodan, sandbox…", "Tor, VPN, encrypted messaging…", "tria.ge, ghidra, yara…", "OSINT, username search…", "CTI, threat intelligence…", "Linux, Arch, pentest…"]
 };
 let pi = 0, pt = null;
-const up = document.createElement("button");
-up.type = "button"; up.className = "up";
-up.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>';
-document.body.appendChild(up);
-function phSet() { const a = PH[Site.L] || PH.tr; inp.placeholder = T("gw.ph") + " " + a[pi % a.length]; up.setAttribute("aria-label", T("gw.up")); }
+function phSet() { const a = PH[Site.L] || PH.tr; inp.placeholder = T("gw.ph") + " " + a[pi % a.length]; }
 function phLoop() {
   clearInterval(pt);
   if (Site.reduceMotion()) return;
   pt = setInterval(() => { if (document.activeElement === inp || inp.value) return; inp.classList.add("po"); setTimeout(() => { pi++; phSet(); inp.classList.remove("po"); }, 300); }, 2800);
 }
-addEventListener("scroll", () => { up.classList.toggle("on", (window.scrollY || 0) > 500); }, { passive: true });
-up.onclick = () => { try { $(".pbar").scrollIntoView({ behavior: Site.reduceMotion() ? "auto" : "smooth", block: "start" }); } catch (e) { scrollTo(0, 0); } };
 const clk = $("#clk"), tick = () => { clk.textContent = new Date().toLocaleTimeString(Site.L === "en" ? "en-GB" : "tr-TR"); };
 setInterval(tick, 1000);
 
-/* ═══ 6. GEÇİT (overlay): "Kanala geç" ═══ */
-const ov = $("#ov"), ot = $("#ovt"), go = $("#go"), gate = $("#gate");
-let tm = [];
-go.href = C.GATEWAY_CHANNEL || go.href;
-const setInert = v => $$("header,main,footer").forEach(e => { e.inert = v; });
-function closeOv() { setInert(false); ov.hidden = true; go.hidden = true; tm.forEach(clearTimeout); tm = []; document.body.style.overflow = ""; gate.focus(); }
-gate.onclick = () => {
-  const Ls = ['<span class="p">$</span> gateway --target faydalikaynak', T("ov.1"), T("ov.2"), '<span class="g">' + T("ov.3") + "</span>"];
-  ov.hidden = false; setInert(true); go.hidden = true; ot.innerHTML = ""; document.body.style.overflow = "hidden";
-  Ls.forEach((l, i) => tm.push(setTimeout(() => { ot.innerHTML = Ls.slice(0, i + 1).join("\n"); if (i === Ls.length - 1) { go.hidden = false; go.focus(); } }, Site.reduceMotion() ? 0 : i * 550)));
-};
-$("#cl").onclick = closeOv;
-ov.addEventListener("click", e => { if (e.target === ov) closeOv(); });
-addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) closeOv(); });
-
-/* ═══ 7. DİL DEĞİŞİNCE ═══ */
+/* ═══ 6. DİL DEĞİŞİNCE ═══ */
 Site.onLang(() => {
   tabs.forEach(b => { b.textContent = b._c.id === "all" ? T("gw.cats") : pick(b._c.name); });
   render(); tick(); phSet();
