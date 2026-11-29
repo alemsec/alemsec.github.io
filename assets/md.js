@@ -18,17 +18,66 @@ const DIR = LIST_URL.replace(/[^\/]*$/, "");
 
 /* ── yazının başındaki  --- anahtar: değer ---  bloğu ── */
 function parseFront(text) {
-  text = String(text).replace(/^﻿/, "").replace(/\r\n?/g, "\n");
-  const meta = {}, m = text.match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
-  if (!m) return { meta, body: text };
-  m[1].split("\n").forEach(l => {
+  text = String(text).replace(/^﻿/, "").replace(/\r\n?/g, "\n").replace(/^\s*\n/, "");      /* baştaki boş satırlar sorun olmasın */
+  const meta = {};
+  let block, rest;
+  const m = text.match(/^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
+  if (m) { block = m[1]; rest = text.slice(m[0].length); }
+  else if (/^---[ \t]*\n[^\n:]{1,40}:/.test(text)) {            /* kapanış --- unutulmuşsa: ilk boş satıra kadar olan "anahtar: değer" satırları başlıktır */
+    const L = text.split("\n").slice(1), n = L.findIndex(l => !/^\s*([^\s:#][^:]{0,40}:.*|#.*)$/.test(l));
+    const k = n < 0 ? L.length : n;
+    block = L.slice(0, k).join("\n"); rest = L.slice(k).join("\n").replace(/^\n+/, "");
+  } else return { meta, body: text };
+  block.split("\n").forEach(l => {
     const i = l.indexOf(":");
     if (i < 1 || /^\s*#/.test(l)) return;                      /* # ile başlayan satır not satırıdır */
     let v = l.slice(i + 1).trim();
     if (/^(".*"|'.*')$/.test(v)) v = v.slice(1, -1);
     meta[norm(l.slice(0, i).trim())] = v;                      /* "Özet" ve "ozet" aynı sayılır */
   });
-  return { meta: meta, body: text.slice(m[0].length) };
+  return { meta: meta, body: rest };
+}
+
+/* ── başlık / özet yardımcıları ── */
+/* kod bloklarının içindeki satırlar başlık sayılmasın (ör. bash yorumu "# yorum") */
+function outsideCode(body) {
+  let fence = "";
+  return body.split("\n").map(l => {
+    const f = l.match(/^\s{0,3}(`{3,}|~{3,})/);
+    if (f) { if (!fence) fence = f[1][0]; else if (f[1][0] === fence) fence = ""; return null; }
+    return fence ? null : l;
+  });
+}
+function firstH1(body) {
+  const L = outsideCode(body);
+  const i = L.findIndex(l => l !== null && /^#[ \t]+\S/.test(l));
+  return i < 0 ? null : { i: i, text: L[i].replace(/^#[ \t]+/, "").replace(/[ \t]+#*[ \t]*$/, "").trim() };
+}
+const dropLine = (body, i) => body.split("\n").filter((_, k) => k !== i).join("\n").replace(/^\n+/, "");
+function prettyName(id) {                                         /* "ag-izleme" → "Ag izleme" */
+  const t = String(id).replace(/[-_]+/g, " ").trim();
+  return t ? t.charAt(0).toLocaleUpperCase("tr") + t.slice(1) : String(id);
+}
+/* ozet: yazılmadıysa ilk paragraftan kısa bir önizleme çıkar */
+function autoSummary(body) {
+  const L = outsideCode(body);
+  for (const l of L) {
+    if (l === null) continue;
+    let t = l.trim();
+    if (!t || /^(#|>|[-*+] |\d+[.)] |\||!\[|<|---|===)/.test(t)) continue;
+    t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`~]/g, "").trim();
+    if (t.length < 8) continue;
+    return t.length > 150 ? t.slice(0, 150).replace(/\s+\S*$/, "") + "…" : t;
+  }
+  return "";
+}
+/* 2026-11-28 → "28 Kasım 2026" / "Nov 28, 2026"; geçersizse boş */
+function fmtDate(d) {
+  const m = String(d || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "";
+  const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (isNaN(t) || t.getUTCMonth() !== +m[2] - 1) return "";
+  try { return t.toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch (e) { return d; }
 }
 
 /* ── yazarlar: data/config.js → AUTHORS ── */
@@ -55,17 +104,30 @@ const multiAuthor = posts => new Set(posts.map(p => (author(p.author) || {}).id)
 
 /* ── liste.txt → tüm yazılar (başlıklarıyla) ── */
 let cache;
-function loadPosts() {
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* Ağ bir an takılırsa ziyaretçiye hata göstermeden 2 kez daha dener. 404 = dosya gerçekten yok, tekrar denenmez. */
+async function getText(url) {
+  let last;
+  for (let n = 0; n < 3; n++) {
+    try {
+      const r = await fetch(url, { cache: n ? "reload" : "no-cache" });
+      if (r.ok) return { ok: true, status: r.status, text: await r.text() };
+      if (r.status === 404 || r.status === 410) return { ok: false, status: r.status };
+      last = r.status;
+    } catch (e) { last = 0; }
+    if (n < 2) await wait(350 * (n + 1));
+  }
+  return { ok: false, status: last || 0, net: true };
+}
+function loadPosts(again) {
+  if (again) cache = null;
   if (cache) return cache;
   cache = (async () => {
     const posts = [], problems = [];
-    let txt;
-    try {
-      const r = await fetch(LIST_URL, { cache: "no-cache" });
-      if (r.status === 404) { problems.push(LIST_URL + " bulunamadı (posts klasöründe liste.txt olmalı)"); return { posts, problems, failed: false }; }
-      if (!r.ok) throw 0;
-      txt = await r.text();
-    } catch (e) { return { posts, problems, failed: true }; }
+    const lr = await getText(LIST_URL);
+    if (lr.status === 404) { problems.push(LIST_URL + " bulunamadı (posts klasöründe liste.txt olmalı)"); return { posts, problems, failed: false }; }
+    if (!lr.ok) { cache = null; return { posts, problems, failed: true }; }       /* başarısız sonuç saklanmaz: "Tekrar dene" yeniden yükler */
+    const txt = lr.text;
 
     const names = [];
     txt.replace(/^﻿/, "").split(/\r?\n/).forEach(l => {
@@ -76,19 +138,23 @@ function loadPosts() {
     });
     const cats = (C.BLOG_CATEGORIES || []).map(c => c.id);
 
+    let netFail = 0;
     await Promise.all(names.map(async name => {
-      let raw;
-      try {
-        const r = await fetch(DIR + encodeURI(name), { cache: "no-cache" });
-        if (!r.ok) { problems.push(name + ": dosya bulunamadı (posts klasöründe mi? ad harf harf aynı mı, küçük harf mi?)"); return; }
-        raw = await r.text();
-      } catch (e) { problems.push(name + ": okunamadı"); return; }
+      const r = await getText(DIR + encodeURI(name));
+      if (!r.ok) {
+        if (r.net) { netFail++; problems.push(name + ": okunamadı (bağlantı sorunu)"); }
+        else problems.push(name + ": dosya bulunamadı (posts klasöründe mi? ad harf harf aynı mı, küçük harf mi?)");
+        return;
+      }
+      const raw = r.text;
 
       const f = parseFront(raw), g = k => (f.meta[k] || "").trim();
       const id = name.replace(/\.md$/i, "");
-      const h1 = (f.body.match(/^#\s+(.+)$/m) || [])[1];
-      const title = g("baslik") || h1 || id;
+      let body = f.body;
+      const h1 = firstH1(body);                                        /* kod bloğundaki "# yorum" sayılmaz */
+      const title = g("baslik") || (h1 && h1.text) || prettyName(id);
       if (!g("baslik")) problems.push(name + ": en üstteki bloğa  baslik: ...  satırı eklenmemiş");
+      if (h1 && (!g("baslik") || norm(h1.text) === norm(title) || norm(h1.text) === norm(g("baslik-en")))) body = dropLine(body, h1.i);   /* başlık yazının içinde bir daha tekrar etmesin */
       const date = g("tarih");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push(name + ": tarih  2026-11-28  biçiminde yazılmalı" + (date ? " (şu an: " + date + ")" : ""));
       const au = (g("yazar") || g("author")).toLowerCase();
@@ -96,11 +162,13 @@ function loadPosts() {
       const cat = g("kategori") || "genel";
       if (cats.length && cats.indexOf(cat) < 0) problems.push(name + ": '" + cat + "' kategorisi data/config.js → BLOG_CATEGORIES içinde yok");
       posts.push({
-        id: id, file: name, date: date, category: cat, body: f.body, enFile: g("en-dosya"), author: au,
+        id: id, file: name, date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", category: cat, body: body, enFile: g("en-dosya"), author: au,
         title: { tr: title, en: g("baslik-en") || title },
-        summary: { tr: g("ozet"), en: g("ozet-en") || g("ozet") }
+        summary: { tr: g("ozet") || autoSummary(body), en: g("ozet-en") || g("ozet") || autoSummary(body) }
       });
     }));
+    /* her yazı bağlantı yüzünden okunamadıysa bu bir "yazı yok" değil, bir yükleme hatasıdır */
+    if (names.length && !posts.length && netFail === names.length) { cache = null; return { posts, problems, failed: true }; }
 
     posts.sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.id.localeCompare(b.id));
     problems.forEach(p => { try { console.warn("[blog] " + p); } catch (e) {} });
@@ -262,6 +330,11 @@ function renderMd(el, text, baseDir) {
       v.dataset.cap = img.alt || "";
       img.replaceWith(v);
     } else {
+      img.addEventListener("error", () => {                                /* resim yoksa tarayıcının bozuk-resim simgesi görünmesin */
+        const fig = img.closest("figure"), s = document.createElement("span");
+        s.className = "imgmiss"; s.textContent = "▢ " + (img.getAttribute("alt") || src.split("/").pop() || "image");
+        img.replaceWith(s); if (fig) fig.classList.add("imgmiss-fig");
+      }, { once: true });
       img.src = fix(src); img.loading = "lazy"; img.decoding = "async";
     }
   });
@@ -303,7 +376,7 @@ function renderMd(el, text, baseDir) {
   inlineCode(el);
 }
 
-Site.parseFront = parseFront;
+Site.parseFront = parseFront; Site.fmtDate = fmtDate;
 Site.loadPosts = loadPosts;
 Site.renderMd = renderMd;
 Site.postDir = DIR;

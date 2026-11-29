@@ -38,6 +38,7 @@ assets/                                            ← KOD (dokunma)
   site.css / site.js      ortak: menü, alt bilgi, dil, arka plan
   index.* gateway.* blog.* vizyon.*  sayfaya özel stil ve kod
   md.js                   yazı listesi + markdown (resim, video)
+  fonts/                  Dancing Script (el yazısı font, SIL OFL lisanslı; siteden dışarıya istek atılmaz)
   icons.js  vendor/       simgeler, markdown kütüphaneleri
 posts/            blog yazıları: liste.txt (hangileri görünsün) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
@@ -100,7 +101,7 @@ Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin ü
 
 - **Menü:** `config.js` → `NAV`. Sayfa henüz yoksa `soon: true` (menüde "Yakında" olur, 404 vermez). `roadmap.html` şu an böyle; sayfayı yükleyince `soon: true`'yu sil.
 - **Vizyon sayfası:** `sayfalar/vizyon.md` (Türkçe), `sayfalar/vizyon.en.md` (İngilizce). Düz yazı dosyası; `# başlık`, `## ara başlık`, paragraf, `> alıntı`. `- **Başlık.** açıklama` biçimindeki maddeler kart olur.
-- **Sosyal hesaplar / kanallar:** `config.js` → `SOCIAL`, `CHANNELS`. Bir satır = bir buton.
+- **Sosyal hesaplar / kanallar:** `config.js` → `SOCIAL`, `CHANNELS`. Bir satır = bir buton. `SOCIAL` satırında `script: true` yazarsan alt yazı (`sub`) şık el yazısı fontuyla çıkar (Telegram butonundaki "Alem Security" böyle).
 - **Sitedeki yazılar:** `texts.js`. `"anahtar": { tr: "…", en: "…" }`.
 - **Sorumluluk reddi:** sayfa altındaki "Sorumluluk reddi" bağlantısı açar; metni `texts.js` içindeki `legal.*` satırları.
 - **Blog yazısı:** aşağıdaki "Blog yazısı eklemek" bölümüne bak.
@@ -127,6 +128,8 @@ Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin ü
 
 Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıyı gösterir.
 
+**Affedici olması için:** `baslik:` yazmazsan başlık yazının içindeki ilk `# Başlık` satırından (kod bloğunun içindekiler sayılmaz), o da yoksa dosya adından yapılır. `ozet:` yazmazsan ilk paragraftan otomatik kısa özet çıkar. Üstteki `---` bloğunun kapanışını unutsan bile `anahtar: değer` satırları başlık sayılır. Tarih `2026-11-28` biçiminde yazılırsa sayfada "28 Kasım 2026" diye görünür; yanlış yazılırsa hiç gösterilmez. Bulunamayan resim ziyaretçide görünmez (`?duzenle` ile bakınca küçük bir uyarı çıkar).
+
 - **Arkadaşın yazısı:** 1) Fotoğrafını `posts/` klasörüne yükle (örn. `zeynep.jpg`, kare ve 400×400 civarı iyi). 2) `data/config.js` → `AUTHORS` içindeki ikinci satırı doldur: `id: "zeynep"`, `name`, `photo: "zeynep.jpg"`, `signal: "https://signal.me/#eu/…"`. 3) Onun yazısının en üstüne `yazar: zeynep` yaz. İki kişi yazı yazınca blog kartlarında ve ana sayfada da yazar adı görünür.
 - **Fotoğraf:** resmi `posts/` klasörüne yükle, yazıda `![açıklama](foto.jpg)`. Açıklama resmin altında yazı olarak görünür. Büyük fotoğrafları küçült (500 KB altı iyi olur), sayfa hızlı açılsın.
 - **YouTube:** linki satırda tek başına yapıştır. Belirli saniyeden başlasın istersen `?t=90` gibi eklenmiş link de çalışır.
@@ -151,3 +154,5 @@ Klasörde: `python3 tools/check_links.py` → sorunlular `link-raporu.txt`'e yaz
 ## Lisanslar
 
 `assets/vendor/`: marked (MIT) ve DOMPurify (MPL-2.0 / Apache-2.0), blog yazılarını güvenle göstermek için yerel kopya.
+
+`assets/fonts/`: Dancing Script (SIL Open Font License 1.1). Lisans metni `assets/fonts/DancingScript-OFL.txt`; klasörü silme.

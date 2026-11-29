@@ -49,7 +49,7 @@ const okColor = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#F0F6FC";
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(",");
 function socialHTML(s) {
   const c = okColor(s.color), g = s.glow == null ? 0.4 : s.glow;
-  const sub = s.subKey ? '<small data-i18n="' + esc(s.subKey) + '">' + esc(T(s.subKey)) + "</small>" : (s.sub ? "<small>" + esc(s.sub) + "</small>" : "");
+  const sub = s.subKey ? '<small data-i18n="' + esc(s.subKey) + '">' + esc(T(s.subKey)) + "</small>" : (s.sub ? "<small" + (s.script ? ' class="sc"' : "") + ">" + esc(s.sub) + "</small>" : "");
   return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" style="--c:' + c + ";--g:rgba(" + rgb(c) + "," + g + ')">' +
     '<svg class="si" aria-hidden="true"><use href="#' + esc(s.id) + '"/></svg><span><b>' + esc(s.name) + "</b>" + sub + "</span></a>";
 }

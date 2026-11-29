@@ -33,12 +33,13 @@ window.SITE_CONFIG = {
      name   : butonda görünen ad
      url    : adres
      sub    : altındaki küçük yazı (düz metin)   — ya da —
+     script : true yazarsan sub yazısı şık el yazısı fontuyla çıkar
      subKey : altındaki yazı için texts.js anahtarı (TR/EN çeviri istersen)
      color  : marka rengi,  glow: parlama şiddeti (0-1)
      where  : "contact" = İletişim bölümü,  "footer" = sayfa altı          */
   SOCIAL: [
-    { id: "tg", name: "Telegram",  url: "https://t.me/Muhterizim",
-      sub: "âlem🌙 #AFK", color: "#26A5E4", glow: 0.40, where: "contact" },
+    { id: "tg", name: "Telegram",  url: "https://t.me/Kernelnode",
+      sub: "Alem Security", script: true, color: "#26A5E4", glow: 0.40, where: "contact" },
     { id: "li", name: "LinkedIn",  url: "https://www.linkedin.com/in/kaptan-%C4%B1-derya-3305a728b",
       subKey: "soc.li", color: "#0A66C2", glow: 0.55, where: "contact" },
     { id: "md", name: "Medium",    url: "https://medium.com/@Alemsec",

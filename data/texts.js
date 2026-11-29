@@ -94,9 +94,13 @@ window.TEXTS = {
   "nav.back": { tr: "← Ana sayfa", en: "← Home" },
   "blog.back": { tr: "← Tüm yazılar", en: "← All posts" },
   "blog.none": { tr: "Bu aramaya uygun yazı yok.", en: "No posts match." },
-  "blog.err": { tr: "Yazılar yüklenemedi. Sayfayı bir web sunucusundan aç (GitHub Pages, python -m http.server); file:// ile fetch çalışmaz.", en: "Could not load posts. Open the page from a web server (GitHub Pages, python -m http.server); fetch does not work over file://." },
+  "blog.err": { tr: "Yazılar şu an yüklenemedi. Bağlantını kontrol edip tekrar dene.", en: "Posts could not be loaded right now. Check your connection and try again." },
+  "blog.err.dev": { tr: "Sayfayı bir web sunucusundan aç (GitHub Pages ya da python -m http.server); file:// ile yazılar yüklenmez.", en: "Open the page from a web server (GitHub Pages or python -m http.server); posts do not load over file://." },
+  "blog.retry": { tr: "Tekrar dene", en: "Try again" },
+  "blog.empty": { tr: "Henüz yazı yok. Yakında burada olacak.", en: "No posts yet. They’ll show up here soon." },
+  "blog.blank": { tr: "Bu yazının içeriği henüz boş.", en: "This post has no content yet." },
   "blog.ph": { tr: "Yazılarda ara…", en: "Search posts…" },
-  "blog.nf": { tr: "Yazı bulunamadı.", en: "Post not found." },
+  "blog.nf": { tr: "Bu yazı bulunamadı. Taşınmış ya da kaldırılmış olabilir.", en: "This post was not found. It may have been moved or removed." },
 
   /* ── GATEWAY sayfası ── */
   "faydalikaynak-resource-gateway-malware": { tr: "Beğendiğim ve işime yarayan bağlantılar; malware, CTI, blog ve Telegram kanalları konu konu ayrıldı.", en: "Links I like and actually use, sorted by topic: malware, CTI, blogs and Telegram channels." },

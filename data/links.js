@@ -32,7 +32,7 @@
    ════════════════════════════════════════════════════════════════ */
 window.GW_LINKS = String.raw`
 
-# ───── Metodoloji (methodology) · 13 ─────
+# ───── Metodoloji (methodology) · 16 ─────
 attack.mitre.org | MITRE ATT&CK | Saldırganlar nasıl saldırır? (TTP) | How do attackers operate? (TTPs) | methodology | sari
 capec.mitre.org | CAPEC | Yaygın saldırı kalıpları | Common attack patterns | methodology
 d3fend.mitre.org | MITRE D3FEND | Nasıl savunuruz? | How do we defend? | methodology
@@ -47,10 +47,13 @@ pwn.college |  | Düşük seviye tersine mühendislik | Low-level reverse engine
 hacktricks.wiki | HackTricks | Pentest ve red team bilgi tabanı | Pentest and red-team knowledge base | methodology,blog | sari,mor
 ost2.fyi/Learning-Paths.html | OpenSecurityTraining2 | Bedava, ciddi eğitim: öğrenme yolları; tersine mühendislik, Windows ve firmware güvenliği | Free, serious training: learning paths for reverse engineering, Windows and firmware security | methodology | sari,yesil
 hackers-arise.com | Hackers-Arise | Master OTW’den etik hacking: ücretsiz yazılar, ücretli canlı kurslar | Ethical hacking from Master OTW: free articles, paid live courses | methodology,blog
+detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html | The Pyramid of Pain | Göstergeleri saldırgana verdikleri zarara göre sıralar; temel çerçeve | Ranks indicators by the pain they cause the adversary; the foundational framework | methodology,cti | sari,yesil
+medium.com/katies-five-cents/a-cyber-threat-intelligence-self-study-plan-part-1-968b5a8daf9a | CTI kendi kendine öğrenme planı · 1 | Katie Nickels: CTI’ye sıfırdan başlama planı, 1. bölüm | Katie Nickels: a self-study plan for getting into CTI, part 1 | methodology,cti | sari,yesil
+medium.com/katies-five-cents/a-cyber-threat-intelligence-self-study-plan-part-2-d04b7a529d36 | CTI kendi kendine öğrenme planı · 2 | Katie Nickels: CTI öğrenme planının 2. bölümü | Katie Nickels: the self-study plan, part 2 | methodology,cti | yesil
 
 # ───── Malware (malware) · 44 ─────
 bazaar.abuse.ch | MalwareBazaar | Zararlı örnek çekmek için standart; API’si var | The standard place to pull samples; has an API | malware/ornek | kirmizi
-threatfox.abuse.ch |  | IOC paylaşım platformu | IOC sharing platform | malware/ioc
+threatfox.abuse.ch | ThreatFox | IOC paylaşım platformu (abuse.ch) | IOC sharing platform (abuse.ch) | malware/ioc,cti
 tria.ge | Triage | Hızlı, ücretsiz sandbox; raporu okunur | Fast, free sandbox with readable reports | malware/sandbox | yesil
 intezer.com |  | Kod benzerlik analizi | Code similarity analysis | malware/sandbox
 ghidra-sre.org |  | Tersine mühendislik aracı | Reverse engineering tool | malware/re | mor
@@ -73,7 +76,7 @@ capesandbox.com |  | CAPE sandbox’ı | CAPE sandbox | malware/sandbox
 lolbas-project.github.io |  | LOLBAS listesi | LOLBAS list | malware/shell
 offsec.tools |  | Offsec araç arama | Offsec tool search | malware/shell
 dnspy.io |  | dnSpy .NET aracı | dnSpy .NET tool | malware/re
-urlhaus.abuse.ch |  | Zararlı URL listesi | Malicious URL feed | malware/ioc,cti,link
+urlhaus.abuse.ch | URLhaus | Zararlı URL listesi (abuse.ch) | Malicious URL feed (abuse.ch) | malware/ioc,cti,link
 feodotracker.abuse.ch |  | Botnet C2 listesi | Botnet C2 tracker | malware/ioc,cti
 sslbl.abuse.ch |  | Kötü SSL sertifikaları | Bad SSL certificates | malware/ioc,cti
 yaraify.abuse.ch |  | YARA ile tarama | YARA scanning | malware/ioc,cti
@@ -188,7 +191,7 @@ github.com/Yara-Rules/rules |  |  |  | cti
 malapi.io |  |  |  | cti
 unprotect.it |  |  |  | cti
 opencti.io |  | CTI platformu | CTI platform | cti
-misp-project.org |  | Tehdit paylaşım platformu | Threat sharing platform | cti
+misp-project.org | MISP | Açık kaynak tehdit paylaşım platformu | Open-source threat sharing platform | cti,methodology
 thehive-project.org |  |  |  | cti
 github.com/intelowlproject/IntelOwl |  |  |  | cti
 github.com/smicallef/spiderfoot |  | OSINT otomasyonu | OSINT automation | cti
@@ -220,7 +223,7 @@ accountanalysis.app |  | Hesap analizi | Account analysis | osint
 truthnest.com |  | Sosyal medya analizi | Social media analysis | osint
 social-searcher.com |  | Sosyal medya arama | Social media search | osint
 
-# ───── Blog / Arşiv (blog) · 63 ─────
+# ───── Blog / Arşiv (blog) · 68 ─────
 tmpout.sh |  | Tersine mühendislik zini | Reverse engineering zine | blog | mor
 phrack.org |  | Hacker e-dergisi | Hacker e-zine | blog | mor
 gynvael.coldwind.pl |  | Güvenlik araştırma blogu | Security research blog | blog
@@ -242,7 +245,7 @@ thedfirreport.com | The DFIR Report | Fidye yazılımı saldırılarının uçta
 reverse.put.as |  | Tersine mühendislik yazıları | Reverse engineering posts | blog | mor
 labs.nettitude.com/blog/ |  | Kırmızı takım blogu | Red team blog | blog
 windowsir.blogspot.com |  | Windows adli bilişim | Windows forensics | blog
-securelist.com |  | Kaspersky araştırmaları | Kaspersky research | blog
+securelist.com | Securelist | Kaspersky’nin APT ve zararlı yazılım raporları; en derin teknik detay | Kaspersky’s APT and malware reports, with the deepest technical detail | blog,cti | sari
 thehackernews.com |  | Güvenlik haberleri | Security news | blog
 schneier.com |  | Güvenlik yorumları | Security commentary | blog
 polaryse.github.io |  |  |  | blog
@@ -276,16 +279,21 @@ helpnetsecurity.com | Help Net Security | Güvenlik haberleri ve incelemeler | S
 # ── Araştırma blogları · Kasım 2026'da eklendi (hepsi canlı, düzenli yayın yapıyor) ──
 cloud.google.com/blog/topics/threat-intelligence | Google Threat Intelligence (Mandiant) | Mandiant ve GTIG’den saha vakaları, aktör raporları | Frontline cases and actor reports from Mandiant and GTIG | blog,cti | sari
 portswigger.net/research | PortSwigger Research | Web güvenliğinde en yeni saldırı teknikleri | Cutting-edge web attack techniques | blog | sari
-unit42.paloaltonetworks.com | Unit 42 | Palo Alto Networks tehdit araştırması | Palo Alto Networks threat research | blog,cti
+unit42.paloaltonetworks.com | Unit 42 | Palo Alto Networks tehdit araştırması; haftalık takibe uygun | Palo Alto Networks threat research; good for weekly tracking | blog,cti | sari
 welivesecurity.com/en/eset-research/ | ESET Research | APT ve zararlı yazılım araştırmaları | APT and malware research | blog,malware/re
 research.checkpoint.com | Check Point Research | Haftalık tehdit istihbaratı raporları | Weekly threat intelligence reports | blog,cti
-elastic.co/security-labs | Elastic Security Labs | Malware analizi ve tespit kuralları | Malware analysis and detection rules | blog,malware/re
+elastic.co/security-labs | Elastic Security Labs | Malware analizi ve tespit kuralları | Malware analysis and detection rules | blog,cti,malware/re
 sentinelone.com/labs | SentinelLABS | Malware, APT ve exploit araştırması | Malware, APT and exploit research | blog,malware/re
 blog.trailofbits.com | Trail of Bits | Denetim, kriptografi ve güvenli kod | Audits, cryptography and secure code | blog | mor
 troyhunt.com | Troy Hunt | Veri ihlalleri, Have I Been Pwned’in kurucusundan | Data breaches, from the creator of Have I Been Pwned | blog,leak
 darknetdiaries.com | Darknet Diaries | Hacker ve siber suç hikâyeleri podcast’i | Hacker and cybercrime stories podcast | blog | yesil
-citizenlab.ca | Citizen Lab | Casus yazılımların sivil topluma karşı kullanımını belgeler | Documents spyware abuse against civil society | blog,privacy | sari
+citizenlab.ca | Citizen Lab | Casus yazılımların sivil topluma karşı kullanımını belgeler | Documents spyware abuse against civil society | blog,cti,privacy | sari
 securitylab.amnesty.org | Amnesty Security Lab | Pegasus ve Predator gibi casus yazılımların adli analizi | Forensic analysis of Pegasus, Predator and other spyware | blog,privacy | sari
+intel471.com/blog | Intel 471 | Suç ekonomisinin, broker’ların ve kitlerin gerçek haritası | A real map of the crime economy, brokers and kits | blog,cti
+volexity.com/blog/ | Volexity | Devlet destekli sızmaların adli dökümü | Forensic write-ups of state-sponsored intrusions | blog,cti | sari
+cisa.gov/news-events/cybersecurity-advisories | CISA Advisories | Resmî uyarılar ve aktif tehdit bültenleri; haftalık takibe uygun | Official alerts and active-threat advisories; good for weekly tracking | blog,cti | sari
+mandiant.com/m-trends | M-Trends | Mandiant’ın yıllık olay müdahale raporu (Google Cloud’a yönlenebilir) | Mandiant’s annual incident response report (may redirect to Google Cloud) | cti,blog
+verizon.com/business/resources/reports/dbir/ | Verizon DBIR | Yıllık veri ihlali araştırma raporu | Annual Data Breach Investigations Report | cti,blog
 
 # ───── Gizlilik (privacy) · 36 ─────
 awesome-privacy.xyz |  | Gizlilik araç listesi | Privacy tool list | privacy,index
@@ -347,7 +355,7 @@ alexhost.com |  | Hosting sağlayıcısı | Hosting provider | vds
 bitlaunch.io |  | Kripto ile VPS | VPS with crypto | vds
 orangewebsite.com |  | İzlanda hosting’i | Iceland hosting | vds
 hammervm.com |  | VPS sağlayıcısı | VPS provider | vds
-crazyrdp.sh |  | Gizlilik VDS’i | Privacy VDS | vds
+crazyrdp.org | CrazyRDP | Gizlilik VDS’i | Privacy VDS | vds
 hetzner.com |  | Kaliteli VDS | High-quality VDS | vds
 cockbox.org |  | VPS sağlayıcısı | VPS provider | vds
 
@@ -365,9 +373,13 @@ t.me/GithubBox |  |  |  | tg-malware | kirmizi
 t.me/MalwareResearch |  |  |  | tg-malware | kirmizi
 t.me/androidMalware |  |  |  | tg-malware | kirmizi
 
-# ───── Telegram · Siber güvenlik kanalları (telegram) · 67 ─────
+# ───── Telegram · Siber güvenlik kanalları (telegram) · 71 ─────
 t.me/faydalikaynak | faydalikaynak | Bu sitenin kanalı: beğenilen ve işe yarayan bağlantılar | This site’s channel: links worth keeping | telegram! | sari
-t.me/AnonOperation |  |  |  | telegram
+t.me/SiberGuvenlikArsivi | Siber Güvenlik Arşivi | Her konudan siber güvenlik kaynağı bulabileceğin arşiv kanalı | An archive channel with cybersecurity resources on every topic | telegram | sari
+t.me/osint_cti | osint_cti | OSINT ve CTI kanalı | OSINT and CTI channel | telegram,cti | sari
+t.me/DS_100500 |  | “Dark” etiketli kanal; içeriğine dikkat et | Tagged “dark”; be careful with its content | telegram | kirmizi
+t.me/+HSiTvdwHWrFlODA6 |  | “Dark” etiketli kanal (özel davet bağlantısı); içeriğine dikkat et | Tagged “dark” (private invite link); be careful with its content | telegram | kirmizi
+t.me/xkeyscrape |  | “Dark” etiketli kanal; içeriğine dikkat et | Tagged “dark”; be careful with its content | telegram | kirmizi
 t.me/activedirectorypentesting |  |  |  | telegram
 t.me/cibsecurity |  |  |  | telegram
 t.me/RalfHackerChannel |  |  |  | telegram
@@ -426,7 +438,7 @@ t.me/library_Sec |  |  |  | telegram
 t.me/Techlibrary_Ebooks |  |  |  | telegram
 t.me/zer0day1ab |  |  |  | telegram
 t.me/hackertoys |  |  |  | telegram
-t.me/Pwn3rzs |  |  |  | telegram
+t.me/Pwn3rzs | Pwn3rzs | Siber güvenlik kanalı | Cybersecurity channel | telegram | sari
 t.me/netsvault |  |  |  | telegram
 t.me/dark_drg |  |  |  | telegram
 t.me/officer_cia |  |  |  | telegram
@@ -460,7 +472,7 @@ elhacker.info | elhacker.INFO | İspanyolca kurs, kılavuz, kitap ve araç indir
 midnightcomputerlab.net/directory/ | Midnight Computer Lab | Hacking, phreaking, virüs araştırması, zine ve eski bilgisayar kültürü için derlenmiş dizin | Curated directory on hacking, phreaking, virus research, zines and vintage computing | index | sari,mor
 dr-farfar.com | Dr.FarFar | Kırılmış (crack) premium yazılım indirme sitesi; zararlı riski yüksek, açacaksan sanal makinede aç | Cracked premium-software download site; high malware risk, open only in a VM | index | kirmizi
 
-# ───── YouTube (youtube) · 33 ─────
+# ───── YouTube (youtube) · 32 ─────
 # Kanal eklemek: yeni satır →  youtube.com/@kanaladi | Ad | TR açıklama | EN açıklama | youtube/bug
 # (YouTube simgesi adresten otomatik gelir; alt başlıklar: bug malware egitim belgesel kripto yazilim genel)
 youtube.com/@gkhck | GKHCK | Bug bounty (zafiyet ödül programları) üzerine Türkçe içerik; zafiyet avına yönelenler için. | Turkish content on bug bounty programs, for people getting into vulnerability hunting. | youtube/bug
@@ -496,6 +508,7 @@ youtube.com/@rektmillionaire | Mr. Cassandra | Kişisel gelişim, bağımlılık
 youtube.com/@psikologhuseyinparlakyildiz | Psikolog Hüseyin Parlakyıldız | Psikoloji üzerine bilgilendirici anlatımlar. | Informative talks on psychology. | youtube/genel
 youtube.com/@kafamkzd1861 | Kafam Kızdı | Projeler ve karışık içerikler; kafa dağıtmak için. | Projects and mixed content, for a break. | youtube/genel
 
-# ───── Son eklenenler (karışık) · 1 ─────
+# ───── Son eklenenler (karışık) · 2 ─────
+github.com/VECERTUSA | VECERT | VECERT’in GitHub profili | VECERT’s GitHub profile | cti | sari
 intelrecord.com | IntelRecord | Infostealer logları ve sızıntı veritabanları için arama motoru (ücretli) | Search engine for infostealer logs and breached databases (paid) | cti! | sari,mor
 `;
