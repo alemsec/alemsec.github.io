@@ -17,6 +17,13 @@
                     mor      ◆ ileri seviye
                     yesil    ● ücretsiz / yeni başlayana uygun
 
+   KISA YAZIM (en kolayı):   adres | görünen ad | kategori
+        örnek:   tryhackme.com | TryHackMe | methodology
+        açıklama ve rengi sonra eklersin. Kategori kimlikleri için gateway.html?duzenle aç, en üstte yazar.
+
+   • kategori sonuna !  : o kategoride en üstte durur.  Örnek:  cti!   forum!   (favoriler sari onların altında)
+   • aynı adres 2 kez   : SON satır geçerli olur. Güncellemek için eskisini aramana gerek yok, yeni satırı alta yaz.
+
    Yeni link = yeni satır (herhangi bir yere yazabilirsin; kategoriye göre otomatik dağılır).
    Silmek      = satırı sil.      Geçici kapatmak = satırın başına  #  koy.
    Satırda  |  ve  `  karakterlerini metin içinde kullanma.
@@ -25,17 +32,18 @@
    ════════════════════════════════════════════════════════════════ */
 window.GW_LINKS = String.raw`
 
-# ───── Metodoloji (methodology) · 10 ─────
+# ───── Metodoloji (methodology) · 11 ─────
 attack.mitre.org | MITRE ATT&CK | Saldırganlar nasıl saldırır? (TTP) | How do attackers operate? (TTPs) | methodology | sari
 capec.mitre.org | CAPEC | Yaygın saldırı kalıpları | Common attack patterns | methodology
 d3fend.mitre.org | MITRE D3FEND | Nasıl savunuruz? | How do we defend? | methodology
 owasp.org/www-project-top-ten/ | OWASP Top 10 | Yaygın web zafiyetleri | Common web vulnerabilities | methodology | sari,yesil
 tryhackme.com | TryHackMe | Hiçbir şey bilmiyorsan buradan başla | Start here if you’re new | methodology | sari,yesil
-hackthebox.com | Hack The Box | Orta ve ileri seviye | Intermediate and advanced | methodology
-portswigger.net/web-security | PortSwigger Academy | İleri seviye web güvenliği | Advanced web security | methodology | yesil
-vulnhub.com | VulnHub | Canlı deneyim için zafiyetli makineler | Vulnerable VMs for hands-on practice | methodology | yesil
+hackthebox.com | Hack The Box | Orta ve ileri seviye | Intermediate and advanced | methodology | sari
+portswigger.net/web-security | PortSwigger Academy | Sıfırdan ileri seviyeye web güvenliği | Web security from beginner to advanced | methodology | sari,yesil
+vulnhub.com | VulnHub | Canlı deneyim için zafiyetli makineler | Vulnerable VMs for hands-on practice | methodology | sari,yesil
 pentesterlab.com | PentesterLab | Kendini test et | Test yourself | methodology
-pwn.college |  | Düşük seviye tersine mühendislik | Low-level reverse engineering | methodology | mor
+pwn.college |  | Düşük seviye tersine mühendislik | Low-level reverse engineering | methodology | sari,mor
+hacktricks.wiki | HackTricks | Pentest ve red team bilgi tabanı | Pentest and red-team knowledge base | methodology,blog | sari,mor
 
 # ───── Malware (malware) · 42 ─────
 bazaar.abuse.ch |  | Zararlı örnek arşivi | Malware sample archive | malware/ornek | kirmizi
@@ -43,7 +51,7 @@ threatfox.abuse.ch |  | IOC paylaşım platformu | IOC sharing platform | malwar
 tria.ge |  | Ücretsiz sandbox | Free sandbox | malware/sandbox | yesil
 intezer.com |  | Kod benzerlik analizi | Code similarity analysis | malware/sandbox
 ghidra-sre.org |  | Tersine mühendislik aracı | Reverse engineering tool | malware/re | mor
-vx-underground.org |  | Zararlı yazılım arşivi | Malware archive | malware/ornek | kirmizi
+vx-underground.org |  | Zararlı yazılım arşivi | Malware archive | malware/ornek | kirmizi,sari
 loldrivers.io |  | Zafiyetli sürücü listesi | Vulnerable driver list | malware/ioc
 lolrmm.io |  | Kötüye kullanılan RMM | Abused RMM tools | malware/ioc
 unpac.me |  | Otomatik unpacker | Automated unpacker | malware/sandbox | mor
@@ -136,7 +144,7 @@ whatsmynameweb.netlify.app |  | Kullanıcı adı arama | Username search | cti,o
 osint.link |  | OSINT bağlantı dizini | OSINT link index | cti,index,osint
 osintframework.com |  | OSINT araç dizini | OSINT tool index | cti,index,osint | yesil
 osint.al |  | Bağlantı derlemesi | Link aggregator | cti,index
-link-base.ms |  | OSINT bağlantı derlemesi | OSINT link aggregator | cti,index
+link-base.ms |  | OSINT bağlantı derlemesi, dikkatle aç | OSINT link collection, open with care | cti,index,forum! | kirmizi,sari
 bgpstream.com |  | BGP olay takibi | BGP event tracking | cti
 leakradar.io |  | Sızıntı arama | Leak search | cti
 breachsense.com |  | Sızıntı izleme | Breach monitoring | cti
@@ -151,10 +159,10 @@ intelrepository.com |  |  |  | cti,osint
 shhgit.com |  | GitHub sır taraması | GitHub secret scanning | cti
 cisa.gov/known-exploited-vulnerabilities-catalog |  | Sömürülen açıklar listesi | Exploited vulns list | cti
 first.org/epss |  | Sömürülme olasılığı | Exploit probability | cti
-nvd.nist.gov |  | Ulusal zafiyet DB | National vuln database | cti
-cve.org |  | CVE kayıtları | CVE records | cti
+nvd.nist.gov |  | Ulusal zafiyet veritabanı: CVSS puanı ve etkilenen ürünler | National vulnerability database: CVSS scores and affected products | cti,methodology | sari
+cve.org |  | Zafiyetlere verilen resmî CVE numaraları | Official CVE IDs assigned to vulnerabilities | cti,methodology | sari
 osv.dev |  | Açık kaynak zafiyetler | Open-source vulns | cti
-exploit-db.com |  | Exploit arşivi | Exploit archive | cti
+exploit-db.com |  | Herkese açık exploit arşivi, kodları sanal makinede dene | Public exploit archive, test the code in a VM | cti,malware/shell | sari,kirmizi
 packetstormsecurity.com |  |  |  | cti
 github.com/advisories |  |  |  | cti
 shadowserver.org |  |  |  | cti
@@ -164,7 +172,7 @@ openphish.com |  |  |  | cti,link
 phishstats.info |  | Oltalama beslemesi | Phishing feed | cti
 otx.alienvault.com |  | Topluluk tehdit verisi | Community threat intel | cti
 maltiverse.com |  |  |  | cti
-ransomware.live |  | Fidye yazılımı takibi | Ransomware tracker | cti,leak
+ransomware.live |  | Fidye yazılımı gruplarını ve kurbanlarını canlı takip eder | Live tracker of ransomware groups and their victims | cti,leak,malware/ioc | sari,yesil
 ransomlook.io |  | Fidye grubu takibi | Ransom group tracker | cti,leak
 github.com/montysecurity/C2-Tracker |  | C2 sunucu listesi | C2 server list | cti
 malpedia.caad.fkie.fraunhofer.de/actors |  |  |  | cti
@@ -206,7 +214,7 @@ accountanalysis.app |  | Hesap analizi | Account analysis | osint
 truthnest.com |  | Sosyal medya analizi | Social media analysis | osint
 social-searcher.com |  | Sosyal medya arama | Social media search | osint
 
-# ───── Blog / Arşiv (blog) · 51 ─────
+# ───── Blog / Arşiv (blog) · 63 ─────
 tmpout.sh |  | Tersine mühendislik zini | Reverse engineering zine | blog | mor
 phrack.org |  | Hacker e-dergisi | Hacker e-zine | blog | mor
 elhacker.info |  |  |  | blog
@@ -239,7 +247,7 @@ devilinside.me |  |  |  | blog
 basriakkaya.com |  |  |  | blog
 0xdf.gitlab.io/cheatsheets/offsec |  | Offsec kopya kâğıdı | Offsec cheat sheets | blog
 blog.calif.io |  | Güvenlik araştırma blogu | Security research blog | blog
-googleprojectzero.blogspot.com |  | Sıfırıncı gün araştırması | Zero-day research | blog | mor
+projectzero.google | Project Zero | Sıfırıncı gün araştırması (yeni adres) | Zero-day research (new address) | blog | sari,mor
 acikkaynakfikirler.com/egitimler/ |  |  |  | blog
 mirror.sibersunucu.com |  |  |  | blog
 github.com/jivoi/awesome-osint |  | OSINT derleme listesi | OSINT curated list | blog,index
@@ -252,14 +260,28 @@ ttmo.re/kutuphane/ |  | Kütüphane dizini | Library index | blog,index
 css.csail.mit.edu/6.5660/years.html |  | MIT güvenlik dersi | MIT security course | blog
 overthewire.org |  | Wargame oyunları | Wargames | blog | yesil
 reddit.com/r/hacking/wiki |  | Hacking wiki’si | Hacking wiki | blog,index
-bleepingcomputer.com |  |  |  | blog
-krebsonsecurity.com |  |  |  | blog
-therecord.media |  |  |  | blog
-cyberscoop.com |  |  |  | blog
-isc.sans.edu |  |  |  | blog
-helpnetsecurity.com |  |  |  | blog
+bleepingcomputer.com | BleepingComputer | Güvenlik haberleri ve yardım forumu | Security news and help forums | blog
+krebsonsecurity.com | Krebs on Security | Siber suç ve veri ihlali haberciliği | Cybercrime and breach reporting | blog | sari
+therecord.media | The Record | Siber politika ve tehdit haberleri | Cyber policy and threat news | blog
+cyberscoop.com | CyberScoop | Siber güvenlik haberleri | Cybersecurity news | blog
+isc.sans.edu | SANS ISC Günlüğü | Günlük tehdit gözlemleri | Daily threat handler diary | blog
+helpnetsecurity.com | Help Net Security | Güvenlik haberleri ve incelemeler | Security news and reviews | blog
 
-# ───── Gizlilik (privacy) · 34 ─────
+# ── Araştırma blogları · Kasım 2026'da eklendi (hepsi canlı, düzenli yayın yapıyor) ──
+cloud.google.com/blog/topics/threat-intelligence | Google Threat Intelligence (Mandiant) | Mandiant ve GTIG’den saha vakaları, aktör raporları | Frontline cases and actor reports from Mandiant and GTIG | blog,cti | sari
+portswigger.net/research | PortSwigger Research | Web güvenliğinde en yeni saldırı teknikleri | Cutting-edge web attack techniques | blog | sari
+unit42.paloaltonetworks.com | Unit 42 | Palo Alto Networks tehdit araştırması | Palo Alto Networks threat research | blog,cti
+welivesecurity.com/en/eset-research/ | ESET Research | APT ve zararlı yazılım araştırmaları | APT and malware research | blog,malware/re
+research.checkpoint.com | Check Point Research | Haftalık tehdit istihbaratı raporları | Weekly threat intelligence reports | blog,cti
+elastic.co/security-labs | Elastic Security Labs | Malware analizi ve tespit kuralları | Malware analysis and detection rules | blog,malware/re
+sentinelone.com/labs | SentinelLABS | Malware, APT ve exploit araştırması | Malware, APT and exploit research | blog,malware/re
+blog.trailofbits.com | Trail of Bits | Denetim, kriptografi ve güvenli kod | Audits, cryptography and secure code | blog | mor
+troyhunt.com | Troy Hunt | Veri ihlalleri, Have I Been Pwned’in kurucusundan | Data breaches, from the creator of Have I Been Pwned | blog,leak
+darknetdiaries.com | Darknet Diaries | Hacker ve siber suç hikâyeleri podcast’i | Hacker and cybercrime stories podcast | blog | yesil
+citizenlab.ca | Citizen Lab | Casus yazılımların sivil topluma karşı kullanımını belgeler | Documents spyware abuse against civil society | blog,privacy | sari
+securitylab.amnesty.org | Amnesty Security Lab | Pegasus ve Predator gibi casus yazılımların adli analizi | Forensic analysis of Pegasus, Predator and other spyware | blog,privacy | sari
+
+# ───── Gizlilik (privacy) · 36 ─────
 awesome-privacy.xyz |  | Gizlilik araç listesi | Privacy tool list | privacy,index
 thenewoil.org |  | Gizlilik rehberi | Privacy guide | privacy
 prism-break.org |  | Gizlilik alternatifleri | Privacy alternatives | privacy,index
@@ -294,6 +316,10 @@ veracrypt.io |  | Disk şifreleme | Disk encryption | privacy
 cryptomator.org |  | Bulut şifreleme | Cloud encryption | privacy
 bleachbit.org |  | Güvenli dosya silme | Secure file cleaner | privacy
 privacytools.io |  | Gizlilik araçları | Privacy tools | privacy,index
+
+# ── Risk altındakiler için dijital güvenlik · Kasım 2026'da eklendi ──
+accessnow.org/digital-security/ | Access Now Yardım Hattı | Risk altındakilere 7/24 ücretsiz dijital güvenlik desteği | Free 24/7 digital security help for people at risk | privacy | yesil
+securityinabox.org | Security in a Box | Risk altındakiler için adım adım güvenlik rehberi | Step-by-step security guides for people at risk | privacy | yesil
 
 # ───── E-posta (mail) · 5 ─────
 mail.tm |  | Geçici e-posta | Disposable email | mail | yesil
@@ -421,4 +447,43 @@ start.me/p/L1rCVZ/osint-tools |  |  |  | index
 tracelabs.org |  |  |  | index
 osintcombine.com |  |  |  | index
 github.com/fastfire/deepdarkCTI |  |  |  | index,leak
+
+# ───── YouTube (youtube) · 32 ─────
+# Kanal eklemek: yeni satır →  youtube.com/@kanaladi | Ad | TR açıklama | EN açıklama | youtube/bug
+# (YouTube simgesi adresten otomatik gelir; alt başlıklar: bug malware egitim belgesel kripto yazilim genel)
+youtube.com/@gkhck | GKHCK | Bug bounty (zafiyet ödül programları) üzerine Türkçe içerik; zafiyet avına yönelenler için. | Turkish content on bug bounty programs, for people getting into vulnerability hunting. | youtube/bug
+youtube.com/@mdisec | MDISEC | Türkçe siber güvenlik eğitimleri; web uygulama güvenliği ve sızma testi anlatımlarıyla tanınan profesyonel bir kanal. | Turkish security training known for web application security and penetration testing, aimed at professionals. | youtube/bug | sari
+youtube.com/@nahamsec | NahamSec | Bug bounty avcısı NahamSec’in kanalı: keşif (recon) teknikleri, canlı hacking ve araştırmacı röportajları. İngilizce. | Bug bounty hunter NahamSec: recon techniques, live hacking sessions and interviews with researchers. | youtube/bug | sari
+youtube.com/@ippsec | IppSec | Hack The Box makinelerinin adım adım çözümleri; sızma testinde nasıl düşünüleceğini görmek için en iyi kaynaklardan. İngilizce. | Step-by-step Hack The Box walkthroughs; one of the best ways to see how a pentester thinks. | youtube/bug | sari
+youtube.com/@osmanbayraktar001 | Osman Bayraktar | Türkçe CTF içerikleri; yarışma soruları ve pratik yapmak isteyenler için. | Turkish CTF content: challenge solutions and practice for aspiring players. | youtube/bug
+youtube.com/@shadowintel_ | Bughane | Türkçe bug bounty ve zafiyet avı içerikleri. | Turkish content on bug bounty and vulnerability hunting. | youtube/bug
+youtube.com/@akaentropy | akaEntropy | Zararlı yazılım (malware) analizi üzerine siber güvenlik kanalı. | Cybersecurity channel focused on malware analysis. | youtube/malware
+youtube.com/@yazilimanalizi | Yazılım Analizi | Tersine mühendislik (reverse engineering) ve yazılım analizi içerikleri. | Reverse engineering and software analysis content. | youtube/malware
+youtube.com/@the_123_hacker6 | the_123_hacker6 | Tersine mühendislik içerikleri. | Reverse engineering content. | youtube/malware
+youtube.com/@siberkampus | Siber Kampüs | Türkçe siber güvenlik eğitim içerikleri; konuları baştan öğrenmek isteyenler için. | Turkish cybersecurity education content, good for learning topics from the ground up. | youtube/egitim
+youtube.com/@real_redjh0n | RedJh0n | Siber güvenlik blogu ve eğitim içerikleri. | Cybersecurity blog and education content. | youtube/egitim
+youtube.com/@siberguvenlikbelgeselleri | Siber Güvenlik Belgeselleri | Siber güvenlik dünyasını anlatan belgesel tarzı videolar. | Documentary-style videos about the cybersecurity world. | youtube/belgesel
+youtube.com/@baso | Baso | Belgesel tarzı anlatımlar. | Documentary-style storytelling. | youtube/belgesel
+youtube.com/@candeger | Can Değer | Dijital dünya ve teknoloji haberleri; gündemi takip etmek için. | Digital world and tech news, to keep up with what is going on. | youtube/belgesel
+youtube.com/@utkusenyoutube | Utku Şen | Dijital haberler ve teknoloji gündemi (Türkçe). | Digital news and the tech agenda (Turkish). | youtube/belgesel
+youtube.com/@yusufipk | yusufipk | Teknoloji ve işletim sistemleri üzerine videolar (Linux, Windows, macOS). | Videos on tech and operating systems (Linux, Windows, macOS). | youtube/belgesel
+youtube.com/@kemalbicakci | Prof. Dr. Kemal Bıçakcı | Profesör; bilgisayar güvenliği ve kriptografi üzerine akademik tarzda anlatımlar. | Professor; academic-style talks on computer security and cryptography. | youtube/kripto
+youtube.com/@cihangirtezcan | Cihangir Tezcan | Kriptoloji ders anlatımları; şifreleme ve kriptanaliz meraklıları için. | Cryptology lectures, for anyone curious about encryption and cryptanalysis. | youtube/kripto
+youtube.com/@bilgisayarbilimlerikriptoloji | Bilgisayar Bilimleri ve Kriptoloji | Bilgisayar bilimleri ve kriptoloji; ders havasında, sakin ve derinlemesine anlatım. | Computer science and cryptology in a calm, lecture-like and in-depth style. | youtube/kripto
+youtube.com/@malumath | MaluMath | Matematik anlatımları; kriptoloji ve algoritmaların temelini sağlamlaştırmak isteyenler için. | Math lessons, useful for strengthening the foundations behind cryptology and algorithms. | youtube/kripto
+youtube.com/@bk.berkantkaya | Berkant Kaya | Web geliştirme anlatımları (Türkçe). | Web development tutorials (Turkish). | youtube/yazilim
+youtube.com/@fehmiuyarnet | Fehmi Uyar | Programlama anlatımları (Türkçe). | Programming tutorials (Turkish). | youtube/yazilim
+youtube.com/@taylanbildik | Taylan Bildik | Linux ve açık kaynak üzerine Türkçe anlatımlar. | Turkish content on Linux and open source. | youtube/yazilim
+youtube.com/@fatihlovestosimplify | Fatih Loves to Simplify | Karmaşık konuları sadeleştirerek anlatan, yazılım mimarisi odaklı kanal. | Software-architecture channel that explains complex topics in a simple way. | youtube/yazilim
+youtube.com/@onikibinyedi | OnikiBinYedi | Yazılım mimarisi üzerine içerikler. | Content on software architecture. | youtube/yazilim
+youtube.com/@muhammedalihoca | Muhammed Ali Hoca | Yazılım ve mimari üzerine anlatımlar. | Lessons on software and architecture. | youtube/yazilim
+youtube.com/@cengiz.gungor | Cengiz Güngör | Yazılım mimarisi anlatımları. | Software architecture lessons. | youtube/yazilim
+youtube.com/@profesyonel.amator | Profesyonel Amatör | Sürdürülebilir finans ve paranın tarihinden dijital paralara uzanan, “açıkta öğrenme” serisi. | A learning-in-public series covering sustainable finance and the history of money through to digital currencies. | youtube/genel
+youtube.com/@berathacking | Berat Stock Exchange | Borsa ve yatırım üzerine anlatımlar. Yatırım tavsiyesi değildir. | Stock market and investing talks. Not investment advice. | youtube/genel
+youtube.com/@rektmillionaire | Mr. Cassandra | Kişisel gelişim, bağımlılıkla mücadele ve Bitcoin üzerine anlatımlar. | Talks on personal growth, overcoming addiction and Bitcoin. | youtube/genel
+youtube.com/@psikologhuseyinparlakyildiz | Psikolog Hüseyin Parlakyıldız | Psikoloji üzerine bilgilendirici anlatımlar. | Informative talks on psychology. | youtube/genel
+youtube.com/@kafamkzd1861 | Kafam Kızdı | Projeler ve karışık içerikler; kafa dağıtmak için. | Projects and mixed content, for a break. | youtube/genel
+
+# ── Kasım 2026 · son eklenenler ──
+intelrecord.com | IntelRecord | Infostealer logları ve sızıntı veritabanları için arama motoru (ücretli) | Search engine for infostealer logs and breached databases (paid) | cti! | sari,mor
 `;

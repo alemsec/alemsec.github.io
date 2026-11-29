@@ -29,7 +29,12 @@ function renderList() {
 }
 function renderChips() {
   chips.innerHTML = "";
-  [{ id: "all", name: T("blog.all") }].concat(CATS).forEach(c => {
+  /* yazısı olmayan kategori düğmesi gösterilmez; 2'den az kategori kullanılıyorsa filtre satırı hiç görünmez */
+  const used = new Set(posts.map(p => p.category));
+  const live = EDIT ? CATS : CATS.filter(c => used.has(c.id));
+  chips.style.display = live.length < 2 && !EDIT ? "none" : "";
+  if (cur !== "all" && !live.some(c => c.id === cur)) cur = "all";
+  [{ id: "all", name: T("blog.all") }].concat(live).forEach(c => {
     const b = document.createElement("button");
     b.type = "button"; b.textContent = pick(c.name); b.setAttribute("aria-pressed", c.id === cur);
     b.onclick = () => { cur = c.id; renderChips(); renderList(); };
@@ -44,7 +49,8 @@ async function showPost(id) {
   document.body.classList.add("is-read"); progress();
   if (!p) { $("#ptitle").textContent = ""; $("#pmeta").textContent = ""; $("#pbody").textContent = T("blog.nf"); return; }
   $("#ptitle").textContent = pick(p.title);
-  $("#pmeta").textContent = catName(p.category) + (p.date ? " · " + p.date : "");
+  const mins = Math.max(1, Math.round(String(p.body || "").split(/\s+/).filter(Boolean).length / 200));
+  $("#pmeta").textContent = catName(p.category) + (p.date ? " · " + p.date : "") + " · " + mins + " " + T("blog.min");
   document.title = pick(p.title) + " · alemSecurity";
   let text = p.body;
   if (Site.L === "en" && p.enFile) {                      /* isteğe bağlı İngilizce metin: başlıkta  en-dosya: ad.en.md */

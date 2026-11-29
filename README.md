@@ -9,6 +9,9 @@ Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyay�
 | Ne yapacaksın | Hangi dosya | Nasıl |
 |---|---|---|
 | **Link eklemek** | `data/links.js` | Yeni satır: `adres \| görünen ad \| kategori`. Örnek: `tryhackme.com \| TryHackMe \| methodology`. Açıklama ve renk istersen sonra eklersin. Kategori kimliklerini `gateway.html?duzenle` sayfasının en üstünde görürsün. |
+| **YouTube kanalı eklemek** | `data/links.js` | Yeni satır: `youtube.com/@kanaladi \| Kanal adı \| TR açıklama \| EN açıklama \| youtube/bug`. Küçük YouTube simgesi adresten kendiliğinden gelir. Alt başlıklar: `bug` `malware` `egitim` `belgesel` `kripto` `yazilim` `genel` (yenisi için `data/categories.js`'e `youtube/yeni \| TR ad \| EN ad` satırı ekle). |
+| **Yeni kategori açmak** | `data/categories.js` | Yeni satır: `id \| TR ad \| EN ad \| TR açıklama \| EN açıklama`. Sonra `links.js`'te o id'yi kullan. |
+| **Ana sayfada bölüm gizlemek** | `data/config.js` | `HOME: { about: true, posts: true, gateway: true, contact: true }` satırında istediğini `false` yap. |
 | **Link silmek** | `data/links.js` | Satırı sil (geçici kapatmak için başına `#` koy). |
 | **Blog yazısı eklemek** | `posts/` klasörü + `posts/liste.txt` | 1) `posts/_sablon.md`'yi kopyala, yeni adla kaydet (`ag-izleme.md`). 2) En üstteki başlık, tarih, kategori, özeti doldur; altına yazını yaz. 3) `posts/liste.txt`'ye dosyanın adını bir satır olarak ekle. |
 | **Fotoğraf eklemek** | `posts/` klasörüne yükle | github.com'da `posts` klasörünü aç → *Add file → Upload files* → resmi sürükle (küçük harf, boşluksuz ad: `foto.jpg`). Yazıda tek satır: `![Altta görünecek açıklama](foto.jpg)` |
@@ -19,7 +22,7 @@ Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyay�
 | **Menü, sosyal hesap, kanal** | `data/config.js` | Satır ekle/sil. |
 | **Sitedeki diğer yazılar** | `data/texts.js` | `tr:` ve `en:` içindeki metni değiştir. |
 
-Yazı dosyalarında kullanabileceklerin: `## Başlık`, `- madde`, `**kalın**`, `*eğik*`, `[yazı](https://link)`, `> alıntı`, kod için üç ters tırnak (kod bloğunun sağ üstünde otomatik **Kopyala** düğmesi çıkar; bloğa tıklamak da kodu kopyalar). Enter satırı alta geçirir, boş satır yeni paragraf açar. Yazarken hata varsa `blog.html?duzenle` adresi neyin yanlış olduğunu listeler.
+Yazı dosyalarında kullanabileceklerin: `## Başlık`, `- madde`, `**kalın**`, `*eğik*`, `[yazı](https://link)`, `> alıntı`, kod için üç ters tırnak (kod bloğunun sağ üstünde otomatik **Kopyala** düğmesi çıkar; bloğa tıklayınca kopyalamaz, böylece kelime/satır seçebilirsin). Komut bloğunda her satır `$ ` ile başlıyorsa **Kopyala** `$ `'u almadan kopyalar; çıktı satırı karışıksa olduğu gibi kopyalar. Tek tırnakla yazdığın `kod` parçasına dokununca da kopyalanır. Uzun satırlar için çubuktaki satır-kır düğmesi var. Enter satırı alta geçirir, boş satır yeni paragraf açar. Yazarken hata varsa `blog.html?duzenle` adresi neyin yanlış olduğunu listeler.
 
 ## Klasörler: hangisine dokunacaksın?
 
@@ -38,6 +41,7 @@ assets/                                            ← KOD (dokunma)
 posts/            blog yazıları: liste.txt (hangileri görünsün) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/check_links.py      ölü link kontrolü (isteğe bağlı)
+robots.txt  sitemap.xml    arama motorları için (dokunma)
 ```
 
 ## Bilgisayarında açmak
@@ -52,7 +56,7 @@ Değişiklik sonrası **Ctrl+F5**.
 ## GitHub'a yüklemek
 
 1. github.com → *New repository* (örn. `alemsecurity`), **Public**.
-2. *Add file → Upload files* ile bu klasörün **içindekileri** sürükle (klasörün kendisini değil; `index.html` en üstte olmalı). Gizli `.nojekyll` dosyası da gitsin.
+2. *Add file → Upload files* ile bu klasörün **içindekileri** sürükle (klasörün kendisini değil; `index.html` en üstte olmalı). Gizli dosyalar (`.nojekyll`) şart değil; site Actions ile yayınlanıyorsa gerekmez.
 3. *Settings → Pages → Build and deployment*: Source = *Deploy from a branch*, Branch = `main` / `(root)` → Save.
 4. 1-2 dakika sonra adres: `https://KULLANICIADI.github.io/alemsecurity/`.
 
@@ -74,6 +78,8 @@ tria.ge | Tria.ge | Ücretsiz sandbox | Free sandbox | malware/sandbox | yesil
 - **"!" yazısını değiştir:** aynı satırın 3. (TR) ve 4. (EN) alanı.
 - **Kategori:** `categories.js` içindeki id. Alt başlık için `malware/sandbox`. Birden fazlası için virgül: `malware,cti`.
 - **Renk (isteğe bağlı):** `sari` ★ favori · `kirmizi` ⚠ canlı zararlı olabilir · `mor` ◆ ileri seviye · `yesil` ● ücretsiz/yeni başlayan. Virgülle birden fazla.
+- **Kategoride en üstte durması:** kategori adının sonuna `!` koy, örneğin `cti!` ya da `forum!`. Favoriler (`sari`) sabitlenenlerin hemen altında görünür.
+- **Güncelleme:** aynı adresi bir kez daha yazarsan **sonraki satır geçerli** olur. Eski satırı bulup değiştirmene gerek yok, yeni satırı en alta yapıştırman yeter.
 - Metin içinde `|` ve `` ` `` kullanma.
 - Bozuk satır yalnızca kendini atlatır, sayfa bozulmaz.
 

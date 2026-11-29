@@ -8,12 +8,27 @@
 const { $, esc, T, pick } = Site;
 const C = Site.config;
 
+/* ana sayfa bölümleri: data/config.js içindeki HOME: { about:false } gibi satırlarla kapatılır */
+const HOME = C.HOME || {};
+[["about", "#hakkimda"], ["gateway", "#panel"], ["contact", "#iletisim"]].forEach(([k, sel]) => {
+  if (HOME[k] !== false) return;
+  const e = $(sel); if (e) e.remove();
+  if (k === "about") { const d = $(".down"); if (d) d.hidden = true; }
+});
+/* mobilde "Kısaca ben" kısa görünür; "Devamını oku" ile açılır (masaüstünde hep açık) */
+(function () {
+  const am = $("#aboutMore"), hk = $("#hakkimda");
+  if (!am || !hk) return;
+  am.addEventListener("click", () => { const o = hk.classList.toggle("open"); am.setAttribute("aria-expanded", String(o)); });
+})();
+
 /* güvenli adres süzgeci: sadece http(s), mailto ve site içi yollar */
 const okU = u => (/^(https?:\/\/|mailto:)/i.test(u) || /^[\w.\/%-]+(\?[\w=&%.-]*)?$/.test(u)) ? u : "";
 
 /* ── İletişim butonları + Telegram kanalları (data/config.js) ── */
-$("#contact-soc").innerHTML = (C.SOCIAL || []).filter(s => s.where !== "footer").map(Site.socialHTML).join("");
-$(".tgrow").insertAdjacentHTML("beforeend", (C.CHANNELS || []).map(c =>
+const cSoc = $("#contact-soc"), tgRow = $(".tgrow");               /* bölüm HOME ile kapatıldıysa yok */
+if (cSoc) cSoc.innerHTML = (C.SOCIAL || []).filter(s => s.where !== "footer").map(Site.socialHTML).join("");
+if (tgRow) tgRow.insertAdjacentHTML("beforeend", (C.CHANNELS || []).map(c =>
   '<a href="' + esc(c.url) + '" target="_blank" rel="noopener"><svg class="tgi" aria-hidden="true"><use href="#tg"/></svg>' +
   (c.nameKey ? '<span data-i18n="' + esc(c.nameKey) + '"></span>' : esc(c.name)) + "</a>").join(""));
 
@@ -32,6 +47,7 @@ const SCRIPT = () => [
 ];
 const st = { i: 0, n: 0, done: false };
 function drawTerm() {
+  if (!term.offsetParent) return;                    /* telefonda terminal gizli: boşuna çizme */
   let h = "";
   SCRIPT().forEach((it, k) => {
     if (!st.done && k > st.i) return;
@@ -44,6 +60,7 @@ function drawTerm() {
   term.innerHTML = h;
 }
 function stepTerm() {
+  if (!term.offsetParent) { setTimeout(stepTerm, 1500); return; }   /* gizliyken bekle (ekran döndürülünce devam eder) */
   const S = SCRIPT(), it = S[st.i];
   if (st.n < it.cmd.length) { st.n++; drawTerm(); setTimeout(stepTerm, 60 + Math.random() * 55); return; }
   drawTerm();
@@ -67,12 +84,11 @@ function renderExtras() {
     }).join("") + "</div></div>";
   });
   const pr = $("#proof");
-  pr.hidden = !h;
-  pr.innerHTML = h ? "<h3>" + esc(T("proof.h")) + "</h3>" + h : "";
+  if (pr) { pr.hidden = !h; pr.innerHTML = h ? "<h3>" + esc(T("proof.h")) + "</h3>" + h : ""; }
 
   const ps = $("#yazilar");
-  ps.hidden = !POSTS.length;
-  $("#plist").innerHTML = POSTS.map(p => {
+  ps.hidden = !POSTS.length || HOME.posts === false;
+  if (ps.hidden) { $("#plist").innerHTML = ""; } else $("#plist").innerHTML = POSTS.map(p => {
     const u = okU(p.url || p.link || ""), t = pick(p.title || p.baslik), d = pick(p.summary || p.ozet), dt = String(p.date || p.tarih || "");
     return (u ? '<a class="card" href="' + esc(u) + '"' + (/^http/i.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" : '<div class="card">') +
       (dt ? '<div class="h">' + esc(dt) + "</div>" : "") + "<h3>" + esc(t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
@@ -85,8 +101,7 @@ function renderExtras() {
     m += "<div><small>" + esc(T("mail.p")) + "</small><code>" + esc(CONTACT.pgp) + "</code>" + (ku ? ' <a href="' + esc(ku) + '" target="_blank" rel="noopener">' + esc(T("mail.k")) + "</a>" : "") + "</div>";
   }
   const mb = $("#mailbox");
-  mb.hidden = !m;
-  mb.innerHTML = m;
+  if (mb) { mb.hidden = !m; mb.innerHTML = m; }
 }
 /* son yazılar: posts/liste.txt'deki yazıların başlıklarını assets/md.js okur (burada yüklenir) */
 if (typeof fetch === "function") {

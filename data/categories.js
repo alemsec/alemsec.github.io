@@ -36,5 +36,13 @@ tg-malware | Telegram · Malware kanalları | Telegram · Malware channels | Mal
 telegram | Telegram · Siber güvenlik kanalları | Telegram · Cybersecurity channels | Pentest, OSINT, red/blue team ve Linux üzerine genel kanallar. | General channels on pentesting, OSINT, red/blue team and Linux.
 tgk | Telegram keşif | Telegram discovery | Kanal bulma ve Telegram analiz araçları. | Channel discovery and Telegram analytics tools.
 forum | Forum / topluluk | Forums / communities | Güvenlik ve teknoloji toplulukları. | Security and tech communities.
+youtube | YouTube kanalları | YouTube channels | Siber güvenlik, yazılım, kriptoloji ve bilgi kanalları; konuya göre ayrılmış, her birinin yanında kısa not. | Cybersecurity, software, cryptology and general-knowledge channels, grouped by topic with a short note on each.
+  youtube/bug | Bug bounty ve sızma testi | Bug bounty and pentesting
+  youtube/malware | Malware ve tersine mühendislik | Malware and reverse engineering
+  youtube/egitim | Siber güvenlik eğitimi ve blog | Security education and blogs
+  youtube/belgesel | Belgesel, haber ve teknoloji | Documentaries, news and tech
+  youtube/kripto | Kriptoloji ve matematik | Cryptology and mathematics
+  youtube/yazilim | Yazılım, Linux ve mimari | Software, Linux and architecture
+  youtube/genel | Finans, psikoloji ve diğer | Finance, psychology and more
 index | Index | Index | Link dizinleri: awesome listeler, OSINT Framework, start.me sayfaları. | Link directories: awesome lists, OSINT Framework, start.me pages.
 `;

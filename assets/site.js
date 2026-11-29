@@ -66,6 +66,7 @@ function buildHeader() {
     if (n.soon) return '<li><a class="soon" aria-disabled="true" data-soon="' + esc(T("soon")) + '">' + label + "</a></li>";
     let href = n.href;
     if (href.indexOf(here + "#") === 0) href = href.slice(here.length);        /* aynı sayfadaysa sadece #bölüm */
+    if (n.page === "home" && page === "home") href = "#top";                    /* ana sayfadayken "Ana sayfa" yukarı kaydırır */
     return '<li><a href="' + esc(href) + '"' + (n.page && n.page === page ? ' aria-current="page"' : "") + ">" + label + "</a></li>";
   }).join("");
   hdr.innerHTML =
@@ -87,7 +88,7 @@ function buildHeader() {
   $("#menu").addEventListener("click", e => { if (e.target.closest("a")) menuSet(false); });
   $("#lang").onclick = () => setLang();
   addEventListener("keydown", e => { if (e.key === "Escape" && hdr.classList.contains("open")) { menuSet(false); burger.focus(); } });
-  const wide = matchMedia("(min-width:821px)");
+  const wide = matchMedia("(min-width:901px)");
   const off = e => { if (e.matches) menuSet(false); };
   wide.addEventListener ? wide.addEventListener("change", off) : wide.addListener(off);
 }
@@ -125,7 +126,7 @@ function legalRender(animate) {
     '<div class="dlg-seg" role="group" aria-label="Dil / Language">' +
     ["tr", "en"].map(l => '<button type="button" data-l="' + l + '" aria-pressed="' + (L === l) + '">' + l.toUpperCase() + "</button>").join("") + "</div></div>" +
     '<p class="dlg-b' + R(2) + '">' + esc(T("legal.b")) + "</p>" +
-    '<ol class="dlg-l">' + ["legal.1", "legal.2", "legal.3"].map((k, i) => '<li class="dlg-rise" style="--i:' + (3 + i) + '"><span class="dlg-n">0' + (i + 1) + "</span><span>" + WARN(md(T(k))) + "</span></li>").join("") + "</ol>" +
+    '<ol class="dlg-l">' + ["legal.1", "legal.2", "legal.3"].map((k, i) => '<li class="dlg-rise' + (i === 0 ? " dlg-crit" : "") + '" style="--i:' + (3 + i) + '"><span class="dlg-n">0' + (i + 1) + "</span><span>" + WARN(md(T(k))) + "</span></li>").join("") + "</ol>" +
     '<button type="button" class="dlg-ok' + R(6) + '"><span>' + esc(T("close")) + '</span><kbd aria-hidden="true">esc</kbd></button></div></div>';
   $$(".dlg-seg button", dlg).forEach(b => { b.onclick = () => { if (b.dataset.l !== L) setLang(b.dataset.l); }; });
   if (had) { const x = $('.dlg-seg [data-l="' + L + '"]', dlg); if (x) x.focus(); }
@@ -215,7 +216,9 @@ function hscroll(el) {
   fade();
 }
 
-/* ── arka plan: hareketli ağ + imleç ışığı + arch eğimi ── */
+/* ── arka plan: hareketli ağ + imleç ışığı + arch eğimi ──────────────────────────────
+   Hafif tutuldu: saniyede ~30 kare, çizgiler tek seferde (kalınlık/renk grupları), parçacık sayısı
+   ekrana göre ve bilgisayar yavaşsa kendiliğinden azalır. Hareketi azalt ayarı açıksa hiç çalışmaz. */
 function background() {
   const cv = document.createElement("canvas");
   cv.id = "net"; cv.setAttribute("aria-hidden", "true");
@@ -224,39 +227,65 @@ function background() {
   document.body.prepend(cv, sp);
   if (reduceMotion()) return;
   const cx = cv.getContext("2d"), star = $("#star");
-  let W, H, D = Math.min(devicePixelRatio || 1, 2), P = [], m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y }, ang = 0;
+  const LINK = 11000, BK = 4;                        /* bağlantı mesafesi² ve çizgi şeffaflık grubu sayısı */
+  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), P = [], cap = 60, m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y }, ang = 0;
   function size() {
-    W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; cx.setTransform(D, 0, 0, D, 0, 0);
-    const n = Math.min(90, Math.round(W * H / 17000)); P = [];
+    W = innerWidth; H = innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); cx.setTransform(D, 0, 0, D, 0, 0);
+    const n = Math.min(W < 700 ? 30 : cap, Math.round(W * H / 20000)); P = [];
     for (let i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28, g: i % 3 === 0 });
   }
   let lw = innerWidth; size();
   addEventListener("resize", () => { if (innerWidth !== lw) { lw = innerWidth; size(); } });
   addEventListener("pointermove", e => { m.x = t.x = e.clientX; m.y = t.y = e.clientY; });
   document.addEventListener("pointerleave", () => { m.x = m.y = -999; });
-  (function loop() {
-    c.x += (t.x - c.x) * .08; c.y += (t.y - c.y) * .08;
-    sp.style.setProperty("--mx", c.x + "px"); sp.style.setProperty("--my", c.y + "px");
-    ang += .12;
-    const dx = c.x / W - .5, dy = c.y / H - .5;
-    if (star) star.style.transform = "perspective(900px) translate(" + (-dx * 24) + "px," + (-dy * 18) + "px) rotateX(" + (-dy * 16) + "deg) rotateY(" + (Math.sin(ang * .05) * 12 + dx * 26) + "deg)";
-    cx.clearRect(0, 0, W, H);
-    for (let i = 0; i < P.length; i++) {
-      const p = P[i]; p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > W) p.vx *= -1;
-      if (p.y < 0 || p.y > H) p.vy *= -1;
-      const mdx = p.x - m.x, mdy = p.y - m.y, md2 = Math.sqrt(mdx * mdx + mdy * mdy);
-      if (md2 < 140 && md2 > 1) { p.x += mdx / md2 * .5; p.y += mdy / md2 * .5; }
-      cx.fillStyle = p.g ? "rgba(201,164,92,.75)" : "rgba(76,195,255,.6)";
-      cx.beginPath(); cx.arc(p.x, p.y, 1.3, 0, 6.283); cx.fill();
-      for (let j = i + 1; j < P.length; j++) {
-        const q = P[j], ax = p.x - q.x, ay = p.y - q.y, d = ax * ax + ay * ay;
-        if (d < 11000) { cx.strokeStyle = "rgba(46,168,255," + (.2 * (1 - d / 11000)) + ")"; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
-      }
-      if (md2 < 170) { cx.strokeStyle = "rgba(76,195,255," + (.5 * (1 - md2 / 170)) + ")"; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(m.x, m.y); cx.stroke(); }
-    }
+  let last = 0, ema = 0, nf = 0, off = false, sx = -1, sy = -1;
+  function loop(ts) {
     requestAnimationFrame(loop);
-  })();
+    if (ts - last < 30 || document.documentElement.classList.contains("dlg-lock")) return;   /* ~30 fps; pencere açıkken durur */
+    const dt = Math.min((ts - last) / 16.7, 3); last = ts;
+    const t0 = performance.now();
+    const k = 1 - Math.pow(.92, dt);
+    c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k;
+    if (Math.abs(c.x - sx) + Math.abs(c.y - sy) > .4) { sx = c.x; sy = c.y; sp.style.setProperty("--mx", c.x.toFixed(1) + "px"); sp.style.setProperty("--my", c.y.toFixed(1) + "px"); }
+    ang += .12 * dt;
+    const dx = c.x / W - .5, dy = c.y / H - .5;
+    if (star) star.style.transform = "perspective(900px) translate(" + (-dx * 20).toFixed(1) + "px," + (-dy * 8).toFixed(1) + "px) rotateX(" + (-dy * 10).toFixed(1) + "deg) rotateY(" + (Math.sin(ang * .05) * 12 + dx * 26).toFixed(1) + "deg)";
+    if (!off) {
+      cx.clearRect(0, 0, W, H);
+      const L = [], dots = [[], []];
+      for (let i = 0; i < P.length; i++) {
+        const p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        const mdx = p.x - m.x, mdy = p.y - m.y, md2 = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (md2 < 140 && md2 > 1) { p.x += mdx / md2 * .5; p.y += mdy / md2 * .5; }
+        dots[p.g ? 1 : 0].push(p);
+        for (let j = i + 1; j < P.length; j++) {
+          const q = P[j], ax = p.x - q.x, ay = p.y - q.y, d = ax * ax + ay * ay;
+          if (d < LINK) { const b = Math.min(BK - 1, (1 - d / LINK) * BK | 0); (L[b] || (L[b] = [])).push(p.x, p.y, q.x, q.y); }
+        }
+        if (md2 < 170) { cx.strokeStyle = "rgba(76,195,255," + (.5 * (1 - md2 / 170)).toFixed(2) + ")"; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(m.x, m.y); cx.stroke(); }
+      }
+      for (let b = 0; b < BK; b++) {
+        const a = L[b]; if (!a) continue;
+        cx.strokeStyle = "rgba(46,168,255," + (.2 * (b + .5) / BK).toFixed(3) + ")"; cx.beginPath();
+        for (let i = 0; i < a.length; i += 4) { cx.moveTo(a[i], a[i + 1]); cx.lineTo(a[i + 2], a[i + 3]); }
+        cx.stroke();
+      }
+      [["rgba(76,195,255,.6)", dots[0]], ["rgba(201,164,92,.75)", dots[1]]].forEach(([col, arr]) => {
+        cx.fillStyle = col; cx.beginPath();
+        arr.forEach(p => { cx.moveTo(p.x + 1.3, p.y); cx.arc(p.x, p.y, 1.3, 0, 6.283); });
+        cx.fill();
+      });
+      /* yavaş bilgisayar: kare süresi uzunsa parçacıkları azalt, çok uzunsa ağı kapat */
+      ema = ema ? ema * .9 + (performance.now() - t0) * .1 : performance.now() - t0;
+      if (++nf % 40 === 0 && ema > 9) {
+        if (P.length > 24) { cap = Math.max(24, Math.floor(P.length * .7)); P.length = cap; }
+        else if (ema > 16) { off = true; cx.clearRect(0, 0, W, H); }
+      }
+    }
+  }
+  requestAnimationFrame(loop);
 }
 
 /* ── kartların imleçle hafif eğilmesi (sadece fareli cihazlarda) ── */
@@ -284,6 +313,7 @@ function start() {
   background();
   tilt();
   apply();
+  document.documentElement.classList.add("rdy");      /* menü + metinler hazır: içerik yumuşakça görünsün (site.css → .rdy) */
 }
 
 window.Site = {

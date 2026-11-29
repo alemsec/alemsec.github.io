@@ -55,6 +55,9 @@ window.TEXTS = {
 
   /* ── ANA SAYFA · yazılar, yaptıklarım, e-posta ── */
   "posts.h": { tr: "Son yazılar", en: "Latest posts" },
+  "more": { tr: "Devamını oku", en: "Read more" },
+  "less": { tr: "Daha az", en: "Show less" },
+  "blog.min": { tr: "dk okuma", en: "min read" },
   "posts.all": { tr: "Tüm yazılar", en: "All posts" },
   "proof.h": { tr: "Yaptıklarım", en: "What I’ve done" },
   "proof.p": { tr: "Projeler", en: "Projects" },
@@ -110,6 +113,7 @@ window.TEXTS = {
   "gw.res": { tr: "sonuç", en: "results" },
   "gw.info": { tr: "Ne işe yarar?", en: "What is it for?" },
   "gw.tgd": { tr: "Telegram kanalı", en: "Telegram channel" },
+  "gw.ytd": { tr: "YouTube kanalı", en: "YouTube channel" },
   "gw.gen": { tr: "Güvenlik kaynağı", en: "Security resource" },
   "gw.lgd": { tr: "Renk filtresi", en: "Color filter" },
   "gw.l.sari": { tr: "Favori", en: "Favorite" },

@@ -56,6 +56,8 @@ main>section{border-top:0;padding:44px 0 48px}
 .it small{display:block;margin-top:2px;color:var(--mute);font-size:.82rem;overflow-wrap:anywhere}
 .it .tgi{width:14px;height:14px}
 .it>a:hover .tgi{fill:#8ec5ee}
+.it .yti{width:15px;height:15px;flex:none;fill:#e0606a;opacity:.92;transition:fill .15s,opacity .15s}
+.it>a:hover .yti{fill:#ff7d86;opacity:1}
 .mk{display:inline-flex;margin-left:3px;color:var(--c);font-size:0;line-height:0}
 .mk svg,.lg svg{width:12px;height:12px;fill:currentColor;display:block}
 .ib{flex:none;width:28px;height:28px;margin:9px 8px 0 0;border-radius:50%;border:1px solid rgba(201,164,92,.5);background:none;color:var(--gold);font:700 .78rem var(--mono);cursor:pointer;opacity:.4;transition:opacity .15s}
@@ -87,8 +89,8 @@ main>section{border-top:0;padding:44px 0 48px}
 #q.po::placeholder{opacity:0}
 
 /* ── 7. Kategori uyarı notu (categories.js'te doluysa görünür) ── */
-.cw{display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;padding:9px 12px;border:1px solid rgba(229,100,111,.3);border-left:3px solid #e5646f;border-radius:6px;background:rgba(229,100,111,.07);color:#e3c2c6;font-size:.85rem;line-height:1.5}
-.cw svg{flex:none;width:15px;height:15px;margin-top:3px;fill:#e5646f}
+.cw{display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;padding:11px 13px;border:1px solid rgba(229,100,111,.38);border-left:3px solid #e5646f;border-radius:6px;background:linear-gradient(160deg,rgba(32,10,16,.96),rgba(18,8,13,.97));color:#f3dde0;font:400 .8rem/1.7 var(--mono);letter-spacing:.1px}   /* koyu zemin: arka plandaki ağ çizgileri yazıyı bozmasın; hafif kod yazısı */
+.cw svg{flex:none;width:15px;height:15px;margin-top:.25em;fill:#e5646f}
 
 /* ── 8. Düzenleme modu (gateway.html?duzenle) ── */
 .eb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px dashed rgba(255,77,109,.6);border-radius:8px;font:.8rem var(--mono);color:var(--mute)}
@@ -180,3 +182,6 @@ main>section{border-top:0;padding:44px 0 48px}
   .gate{margin:8px 0 0;width:100%}
 }
 @media(min-width:721px){.up{display:grid}}
+
+/* telefon: kategori listesi kısa dursun — açıklama tek satır */
+@media(max-width:720px){.cg .cc p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}}

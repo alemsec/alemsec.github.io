@@ -39,30 +39,36 @@ const COL = {
 const PRI = ["kirmizi", "sari", "mor", "yesil"];  /* satırda soldaki şerit ve simge sırası */
 const LEGO = ["sari", "kirmizi", "mor", "yesil"]; /* filtre şeridindeki sıra */
 const TGI = '<svg class="tgi" aria-hidden="true"><use href="#tg"/></svg>';
+const YTI = '<svg class="yti" aria-hidden="true"><use href="#yt"/></svg>';   /* YouTube adresleri otomatik küçük simge alır */
 const WARN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1.8L15 14H1L8 1.8zM7.2 6.4v3.7h1.6V6.4H7.2zm0 4.8v1.5h1.6v-1.5H7.2z"/></svg>';
 
 const ITEMS = [];
+let DUPS = 0;                                       /* aynı adresle yeniden yazılıp güncellenen satır sayısı */
 rows(window.GW_LINKS).forEach(s => {
   let f = cut(s);
   /* kısa yazım:  adres | görünen ad | kategori   (3. alan bir kategori kimliğiyse açıklama ve renk boş sayılır) */
-  if (f.length === 3 && f[2] && f[2].split(",").every(x => CAT[x.trim().split("/")[0]])) f = [f[0], f[1], "", "", f[2], ""];
+  if (f.length === 3 && f[2] && f[2].split(",").every(x => CAT[x.trim().replace(/!$/, "").split("/")[0]])) f = [f[0], f[1], "", "", f[2], ""];
   const u = f[0], label = f[1] || "", dtr = f[2] || "", den = f[3] || "", cs = f[4] || "", co = f[5] || "";
   if (!u || /\s/.test(u)) return bad(s, "adres yok ya da boşluk içeriyor");
   if (!cs) return bad(s, "kategori yazılmamış (5. alan)");
-  const cats = cs.split(",").map(x => x.trim()).filter(Boolean).map(x => { const p = x.split("/"); return { c: p[0], s: p[1] }; });
+  const cats = cs.split(",").map(x => x.trim()).filter(Boolean).map(x => { const pin = /!$/.test(x), p = x.replace(/!$/, "").split("/"); return { c: p[0], s: p[1], pin: pin }; });   /* "forum!" = forumda en üstte */
   const okc = cats.filter(x => CAT[x.c]);
   if (!okc.length) return bad(s, "kategori bulunamadı: " + cs);
   if (okc.length < cats.length) bad(s, "bilinmeyen kategori yok sayıldı");
   const cols = co.split(",").map(x => x.trim()).filter(x => x);
   const okcol = cols.filter(x => COL[x]);
   if (okcol.length < cols.length) bad(s, "bilinmeyen renk yok sayıldı (sari, kirmizi, mor, yesil)");
-  const url = /^https?:/.test(u) ? u : "https://" + u, tg = /^https?:\/\/t\.me\//.test(url);
-  const lb = label || (tg ? url.replace(/\/$/, "").split("/").pop() : url.replace(/^https?:\/\//, "").replace(/\/$/, ""));
-  ITEMS.push({
-    raw: [u, label, dtr, den, cs, co], url: url, label: lb, tg: tg, cats: okc, cols: okcol, fav: okcol.indexOf("sari") > -1,
+  const url = /^https?:/.test(u) ? u : "https://" + u, tg = /^https?:\/\/t\.me\//.test(url), yt = /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(url);
+  const lb = label || (tg || yt ? url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop() : url.replace(/^https?:\/\//, "").replace(/\/$/, ""));
+  const it = {
+    raw: [u, label, dtr, den, cs, co], url: url, label: lb, tg: tg, yt: yt, cats: okc, cols: okcol, fav: okcol.indexOf("sari") > -1,
     d: { tr: dtr, en: den || dtr },
     hay: norm([lb, url, dtr, den, okc.map(x => CAT[x.c].name.tr + " " + CAT[x.c].name.en).join(" ")].join(" "))
-  });
+  };
+  /* aynı adres ikinci kez yazıldıysa sonraki satır geçerli olur (eskisinin yerine geçer): güncelleme = yeni satırı alta yapıştır */
+  const dk = url.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, ""), at = ITEMS.findIndex(x => x.dk === dk);
+  it.dk = dk;
+  if (at > -1) { ITEMS[at] = it; DUPS++; } else ITEMS.push(it);
 });
 
 /* ═══ 2. DURUM ═══ */
@@ -73,21 +79,22 @@ let words = [], col = null, uid = 0, onlyMiss = false;
 const res = $("#res"), cb = $("#cats"), inp = $("#q"), leg = $("#leg"), eb = $("#eb"), tabs = [];
 const hasD = i => !!(i.d.tr || i.d.en);
 const inCat = (i, id) => i.cats.some(x => x.c === id);
-const favFirst = a => a.filter(i => i.fav).concat(a.filter(i => !i.fav));
+const pinned = (i, id) => !!id && i.cats.some(x => x.pin && x.c === id);
+const favFirst = (a, id) => a.filter(i => pinned(i, id)).concat(a.filter(i => !pinned(i, id) && i.fav), a.filter(i => !pinned(i, id) && !i.fav));
 const match = i => (!col || i.cols.indexOf(col) > -1) && (!onlyMiss || !hasD(i)) && words.every(w => i.hay.indexOf(w) > -1);
 
 /* ═══ 3. ÇİZİM ═══ */
 const rowText = (a) => { const f = a.slice(); while (f.length > 2 && !f[f.length - 1]) f.pop(); return f.join(" | "); };
 
 function row(i, showCats) {
-  const id = "t" + (++uid), real = pick(i.d), d = real || T(i.tg ? "gw.tgd" : "gw.gen");
+  const id = "t" + (++uid), real = pick(i.d), d = real || T(i.tg ? "gw.tgd" : i.yt ? "gw.ytd" : "gw.gen");
   const st = PRI.find(c => i.cols.indexOf(c) > -1);
   const mk = PRI.filter(c => i.cols.indexOf(c) > -1).map(c => '<i class="mk" style="--c:' + COL[c][1] + '" role="img" aria-label="' + esc(T("gw.l." + c)) + '">' + COL[c][0] + "</i>").join("");
   const tip = EDIT
     ? '<div class="tip ed" id="' + id + '" role="group" aria-label="' + esc(T("gw.edit")) + '"><label>TR<input class="ed-tr" value="' + esc(i.d.tr) + '"></label><label>EN<input class="ed-en" value="' + esc(i.d.en) + '"></label><button type="button" class="ed-cp">' + esc(T("gw.copyrow")) + "</button><small>" + esc(T("gw.edhint")) + "</small></div>"
     : '<span class="tip" role="tooltip" id="' + id + '">' + esc(d) + "</span>";
   return '<div class="it' + (EDIT && !real ? " miss" : "") + '" data-ix="' + ITEMS.indexOf(i) + '"' + (st ? ' style="--c:' + COL[st][1] + '"' : "") + '>' +
-    '<a href="' + esc(i.url) + '" target="_blank" rel="noopener"><b>' + (i.tg ? TGI : "") + esc(i.label) + mk + "</b>" +
+    '<a href="' + esc(i.url) + '" target="_blank" rel="noopener"><b>' + (i.tg ? TGI : i.yt ? YTI : "") + esc(i.label) + mk + "</b>" +
     (showCats ? "<small>" + esc(i.cats.map(x => pick(CAT[x.c].name)).join(" · ")) + "</small>" : "") + "</a>" +
     '<button type="button" class="ib" aria-label="' + esc(T("gw.info")) + '" aria-expanded="false" aria-describedby="' + id + '">!</button>' + tip + "</div>";
 }
@@ -98,10 +105,10 @@ function renderEB() {
   if (!EDIT) return;
   const m = ITEMS.filter(i => !hasD(i)).length;
   eb.hidden = false;
-  eb.innerHTML = "<b>Düzenleme modu</b><span>" + ITEMS.length + " link · " + m + " açıklama eksik</span>" +
+  eb.innerHTML = "<b>Düzenleme modu</b><span>" + ITEMS.length + " link · " + m + " açıklama eksik" + (DUPS ? " · " + DUPS + " satır aynı adresle güncellendi (sonraki geçerli)" : "") + "</span>" +
     '<button type="button" class="lg" id="ebm" aria-pressed="' + onlyMiss + '">Eksikleri göster</button>' +
     '<button type="button" class="lg" id="ebc">+ yeni kategori satırı</button>' +
-    "<small class=\"ebk\">Kategori kimlikleri: <code>" + CATS.map(c => esc(c.id)).join("</code> <code>") + "</code><br>Kısa link satırı: <code>adres | görünen ad | kategori</code></small>" +
+    "<small class=\"ebk\">Kategori kimlikleri: <code>" + CATS.map(c => esc(c.id)).join("</code> <code>") + "</code><br>Kısa link satırı: <code>adres | görünen ad | kategori</code> · Kategori sonuna <code>!</code> koyarsan (<code>forum!</code>) o kategoride en üstte durur · Aynı adresi tekrar yazarsan son satır geçerli olur</small>" +
     (ERR.length ? "<ul>" + ERR.map(e => "<li><b>" + esc(e.why) + "</b>: " + esc(e.t.slice(0, 90)) + "</li>").join("") + "</ul>" : "");
 }
 
@@ -124,10 +131,10 @@ function render() {
     if (!n) h += '<div class="none">' + esc(T("gw.none")) + "</div>" + addTile(key, "");
     else if (c.subs) {
       c.subs.concat([{ id: "", name: { tr: "Diğer", en: "Other" } }]).forEach(s => {
-        const g = favFirst(m.filter(i => i.cats.some(x => x.c === key && (s.id ? x.s === s.id : !x.s || !c.subs.some(y => y.id === x.s)))));
+        const g = favFirst(m.filter(i => i.cats.some(x => x.c === key && (s.id ? x.s === s.id : !x.s || !c.subs.some(y => y.id === x.s)))), key);
         if (g.length || EDIT) h += '<div class="grp"><h4>' + esc(pick(s.name)) + " <i>" + g.length + "</i></h4>" + (g.length ? grid(g) : "") + addTile(key, s.id) + "</div>";
       });
-    } else h += grid(favFirst(m)) + addTile(key, "");
+    } else h += grid(favFirst(m, key)) + addTile(key, "");
   } else {
     n = ITEMS.length;
     h = '<div class="cg">' + CATS.map(c => '<a class="cc" href="?k=' + c.id + '" data-k="' + c.id + '"><h3>' + esc(pick(c.name)) + (EDIT ? '<span class="cid">' + c.id + "</span>" : "") + '</h3><span class="n">' + ITEMS.filter(i => inCat(i, c.id)).length + " " + esc(T("gw.links")) + "</span><p>" + esc(pick(c.desc)) + "</p></a>").join("") + "</div>";

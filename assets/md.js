@@ -125,11 +125,28 @@ function copyText(t) {
 }
 
 /* ── her kod bloğuna başlık çubuğu + "Kopyala" düğmesi; bloğun kendisine tıklamak da kopyalar ── */
-const CP = { tr: { b: "Kopyala", ok: "Kopyalandı", er: "Kopyalanamadı", k: "kod" }, en: { b: "Copy", ok: "Copied", er: "Copy failed", k: "code" } };
+const CP = { tr: { b: "Kopyala", ok: "Kopyalandı", er: "Kopyalanamadı", k: "kod", wr: "Uzun satırları kır", sel: "Kopyalamak için dokun" }, en: { b: "Copy", ok: "Copied", er: "Copy failed", k: "code", wr: "Wrap long lines", sel: "Tap to copy" } };
 const SVG = d => '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
 const CP_ICO = SVG('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>');   /* kopya simgesi */
 const CP_TICK = SVG('<path d="M4.5 12.5l5 5L19.5 7"/>');                                                    /* kopyalandı: küçük tik */
+const CP_WRAP = SVG('<path d="M3 6h18M3 12h13a3 3 0 0 1 0 6h-4"/><path d="M14 15.5l-2.5 2.5 2.5 2.5"/>');                      /* satır kır simgesi */
 const CP_FAIL = SVG('<path d="M6 6l12 12M18 6L6 18"/>');                                                    /* kopyalanamadı */
+/* Komut bloğunda her satır "$ komut" ise panoya "$ " olmadan gider (terminale yapıştırınca çalışsın).
+   Çıktı satırı karışıksa ya da dil komut dili değilse metin olduğu gibi kopyalanır. */
+const SHELL = /^(bash|sh|shell|zsh|fish|console|terminal|shell-?session|sh-?session)$/i;
+function copyPayload(txt, lang) {
+  if (lang && !SHELL.test(lang)) return txt;
+  const L = txt.split("\n"), out = [];
+  let cont = false;
+  for (const l of L) {
+    if (!l.trim()) { out.push(l); cont = false; continue; }
+    const m = l.match(/^(\s*)\$ (.*)$/);
+    if (m) { out.push(m[1] + m[2]); cont = /\\\s*$/.test(m[2]); }
+    else if (cont) { out.push(l); cont = /\\\s*$/.test(l); }          /* "\" ile devam eden satır */
+    else return txt;                                                      /* "$ " olmayan satır var: dokunma */
+  }
+  return out.some(l => l.trim()) && txt.indexOf("$ ") > -1 ? out.join("\n") : txt;
+}
 function codeBlocks(el) {
   const W = CP[Site.L] || CP.en;
   $$("pre", el).forEach(pre => {
@@ -153,25 +170,49 @@ function codeBlocks(el) {
       if (state) setTimeout(() => { say.textContent = state === "ok" ? W.ok : W.er; }, 30);
     };
     show("");
-    bar.append(name, btn, say);
+    const wr = document.createElement("button");               /* uzun satırları kır / kaydır (telefonda işe yarar) */
+    wr.type = "button"; wr.className = "code-wrap"; wr.innerHTML = CP_WRAP; wr.title = W.wr;
+    wr.setAttribute("aria-label", W.wr); wr.setAttribute("aria-pressed", "false");
+    wr.addEventListener("click", () => { const on = wrap.classList.toggle("is-wrapped"); wr.setAttribute("aria-pressed", String(on)); });
+    bar.append(name, wr, btn, say);
     pre.classList.add("code-pre"); pre.tabIndex = 0;
     pre.parentNode.replaceChild(wrap, pre);
     wrap.append(bar, pre);
 
     let timer = 0;
     const go = async () => {
-      const txt = ((code || pre).textContent || "").replace(/\n$/, "");
+      const txt = copyPayload(((code || pre).textContent || "").replace(/\n$/, ""), lg);
       const ok = await copyText(txt);
       clearTimeout(timer);
       show(ok ? "ok" : "err");
       timer = setTimeout(() => show(""), 1800);
     };
     btn.addEventListener("click", go);
-    pre.addEventListener("click", () => {
-      const sel = window.getSelection && String(window.getSelection());
-      if (sel) return;                                         /* metin seçiliyorsa kopyalamayı bozma */
-      go();
+    /* Bloğa tıklamak artık kopyalamaz: kelime/satır seçmeyi bozuyordu. Ctrl/⌘+A kod bloğundayken sadece kodu seçer. */
+    pre.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === "a" || e.key === "A")) {
+        const r = document.createRange(); r.selectNodeContents(code || pre);
+        const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); e.preventDefault();
+      }
     });
+  });
+}
+
+/* satır içi `kod`: dokununca / tıklayınca kopyalanır (metin seçiliyorsa karışmaz) */
+function inlineCode(el) {
+  const W = CP[Site.L] || CP.en;
+  $$("code", el).forEach(c => {
+    if (c.closest("pre") || c.dataset.cp) return;
+    c.dataset.cp = "1"; c.tabIndex = 0; c.title = W.sel; c.dataset.ok = W.ok;
+    let t = 0;
+    const go = async () => {
+      const ok = await copyText(c.textContent || "");
+      c.dataset.ok = ok ? W.ok : W.er;
+      c.classList.remove("done"); void c.offsetWidth; c.classList.add("done");
+      clearTimeout(t); t = setTimeout(() => c.classList.remove("done"), 1200);
+    };
+    c.addEventListener("click", () => { if (String(window.getSelection && window.getSelection())) return; go(); });
+    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
 }
 
@@ -232,6 +273,7 @@ function renderMd(el, text, baseDir) {
   });
 
   codeBlocks(el);
+  inlineCode(el);
 }
 
 Site.parseFront = parseFront;

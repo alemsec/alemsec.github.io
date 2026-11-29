@@ -44,7 +44,7 @@ section>.sub{text-align:center;max-width:560px;margin-inline:auto}
 .tgi{width:18px;height:18px;flex:none;fill:#5f8fb8;transition:fill .2s}
 
 /* ── 3. Üst menü ── */
-.sh{position:sticky;top:0;z-index:15;padding-top:env(safe-area-inset-top,0px);background:rgba(5,11,23,.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sh{position:sticky;top:0;z-index:15;padding-top:env(safe-area-inset-top,0px);background:rgba(5,11,23,.94)}
 /* üstte ve altta ince altın çizgi (çok belirgin değil, uçlara doğru sönüyor) */
 .sh::before,.sh::after{content:"";position:absolute;left:0;right:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,var(--gold-line) 18%,var(--gold-line) 82%,transparent)}
@@ -62,12 +62,12 @@ section>.sub{text-align:center;max-width:560px;margin-inline:auto}
 .menu a.soon span{opacity:.55}
 .menu a.soon::after{content:attr(data-soon);display:inline-block;margin-left:8px;padding:1px 9px;border:1px solid rgba(201,164,92,.55);border-radius:999px;
   background:rgba(201,164,92,.1);color:var(--gold);font:.64rem/1.55 var(--mono);letter-spacing:.05em;vertical-align:2px;
-  box-shadow:0 0 12px rgba(201,164,92,.2);animation:soonp 3.6s ease-in-out infinite}
-@keyframes soonp{50%{box-shadow:0 0 18px rgba(201,164,92,.42);border-color:rgba(201,164,92,.85)}}
+  box-shadow:0 0 12px rgba(201,164,92,.2)}
 
-#lang{margin-left:14px;min-width:48px;text-align:center;font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--gold);background:none;border:1px solid rgba(201,164,92,.5);border-radius:5px;padding:5px 10px;cursor:pointer;animation:lp 4s ease-in-out infinite}
+#lang{margin-left:14px;min-width:48px;text-align:center;font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--gold);background:none;border:1px solid rgba(201,164,92,.6);position:relative;border-radius:5px;padding:5px 10px;cursor:pointer}
 #lang:hover{background:rgba(201,164,92,.1)}
-@keyframes lp{0%,100%{box-shadow:0 0 0 rgba(201,164,92,0);border-color:rgba(201,164,92,.4)}50%{box-shadow:0 0 14px rgba(201,164,92,.4);border-color:rgba(201,164,92,.9)}}
+#lang::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;box-shadow:0 0 14px rgba(201,164,92,.55);opacity:0;animation:lp 4s ease-in-out infinite}
+@keyframes lp{50%{opacity:1}}
 
 .burger{display:none;position:relative;flex:none;width:42px;height:38px;margin-left:8px;border:1px solid var(--line);border-radius:5px;background:none;cursor:pointer}
 .burger i{position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px 0 0 -9px;border-radius:2px;background:var(--gold);transition:transform .25s,opacity .2s}
@@ -81,7 +81,7 @@ section>.sub{text-align:center;max-width:560px;margin-inline:auto}
 .scrim.on{opacity:1;visibility:visible;transition:opacity .25s}
 
 /* dar ekran: menü yukarıdan aşağı açılan panel olur */
-@media(max-width:820px){
+@media(max-width:900px){
   #lang{margin-left:0;min-height:38px}
   .burger{display:block}
   .menu{position:absolute;left:0;right:0;top:100%;display:grid;gap:0;padding:4px 0 8px;font-size:1rem;
@@ -124,10 +124,15 @@ footer{position:relative;z-index:1;flex:none;padding:28px 0 calc(36px + env(safe
 /* ── 7. Arka plan (ağ animasyonu + aurora) ── */
 #net,.spot{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .spot{background:radial-gradient(520px circle at var(--mx,70%) var(--my,20%),rgba(46,168,255,.13),transparent 60%)}
-body::before{content:"";position:fixed;inset:-15%;z-index:0;pointer-events:none;will-change:transform;
-  background:radial-gradient(38% 32% at 18% 22%,rgba(46,168,255,.13),transparent 70%),radial-gradient(34% 30% at 82% 68%,rgba(201,164,92,.11),transparent 70%),radial-gradient(28% 24% at 62% 12%,rgba(201,164,92,.07),transparent 70%);
-  animation:drift 40s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate3d(4%,-3%,0) scale(1.08)}}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;will-change:transform;
+  background:radial-gradient(38% 32% at 18% 22%,rgba(46,168,255,.13),transparent 70%),radial-gradient(34% 30% at 82% 68%,rgba(201,164,92,.11),transparent 70%),radial-gradient(28% 24% at 62% 12%,rgba(201,164,92,.07),transparent 70%);}
+
+/* ── ilk açılışta menü + metinler hazır olana kadar içerik gizli; sonra yumuşakça görünür.
+   (Dil değişimi / menünün sonradan belirmesi görünmesin.) JS çalışmazsa 1,5 sn sonra yine görünür. ── */
+body>:is(header,main,footer){transition:opacity .3s ease-out}
+html:not(.rdy) body>:is(header,main,footer){opacity:0;animation:rdyfb 0s 1.5s forwards}
+@keyframes rdyfb{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html:not(.rdy) body>:is(header,main,footer){opacity:1}}
 
 /* ── 8. Yardımcılar ── */
 /* terminal penceresi (ana sayfa girişi ve Gateway geçidi kullanır) */
@@ -157,7 +162,7 @@ html.dlg-lock{overflow:hidden;scrollbar-gutter:stable}
 
 .dlg-in{--g:201,164,92;--b:46,168,255;
   position:relative;isolation:isolate;overflow:hidden;display:flex;
-  width:min(500px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:18px;
+  width:min(540px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:18px;
   font-family:var(--mono);color:rgba(214,228,245,.86);text-shadow:0 1px 2px rgba(0,0,0,.35);
   background:linear-gradient(160deg,rgba(10,26,52,.62) 0%,rgba(8,20,42,.5) 55%,rgba(7,16,34,.6) 100%);
   -webkit-backdrop-filter:blur(14px) saturate(130%) brightness(.72);backdrop-filter:blur(14px) saturate(130%) brightness(.72);
@@ -193,10 +198,9 @@ html.dlg-lock{overflow:hidden;scrollbar-gutter:stable}
 
 .dlg-top{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 .dlg-ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;color:rgba(var(--g),.95);
-  background:rgba(255,255,255,.03);border:1px solid rgba(214,228,245,.12);box-shadow:0 0 14px rgba(var(--g),.12);animation:dlgicon 5s ease-in-out infinite}
+  background:rgba(255,255,255,.03);border:1px solid rgba(214,228,245,.12);box-shadow:0 0 14px rgba(var(--g),.18)}
 .dlg-ico svg{width:20px;height:20px}
-@keyframes dlgicon{50%{box-shadow:0 0 22px rgba(var(--g),.3)}}
-.dlg-t{display:block;flex:1;min-width:0;margin:0;font:400 1.05rem/1.3 var(--mono);letter-spacing:.2px;color:rgba(244,246,251,.95)}
+.dlg-t{display:block;flex:1;min-width:0;margin:0;font:500 1.15rem/1.3 var(--mono);letter-spacing:.2px;color:rgba(244,246,251,.95)}
 .dlg-t::after{content:"_";margin-left:3px;color:rgb(var(--g));animation:dlgcaret 1.1s steps(2) infinite}
 @keyframes dlgcaret{50%{opacity:0}}
 .dlg-seg{flex:none;display:inline-flex;padding:3px;border:1px solid rgba(214,228,245,.12);border-radius:999px;font:400 .75rem var(--mono)}
@@ -204,15 +208,16 @@ html.dlg-lock{overflow:hidden;scrollbar-gutter:stable}
 .dlg-seg button:hover{color:rgba(214,228,245,.95)}
 .dlg-seg button[aria-pressed=true]{background:rgba(255,255,255,.09);color:rgb(var(--g))}
 
-.dlg-b{margin:0;font-size:.8rem;line-height:1.75;color:rgba(214,228,245,.74)}
-.dlg-l{margin:8px 0 14px;padding:0;list-style:none}
-.dlg-l li{display:flex;gap:12px;padding:12px 0;border-top:1px solid rgba(214,228,245,.08);font-size:.8rem;line-height:1.75}
-.dlg-n{flex:none;padding-top:.1em;font-size:.76rem;color:rgba(var(--g),.95)}
-.dlg-l b{font-weight:400;color:#f4f6fb;background:linear-gradient(transparent 64%,rgba(var(--g),.2) 64%)}
+.dlg-b{margin:0 0 4px;font-size:.9rem;line-height:1.75;color:rgba(232,240,250,.9)}
+.dlg-l{margin:12px 0 24px;padding:0;list-style:none;display:grid;gap:10px}
+.dlg-l li{display:flex;gap:14px;padding:13px 14px;border:1px solid rgba(214,228,245,.1);border-radius:10px;background:rgba(255,255,255,.03);font-size:.9rem;line-height:1.7;color:rgba(236,243,252,.95)}
+.dlg-l li.dlg-crit{border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.07);box-shadow:inset 3px 0 0 #ff6b6b}   /* en önemli uyarı (zararlı yazılım) kırmızı vurgulu */
+.dlg-n{flex:none;padding-top:.15em;font-size:.8rem;color:rgba(var(--g),.95)}
+.dlg-l b{font-weight:600;color:#ffd98a;background:none}
 .dlg-warn{color:#ff6b6b}
 
-.dlg-ok{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:46px;margin:0;padding:0 14px;border-radius:10px;
-  border:1px solid rgba(214,228,245,.14);background:rgba(255,255,255,.04);color:rgba(244,246,251,.94);font:400 .85rem var(--mono);cursor:pointer;
+.dlg-ok{position:sticky;bottom:12px;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin:0;padding:0 14px;border-radius:10px;
+  border:1px solid rgba(var(--g),.45);background:#13223f;color:rgba(244,246,251,.94);font:400 .85rem var(--mono);cursor:pointer;
   transition:border-color .2s,background .2s,box-shadow .2s}
 .dlg-ok::before{content:">";color:rgb(var(--g))}
 .dlg-ok:hover{border-color:rgba(var(--g),.6);background:rgba(var(--g),.08);box-shadow:0 0 18px rgba(var(--g),.18)}
@@ -240,8 +245,17 @@ html.dlg-lock{overflow:hidden;scrollbar-gutter:stable}
   .dlg-dots{display:none}
   .dlg-top{touch-action:none}
   .dlg[open]:not(.still) .dlg-in,.dlg.is-out .dlg-in{animation-name:dlgsheet}
-  .dlg-t{font-size:1rem}
+  .dlg-t{font-size:1.1rem}
+  .dlg-b,.dlg-l li{font-size:.92rem}
+  .dlg-l li{padding:14px 14px}
+  .dlg-ok{box-shadow:0 -8px 10px 0 rgba(5,12,26,.97)}       /* kaydırınca alttaki kart düğmenin altında yumuşakça solar */
   .dlg-ok{min-height:50px}
+  /* telefonda cam yerine koyu zemin: arkadaki sayfa yazıyı bozmasın, yazı daha parlak */
+  .dlg::backdrop{background:rgba(2,6,14,.72)}
+  .dlg-in{background:linear-gradient(170deg,rgba(7,17,36,.985) 0%,rgba(5,12,26,.99) 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .dlg-glow{opacity:.55}
+  .dlg-bar{color:rgba(214,228,245,.62)}
+  .dlg-seg button{color:rgba(214,228,245,.8)}
 }
 
 /* ── 9. Kartlar (ana sayfa ve blog kullanır) ── */
@@ -322,8 +336,8 @@ body.is-read #net{opacity:.28}
 }
 
 /* kod blokları: başlık çubuğu + Kopyala düğmesi (md.js ekler; bloğa tıklamak da kopyalar) */
-.code{position:relative;margin:1.2em 0;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden;box-shadow:0 10px 30px -18px rgba(0,0,0,.8);transition:border-color .2s,box-shadow .2s}
-.code-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);background:rgba(76,195,255,.045);font:.72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.code{position:relative;margin:1.2em 0;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden;overflow:clip;box-shadow:0 10px 30px -18px rgba(0,0,0,.8);transition:border-color .2s,box-shadow .2s}
+.code-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:0 6px 0 14px;border-bottom:1px solid var(--line);background:linear-gradient(rgba(76,195,255,.06),rgba(76,195,255,.06)),var(--bg2);position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px) - 1px);z-index:4;font:.72rem var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
 .code-lang{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .code-copy{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:34px;padding:0 12px;border:1px solid transparent;border-radius:7px;background:none;color:var(--glow);font:.8rem var(--mono);letter-spacing:.3px;text-transform:none;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .code-copy:hover{background:rgba(76,195,255,.09);border-color:rgba(76,195,255,.32)}
@@ -333,14 +347,27 @@ body.is-read #net{opacity:.28}
 .code.ok .code-copy{border-color:rgba(201,164,92,.4);background:rgba(201,164,92,.08);animation:cflash .5s ease-out}
 .code.ok .code-copy svg{color:var(--gold);animation:cpop .28s ease-out}                 /* kopyalanınca simge küçük bir tike döner */
 .code.err .code-copy svg{color:#e5a0a6}
+.code-wrap{display:inline-grid;place-items:center;flex:none;width:34px;min-height:34px;margin-left:auto;margin-right:2px;padding:0;border:1px solid transparent;border-radius:7px;background:none;color:var(--mute);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.code-wrap:hover{color:var(--glow);background:rgba(76,195,255,.09)}
+.code-wrap[aria-pressed=true]{color:var(--gold);border-color:rgba(201,164,92,.4);background:rgba(201,164,92,.08)}
+.code-wrap:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.code.is-wrapped>pre.code-pre,.code.is-wrapped>pre.code-pre code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+/* satır içi `kod`: dokununca kopyalanır */
+code[data-cp]{position:relative;cursor:copy;transition:background .15s,box-shadow .15s}
+code[data-cp]:hover,code[data-cp]:focus-visible{background:rgba(46,168,255,.2);outline:none;box-shadow:0 0 0 1px rgba(46,168,255,.4)}
+code[data-cp].done{box-shadow:0 0 0 1px rgba(201,164,92,.7)}
+code[data-cp].done::after{content:attr(data-ok);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);padding:3px 9px;border-radius:6px;background:#0b1830;border:1px solid rgba(201,164,92,.55);color:var(--gold);font:.72rem var(--mono);white-space:nowrap;pointer-events:none;z-index:6;animation:cpill .25s ease-out}
+@keyframes cpill{from{opacity:0;transform:translateX(-50%) translateY(4px)}}
 .code-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes cflash{from{box-shadow:0 0 0 0 rgba(201,164,92,.45)}to{box-shadow:0 0 0 8px rgba(201,164,92,0)}}
 @keyframes cpop{from{transform:scale(.4);opacity:.3}60%{transform:scale(1.25)}to{transform:scale(1);opacity:1}}
-.code>pre.code-pre{margin:0;border:0;border-radius:0;box-shadow:none;background:none;cursor:copy;-webkit-tap-highlight-color:rgba(201,164,92,.14)}
+.code>pre.code-pre{margin:0;border:0;border-radius:0;box-shadow:none;background:none;cursor:text;-webkit-user-select:text;user-select:text;-webkit-tap-highlight-color:transparent}
 .code>pre.code-pre:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 @media(max-width:720px){
   .code{margin-inline:-4px}
   .code>pre.code-pre{padding:12px;font-size:.85rem}
   .code-copy{min-height:38px;padding:0 14px}
+  .code-wrap{width:38px;min-height:38px}
 }
 @media(prefers-reduced-motion:reduce){#net{transition:none}}
+@media(max-width:360px){.dlg-l li{gap:10px;padding:12px}.dlg-b,.dlg-l li{font-size:.88rem}}

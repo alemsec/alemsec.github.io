@@ -23,7 +23,7 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
 @media(min-width:960px){
   .hero{grid-template-columns:1fr 1.1fr;column-gap:52px;align-items:center;justify-items:stretch;text-align:left;padding:44px 0 76px}
   .hero-l{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-  .hero-r{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .hero-r{display:flex;flex-direction:column;align-items:center;gap:46px}      /* logo yüzer + eğilir: terminalle çakışmasın */
   .hero h1{font-size:clamp(2.6rem,4.6vw,3.9rem)}
   .hero .lead{margin-inline:0}
   .hero .cta{justify-content:flex-start}
@@ -32,9 +32,14 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
   .hero .cta{order:6}.hero .term{order:5}
 }
 @media(max-width:720px){
-  .hero{min-height:0;padding:20px 0 40px;gap:18px}
-  .hero .arch{width:56px}
-  .down{display:none}
+  /* telefonda terminal yok: ilk ekran sade bir karşılama (logo, ad, kısa yazı, iki düğme) */
+  .hero{min-height:0;padding:30px 0 30px;gap:20px;align-content:center}   /* kısa giriş: altındaki bölüm ilk ekranda görünür */
+  .hero .arch{width:88px}
+  .hero .term{display:none}
+  .hero .lead{font-size:1rem}
+  .hero .cta{width:100%;max-width:340px}
+  .hero .cta .btn{flex:1 1 140px;justify-content:center}
+  .down{display:none}                                          /* telefonda aşağı oku gereksiz: sayfa zaten kayıyor */
 }
 
 /* ── Terminal penceresi (Kali tarzı istem) ── */
@@ -66,6 +71,8 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
 .ayt{font-style:normal;color:var(--text);font-size:.92rem;margin-top:8px}
 @media(max-width:720px){.ayah{font-size:1.3rem}}
 
+.more-btn{display:none}   /* sadece telefonda */
+
 /* ── Gateway tanıtımı + Telegram kanalları ── */
 .tgrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:26px;color:var(--mute);font-family:var(--mono);font-size:.85rem}
 .tgrow a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:var(--sans);transition:.2s}
@@ -79,6 +86,7 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
 .pg h4{margin:0 0 10px;font:400 .85rem var(--mono);color:var(--gold)}
 
 /* ── İletişim ── */
+@media(min-width:721px){#contact-soc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:760px;margin-inline:auto}}   /* 6 hesap: 3 + 3, tek başına kalan olmaz */
 #iletisim{text-align:center}
 .mailbox{margin-top:26px;display:grid;gap:14px;justify-items:center;font-size:.95rem}
 .mailbox small{display:block;color:var(--mute);font:.74rem var(--mono)}
@@ -99,15 +107,32 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
   .hero .cta .btn{flex:1 1 0;justify-content:center;text-align:center;padding-inline:12px}
   .hero .term{width:100%}
 
-  /* kısaca ben */
-  #hakkimda>.sub{font-size:1.05rem;margin-bottom:22px}
+  /* bölümler arası boşluk biraz daha dar */
+  main>section{padding:30px 0}
+
+  /* kısaca ben: kısa metin + "Devamını oku" */
+  #hakkimda>.sub{font-size:1.05rem;margin-bottom:16px}
+  .about{gap:0}
   .about p{font-size:.98rem;line-height:1.75}
-  .quote{padding-left:14px}
+  .quote{padding-left:14px;margin-top:18px}
+  #hakkimda .m-more{display:none}
+  #hakkimda.open .m-more{display:block}
+  .more-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;padding:0 18px;min-height:44px;font:600 .82rem var(--mono);color:var(--glow);background:rgba(46,168,255,.08);border:1px solid rgba(46,168,255,.35);border-radius:8px;cursor:pointer}
+  .more-btn::after{content:"▾";transition:transform .2s}
+  #hakkimda.open .more-btn::after{transform:rotate(180deg)}
+  .more-btn .mc,#hakkimda.open .more-btn .mo{display:none}
+  #hakkimda.open .more-btn .mc{display:inline}
+
+  /* son yazılar: en yeni ikisi */
+  #plist>:nth-child(n+3){display:none}
 
   /* kartlar: daha sıkı, dokunulabildiği belli olsun */
   #panel .grid,#yazilar .grid{gap:10px}
   .card{padding:16px 18px}
   .card p{margin-top:6px;font-size:.88rem;line-height:1.55}
+  #panel .card p{display:none}                                /* gateway kartlarında sadece başlık (liste kısalır) */
+  #panel .card{padding:14px 18px}
+  #panel .card .h{margin-bottom:2px}
   #panel .card h3{display:flex;align-items:center;justify-content:space-between;gap:10px}
   #panel .card h3::after{content:"→";flex:none;color:var(--gold);font-weight:400;transition:transform .2s}
   #panel .card:active h3::after{transform:translateX(4px)}

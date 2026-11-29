@@ -32,6 +32,13 @@ Yazını buraya yaz. Enter satırı alta geçirir, boş satır yeni paragraf aç
 ls -la
 ```
 
+Komutların başına `$ ` yazarsan Kopyala düğmesi `$ ` işaretini atar, yapıştırınca doğrudan çalışır:
+
+```bash
+$ sudo pacman -Syu
+$ ls -la
+```
+
 ### Fotoğraf
 
 Fotoğrafı posts klasörüne yükle (örn. foto.jpg), sonra tek satırda:

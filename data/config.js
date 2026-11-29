@@ -19,6 +19,7 @@ window.SITE_CONFIG = {
             yoksa GitHub'da 404 hatası verir)
      Menüden bir öğeyi kaldırmak için satırı sil, sırayı değiştirmek için yerlerini değiştir. */
   NAV: [
+    { k: "nav.home",    href: "index.html",   page: "home" },
     { k: "nav.about",   href: "index.html#hakkimda" },
     { k: "nav.vision",  href: "vizyon.html",  page: "vision" },
     { k: "nav.blog",    href: "blog.html",    page: "blog" },
@@ -64,7 +65,7 @@ window.SITE_CONFIG = {
   GATEWAY_CHANNEL: "https://t.me/faydalikaynak",
 
   /* ── BLOG KATEGORİLERİ (blog.html'deki filtre düğmeleri) ───────
-     Yeni kategori = yeni satır. id, posts/index.json içindeki "category" ile aynı olmalı. */
+     Yeni kategori = yeni satır. id, yazının başındaki  kategori:  satırıyla aynı olmalı. */
   BLOG_CATEGORIES: [
     { id: "malware",  name: { tr: "Malware",  en: "Malware" } },
     { id: "cti",      name: { tr: "CTI",      en: "CTI" } },
@@ -73,9 +74,9 @@ window.SITE_CONFIG = {
     { id: "genel",    name: { tr: "Genel",    en: "General" } }
   ],
 
-  /* ── SON YAZILAR ───────────────────────────────────────────────
-     Ana sayfa bu dosyadan okur: posts/index.json  (yazı yoksa bölüm gizli kalır) */
-  POSTS_URL: "posts/index.json",
+  /* ── BLOG YAZILARI ───────────────────────────────────────────
+     Hangi yazıların görüneceği:  posts/liste.txt   (ana sayfa en yeni 3 yazıyı oradan alır;
+     yazı yoksa bölüm gizli kalır). Yeni yazı nasıl eklenir: README.md → "En sık yapacakların" */
 
   /* ── "YAPTIKLARIM" (boşsa bölüm hiç görünmez) ──────────────────
      p projeler · w write-up · c CTF/HTB · s sertifikalar
@@ -83,6 +84,13 @@ window.SITE_CONFIG = {
      (u ve d isteğe bağlı)  Örnek:
        p: [ { t: "Proje adı", u: "https://github.com/alemsec/proje", d: { tr: "Ne işe yarar", en: "What it does" } } ]   */
   PROOF: { p: [], w: [], c: [], s: [] },
+
+  /* ── ANA SAYFA BÖLÜMLERİ ──────────────────────────────────────
+     Bir bölümü gizlemek için true yerine false yaz (silme, sadece değiştir):
+       about   = "Kısaca ben"        posts   = "Son yazılar"
+       gateway = Gateway tanıtımı    contact = "Bana ulaş"
+     (Menüdeki "Hakkımda"/"İletişim" bağlantısı bölüm kapalıyken boşa gider; onu da NAV'dan sil.) */
+  HOME: { about: true, posts: true, gateway: true, contact: true },
 
   /* ── E-POSTA / PGP (boşsa görünmez) ──────────────────────────── */
   CONTACT: { email: "", pgp: "", pgpUrl: "" },
