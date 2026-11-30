@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>404 · alemSecurity</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 36 120 128'%3E%3Cpath d='M100 42L150.23 71L150.23 129L100 158L49.77 129L49.77 71Z' fill='%232ea8ff' stroke='%23d4ac5b' stroke-width='14' stroke-linejoin='round'/%3E%3Cpath d='M89 108.66A27 27 0 1 1 111 108.66L121 150H79Z' fill='%2304070c'/%3E%3Ccircle cx='100' cy='84' r='13' fill='%23ff3b4e'/%3E%3C/svg%3E">
 <style>
 /* Bu sayfa kasıtlı olarak tek dosya: GitHub Pages 404'ü her adreste gösterir, göreli yollar bozulabilir */
 html{color-scheme:dark}
@@ -14,14 +15,23 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;back
 p{color:#7f97b5;line-height:1.6}
 a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:1px solid #2ea8ff;border-radius:6px;background:#2ea8ff;color:#02101f;font-weight:600;text-decoration:none}
 a:hover{box-shadow:0 0 22px rgba(46,168,255,.6)}
+.ln{height:0;margin:46px -40px 34px;border-top:1px solid rgba(201,164,92,.45)}
+.n{cursor:pointer}
 </style>
 </head>
 <body>
 <div class="c">
-  <h1 class="n">404</h1>
+  <h1 class="n" id="n">404</h1>
+  <div class="ln" id="ln"></div>
   <p id="m">Aradığın sayfa bulunamadı. Taşınmış ya da henüz yayınlanmamış olabilir.<br>Page not found. It may have moved or isn't published yet.</p>
   <!-- Proje sayfasıysa (kullaniciadi.github.io/repo-adi) href="/repo-adi/" yaz; kullaniciadi.github.io ise "/" kalsın -->
   <a href="/">alemSecurity</a>
 </div>
+<!-- küçük sahne: kapı, göz, örümcek, çöp adam (assets/sahne.js). Proje sayfasıysa yolu /repo-adi/assets/sahne.js yap -->
+<script src="/assets/sahne.js"></script>
+<script>
+(function(){var ln=document.getElementById("ln"),go=function(){window.Sahne&&Sahne.play(ln,{edge:"top"})};
+setTimeout(go,900);document.getElementById("n").addEventListener("click",go)})();
+</script>
 </body>
 </html>

@@ -66,8 +66,23 @@ function stepTerm() {
   drawTerm();
   setTimeout(() => {
     if (st.i < S.length - 1) { st.i++; st.n = 0; drawTerm(); setTimeout(stepTerm, 320); }
-    else { st.done = true; drawTerm(); }
+    else { st.done = true; drawTerm(); sahne(st.replay); st.replay = false; }
   }, it.out ? 450 : 250);
+}
+
+/* ── küçük sahne (assets/sahne.js): terminal bitince, "Hakkımda"nın üst çizgisinde kapı, göz, örümcek ve çöp adam.
+   Oturum başına bir kez kendiliğinden oynar; logoya tıklayınca yeniden oynar. ── */
+function sahne(force) {
+  let seen = false;
+  try { seen = sessionStorage.getItem("sahne") === "1"; } catch (e) {}
+  if (seen && !force) return;
+  const line = $("#hakkimda");
+  const go = () => { if (window.Sahne && window.Sahne.play(line, { edge: "top" })) { try { sessionStorage.setItem("sahne", "1"); } catch (e) {} } };
+  if (window.Sahne) return go();
+  const s = document.createElement("script"); s.src = "assets/sahne.js"; s.onload = go; document.head.appendChild(s);
+}
+{
+  /* telefonda terminal yok: başlık çözülünce sahne oynar (aşağıda, başlat kısmında) */
 }
 
 /* ── "Yaptıklarım", son yazılar, e-posta ── */
@@ -124,5 +139,22 @@ function renderExtras() {
 /* ── dil değişince yeniden çiz, sonra başlat ── */
 Site.onLang(() => { drawTerm(); renderExtras(); });
 Site.start();
-if (Site.reduceMotion()) { st.done = true; drawTerm(); } else setTimeout(stepTerm, 600);
+/* açılış (assets/acilis.js): perde → ASCII başlık çözülür → terminal yazar → sahne */
+let termGo = 0;
+function runTerm() {
+  if (Site.reduceMotion()) { st.done = true; drawTerm(); return; }
+  clearTimeout(termGo);
+  if (!term.offsetParent) { termGo = setTimeout(() => sahne(st.replay), 900); return; }
+  termGo = setTimeout(stepTerm, 350);
+}
+if (window.Acilis && $("#ban")) {
+  Acilis.mount($("#ban"));
+  Acilis.play(false, runTerm);
+  const rp = $("#replay");
+  if (rp) rp.addEventListener("click", () => {
+    if (window.Sahne) Sahne.stop();
+    st.i = 0; st.n = 0; st.done = false; st.replay = true; term.innerHTML = "";
+    Acilis.play(true, runTerm);
+  });
+} else runTerm();
 })();

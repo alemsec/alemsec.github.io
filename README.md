@@ -13,12 +13,12 @@ Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyay�
 | **Yeni kategori açmak** | `data/categories.js` | Yeni satır: `id \| TR ad \| EN ad \| TR açıklama \| EN açıklama`. Sonra `links.js`'te o id'yi kullan. |
 | **Ana sayfada bölüm gizlemek** | `data/config.js` | `HOME: { about: true, posts: true, gateway: true, contact: true }` satırında istediğini `false` yap. |
 | **Link silmek** | `data/links.js` | Satırı sil (geçici kapatmak için başına `#` koy). |
-| **Blog yazısı eklemek** | `posts/` klasörü + `posts/liste.txt` | 1) `posts/_sablon.md`'yi kopyala, yeni adla kaydet (`ag-izleme.md`). 2) En üstteki başlık, tarih, kategori, özeti doldur; altına yazını yaz. 3) `posts/liste.txt`'ye dosyanın adını bir satır olarak ekle. |
+| **Blog yazısı eklemek** | `posts/` klasörü + `posts/liste.txt` | 1) `posts/_sablon.md`'yi kopyala, yeni adla kaydet (`ag-izleme.md`). 2) En üstteki başlık, tarih, kategori, özeti doldur; altına yazını yaz. 3) `posts/` klasörüne yükle. Blog yeni dosyayı kendisi bulur, `liste.txt`'ye eklemek gerekmez. |
 | **Fotoğraf eklemek** | `posts/` klasörüne yükle | github.com'da `posts` klasörünü aç → *Add file → Upload files* → resmi sürükle (küçük harf, boşluksuz ad: `foto.jpg`). Yazıda tek satır: `![Altta görünecek açıklama](foto.jpg)` |
 | **Video eklemek** | yazının içine | YouTube linkini satırda **tek başına** yapıştır, video olur. Kendi dosyan için (mp4/webm) önce `posts/`'a yükle, yazıya `![açıklama](video.mp4)` yaz. |
 | **Yazar eklemek / değiştirmek** | `data/config.js` → `AUTHORS` | Her yazar bir satır: `id`, `name`, `photo` (posts klasörüne yüklediğin foto adı, örn. `alem.jpg`), `bio`, `signal` (Signal bağlantısı). Yazının en üstüne `yazar: arkadas` yazarsan yazının **başında foto + ad**, **en altında Signal kutusu** çıkar. `yazar:` yazmazsan ilk kişi (alem) sayılır. Foto yoksa adın baş harfi görünür; Signal boşsa düğme görünmez. |
 | **Yazıyı değiştirmek** | `posts/<ad>.md` | Aç, düzelt, kaydet. Başlık/tarih/kategori/özet aynı dosyanın en üstünde. |
-| **Yazıyı gizlemek / silmek** | `posts/liste.txt` | Satırın başına `#` koy (gizler) ya da satırı sil. |
+| **Yazıyı gizlemek / silmek** | yazının kendisi ya da `posts/liste.txt` | Yazının üst bloğuna `taslak: evet` yaz, ya da `liste.txt`'ye `#hayat.md` gibi başına # koyarak yaz. Silmek için dosyayı sil. Şablondaki "Yazını buraya yaz" cümlesi duran yazılar taslak sayılır. |
 | **Vizyon yazısını değiştirmek** | `sayfalar/vizyon.md` | Düz yazı dosyası, Türkçe. İngilizcesi `sayfalar/vizyon.en.md`. |
 | **Menü, sosyal hesap, kanal** | `data/config.js` | Satır ekle/sil. |
 | **Sitedeki diğer yazılar** | `data/texts.js` | `tr:` ve `en:` içindeki metni değiştir. |
@@ -40,7 +40,7 @@ assets/                                            ← KOD (dokunma)
   md.js                   yazı listesi + markdown (resim, video)
   fonts/                  Dancing Script (el yazısı font, SIL OFL lisanslı; siteden dışarıya istek atılmaz)
   icons.js  vendor/       simgeler, markdown kütüphaneleri
-posts/            blog yazıları: liste.txt (hangileri görünsün) + her yazı bir .md + resimler + _sablon.md
+posts/            blog yazıları: liste.txt (yedek liste + gizlenenler) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/check_links.py      ölü link kontrolü (isteğe bağlı)
 robots.txt  sitemap.xml    arama motorları için (dokunma)
@@ -124,7 +124,7 @@ Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin ü
    ```
    İngilizce başlık/özet istersen `baslik-en:` ve `ozet-en:` satırları ekle (boşsa Türkçesi görünür). Kategori: `malware`, `cti`, `linux`, `gizlilik`, `genel` (`data/config.js` → `BLOG_CATEGORIES`). `yazar:` değeri `data/config.js` → `AUTHORS` içindeki `id` ile aynı olmalı; boş bırakırsan ilk yazar sayılır.
 3. Bloğun altına yazını yaz.
-4. `posts/liste.txt` dosyasına dosyanın adını bir satır olarak ekle: `ag-izleme.md`. **Bu satır yoksa yazı görünmez.**
+4. Dosyayı `posts/` klasörüne yükle. Blog, GitHub'daki `posts` klasörüne bakıp yeni yazıyı kendisi bulur (ziyaretçi tarayıcısı 10 dakikada bir yeniler). GitHub'a ulaşılamazsa sadece `liste.txt`'deki yazılar görünür, o yüzden adını oraya da yazmak zararsız bir yedektir. Sorunları görmek için `blog.html?duzenle` aç.
 
 Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıyı gösterir.
 
@@ -134,7 +134,7 @@ Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıy�
 - **Fotoğraf:** resmi `posts/` klasörüne yükle, yazıda `![açıklama](foto.jpg)`. Açıklama resmin altında yazı olarak görünür. Büyük fotoğrafları küçült (500 KB altı iyi olur), sayfa hızlı açılsın.
 - **YouTube:** linki satırda tek başına yapıştır. Belirli saniyeden başlasın istersen `?t=90` gibi eklenmiş link de çalışır.
 - **Kendi video dosyan:** `posts/`'a yükle, `![açıklama](video.mp4)`.
-- **Gizlemek/silmek:** `liste.txt`'de satırın başına `#` koy ya da satırı sil.
+- **Gizlemek/silmek:** yazıya `taslak: evet` yaz ya da `liste.txt`'ye `#ag-izleme.md` satırı ekle. Silmek için dosyayı sil.
 - **Hata bulmak:** `blog.html?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
 - Yazıyı yerelde görmek için siteyi sunucuyla aç (yukarıdaki "Bilgisayarında açmak"); çift tıklayınca blog `file://` ile çalışmaz. GitHub'da sorun olmaz.
 
@@ -156,3 +156,33 @@ Klasörde: `python3 tools/check_links.py` → sorunlular `link-raporu.txt`'e yaz
 `assets/vendor/`: marked (MIT) ve DOMPurify (MPL-2.0 / Apache-2.0), blog yazılarını güvenle göstermek için yerel kopya.
 
 `assets/fonts/`: Dancing Script (SIL Open Font License 1.1). Lisans metni `assets/fonts/DancingScript-OFL.txt`; klasörü silme.
+
+## Tehdit Ağı (tehdit.html)
+
+MITRE ATT&CK'teki tehdit gruplarını ve kullandıkları araçları örümcek ağı şeklinde gösteren sayfa. Menüde "Tehdit Ağı" olarak durur.
+
+- **Veri:** `data/tehdit.json` (MITRE ATT&CK v20.1'den hazırlandı), `data/dunya.json` (harita), `data/kev-ozet.json` (CISA özeti yedeği; sayfa önce CISA'nın canlı listesini dener).
+- **Metinler:** `data/texts.js` içindeki `tw.` ile başlayan satırlar (TR/EN).
+- **Kod ve stil:** `assets/tehdit.js`, `assets/tehdit.css`. Kütüphaneler sitenin içinde: `assets/vendor/d3.min.js`, `assets/vendor/topojson-client.min.js`.
+- **Menüden kaldırmak istersen:** `data/config.js` içindeki `nav.threat` satırını sil.
+- **MITRE yeni sürüm çıkarınca:** yeni `data/tehdit.json` dosyasını hazırlatıp eskisinin üstüne yükle; başka bir şeye dokunmak gerekmez.
+
+## Canlı veri (haber akışı, fidye ve açık sayıları)
+
+GitHub saatte bir `.github/workflows/veri.yml` görevini çalıştırır. Görev `tools/veri.mjs` ile:
+
+- **haber.json:** son 48 saatin önemli haberlerini seçer. Birden fazla kaynakta geçen, sıfırıncı gün / aktif sömürü / fidye / sızıntı / APT gibi konular öne çıkar. Reklam, webinar ve tanıtım yazıları elenir. Sadece başlık, kaynak adı ve link saklanır.
+- **canli.json:** fidye iddialarının sayısını (gruplara ve ülkelere göre, **kurban adı yok**), ENISA EUVD ve VulnCheck sömürülen açık özetlerini, USOM'un zararlı bağlantı sayılarını (**adres yok**, sadece tür ve uzantı sayıları) yazar.
+
+Sonuç ana dala değil, `veri` adlı ayrı bir dala yazılır; site o dosyaları `raw.githubusercontent.com` üzerinden okur. Yani her saat siteyi yeniden yayınlamaz, senin yüklemelerinle çakışmaz.
+
+**İlk çalıştırma:** GitHub'da Actions → "Canlı veri" → Run workflow. Yeşil tik gelince birkaç dakika içinde haber şeridi ve Tehdit Ağı'ndaki sayılar görünür.
+
+**İsteğe bağlı anahtarlar** (Settings → Secrets and variables → Actions → New repository secret):
+
+| Ad | Ne için | Nereden |
+|---|---|---|
+| `VULNCHECK_KEY` | VulnCheck KEV sekmesi | vulncheck.com, ücretsiz topluluk üyeliği → API token |
+| `RANSOMWARE_LIVE_KEY` | ransomware.live PRO (ücretsiz; anahtarsız sürüm sadece kişisel kullanım ve dakikada 1 istek) | my.ransomware.live → API key |
+
+Anahtarlar sadece GitHub'da saklanır, site kodunda hiç görünmez. Anahtar yoksa o kısım atlanır, gerisi çalışır.

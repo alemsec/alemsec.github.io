@@ -62,7 +62,8 @@ function buildHeader() {
   const page = document.body.dataset.page || "";
   const here = location.pathname.split("/").pop() || "index.html";
   const items = (C.NAV || []).map(n => {
-    const label = '<span data-i18n="' + esc(n.k) + '">' + esc(T(n.k)) + "</span>";
+    const label = '<span data-i18n="' + esc(n.k) + '">' + esc(T(n.k)) + "</span>" +
+      (n.page === "threat" && window.SITE_SPIDER ? '<i class="nsp" aria-hidden="true"><b></b>' + window.SITE_SPIDER() + "</i>" : "");   /* Tehdit Ağı'ndan sallanan örümcek */
     if (n.soon) return '<li><a class="soon" aria-disabled="true" data-soon="' + esc(T("soon")) + '">' + label + "</a></li>";
     let href = n.href;
     if (href.indexOf(here + "#") === 0) href = href.slice(here.length);        /* aynı sayfadaysa sadece #bölüm */
@@ -72,7 +73,7 @@ function buildHeader() {
   hdr.innerHTML =
     '<div class="wrap"><nav class="nav" aria-label="Menu">' +
     '<a class="brand" href="' + (page === "home" ? "#top" : "index.html") + '" data-i18n-aria="nav.home" aria-label="' + esc(T("nav.home")) + '">' +
-    '<svg viewBox="0 0 24 24" fill="#2ea8ff" aria-hidden="true"><path d="' + (window.SITE_ARCH || "") + '"/></svg><span>alem<b>Security</b></span></a>' +
+    (window.SITE_LOGO ? window.SITE_LOGO("hl", 30, 2.4) : "") + '<span>alem<b>Security</b></span></a>' +
     '<ul class="menu" id="menu">' + items + "</ul>" +
     '<button id="lang" type="button" aria-label="Language">EN</button>' +
     '<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" data-i18n-aria="menu" aria-label="' + esc(T("menu")) + '"><i></i><i></i><i></i></button>' +
@@ -107,8 +108,22 @@ function buildFooter() {
   f.innerHTML = '<div class="wrap">' + (soc ? '<div class="soc fsoc">' + soc + "</div>" : "") +
     '<div class="copy"><span>© <span id="y">' + new Date().getFullYear() + "</span> " + esc(C.name || "alemSecurity") + "</span>" +
     '<span class="sep" aria-hidden="true">·</span>' +
-    '<button type="button" class="legal-link" id="legal-open" data-i18n="foot.legal">' + esc(T("foot.legal")) + "</button></div></div>";
+    '<button type="button" class="legal-link" id="legal-open" data-i18n="foot.legal">' + esc(T("foot.legal")) + "</button>" +
+    (window.SITE_ARCH ? '<span class="sep" aria-hidden="true">·</span><span class="archb" title="Arch Linux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + window.SITE_ARCH + '"/></svg>Arch Linux</span>' : "") +
+    "</div></div>";
   $("#legal-open").onclick = legalOpen;
+  f.dataset.web = f.dataset.web || "tr sp";
+}
+/* ── köşe ağları: data-web="tl|tr|bl|br [sp]" olan bölümlerin köşesine ince bir örümcek ağı çizer ── */
+function webs() {
+  if (!window.SITE_WEB) return;
+  $$("[data-web]").forEach(el => {
+    if (el.querySelector(":scope > .webw")) return;
+    const o = el.dataset.web.split(/\s+/), w = document.createElement("div");
+    w.className = "webw " + (o[0] || "tl"); w.setAttribute("aria-hidden", "true");
+    w.innerHTML = window.SITE_WEB(o.indexOf("sp") > -1);
+    el.classList.add("has-web"); el.insertBefore(w, el.firstChild);
+  });
 }
 /* ── sorumluluk reddi penceresi (cam görünüm; stil: site.css → ".dlg") ──────────────
    Metinler data/texts.js içindeki legal.* ve close anahtarlarından gelir.
@@ -220,70 +235,98 @@ function hscroll(el) {
    Hafif tutuldu: saniyede ~30 kare, çizgiler tek seferde (kalınlık/renk grupları), parçacık sayısı
    ekrana göre ve bilgisayar yavaşsa kendiliğinden azalır. Hareketi azalt ayarı açıksa hiç çalışmaz. */
 function background() {
+  /* arka plan: köşelerde birkaç büyük, soluk örümcek ağı. İmleç bir ipe yaklaşınca ağ titrer,
+     arada bir ipin üstünden bir çiy damlası kayar, büyük ağın ortasındaki örümcek titreşime döner.
+     Ağ geometrisi bir kez hesaplanır; sadece titreşim varken her kare yeniden çizilir. */
   const cv = document.createElement("canvas");
   cv.id = "net"; cv.setAttribute("aria-hidden", "true");
   const sp = document.createElement("div");
   sp.className = "spot"; sp.setAttribute("aria-hidden", "true");
   document.body.prepend(cv, sp);
-  if (reduceMotion()) return;
-  const cx = cv.getContext("2d"), star = $("#star");
-  const LINK = 11000, BK = 4;                        /* bağlantı mesafesi² ve çizgi şeffaflık grubu sayısı */
-  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), P = [], cap = 60, m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y }, ang = 0;
+  const cx = cv.getContext("2d"), RMo = reduceMotion();
+  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), webs = [], rip = [], dew = [], m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function make(x, y, R, n) {
+    const A = [], a0 = rnd(0, 6.283);
+    for (let i = 0; i < n; i++) A.push(a0 + i / n * 6.283 + rnd(-.12, .12));
+    const rings = []; let r = R * .06;
+    while (r < R) { rings.push(r); r *= rnd(1.13, 1.2); r += R * .018; }
+    return { x, y, R, A, rings, hub: { a: 0 } };
+  }
   function size() {
     W = innerWidth; H = innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); cx.setTransform(D, 0, 0, D, 0, 0);
-    const n = Math.min(W < 700 ? 30 : cap, Math.round(W * H / 20000)); P = [];
-    for (let i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28, g: i % 3 === 0 });
+    const S = Math.max(W, H), mob = W < 700;
+    webs = [make(W * (mob ? .92 : .9), H * .1, S * (mob ? .5 : .42), mob ? 14 : 18), make(W * .04, H * .96, S * (mob ? .34 : .3), mob ? 12 : 15)];
+    if (!mob) webs.push(make(W * .02, H * .3, S * .16, 11));
+    draw(performance.now());
+  }
+  /* titreşim: noktayı merkezden dışa doğru iter (sönen sinüs dalgası) */
+  function off(x, y, now) {
+    let o = 0;
+    for (const r of rip) { const dt = (now - r.t) / 1000; if (dt > 1.8) continue; const d = Math.hypot(x - r.x, y - r.y), ph = d / 140 - dt * 5; if (ph > 0 || ph < -3.5) continue; o += Math.sin(ph * 3.14) * 6 * r.s * Math.exp(-dt * 2) * Math.exp(-d / 420); }
+    return o;
+  }
+  function P(w, a, R, now) { const x = w.x + Math.cos(a) * R, y = w.y + Math.sin(a) * R, o = rip.length ? off(x, y, now) : 0; return [x + Math.cos(a) * o, y + Math.sin(a) * o]; }
+  function draw(now) {
+    cx.clearRect(0, 0, W, H);
+    cx.lineWidth = 1;
+    webs.forEach(w => {
+      cx.strokeStyle = "rgba(150,186,224,.13)"; cx.beginPath();
+      w.A.forEach(a => { const p0 = P(w, a, 0, now), p1 = P(w, a, w.R, now); cx.moveTo(p0[0], p0[1]); cx.lineTo(p1[0], p1[1]); });
+      cx.stroke();
+      w.rings.forEach((r, k) => {
+        cx.strokeStyle = k % 4 === 2 ? "rgba(201,164,92,.15)" : "rgba(150,186,224,.11)"; cx.beginPath();
+        for (let i = 0; i <= w.A.length; i++) {
+          const a1 = w.A[i % w.A.length], a2 = w.A[(i + 1) % w.A.length] + (i + 1 >= w.A.length ? 6.283 : 0), p1 = P(w, a1, r, now);
+          if (i === 0) cx.moveTo(p1[0], p1[1]);
+          if (i === w.A.length) break;
+          const p2 = P(w, a2, r, now), mid = (a1 + a2) / 2, q = P(w, mid, r * .9, now);
+          cx.quadraticCurveTo(q[0], q[1], p2[0], p2[1]);
+        }
+        cx.stroke();
+      });
+    });
+    /* çiy damlaları */
+    dew = dew.filter(d => { const k = (now - d.t) / d.dur; if (k > 1) return false; const w = webs[d.w], p = P(w, w.A[d.s], w.R * (.15 + k * .8), now), al = Math.sin(k * 3.14) * .7;
+      cx.fillStyle = "rgba(201,164,92," + al.toFixed(2) + ")"; cx.beginPath(); cx.arc(p[0], p[1], 1.6, 0, 6.283); cx.fill(); return true; });
+    /* büyük ağın ortasındaki örümcek */
+    const w0 = webs[0];
+    if (w0 && w0.x < W + 10) {
+      const s = W < 700 ? .8 : 1; cx.save(); cx.translate(w0.x, w0.y); cx.rotate(w0.hub.a + 1.571); cx.scale(s, s);
+      cx.strokeStyle = "rgba(201,164,92,.55)"; cx.lineWidth = 1.3; cx.lineCap = "round"; cx.beginPath();
+      [[-4,-2,-11,-7,-13,-13],[-4.5,0,-13,0,-16,4],[-4,2,-11,7,-12.5,13],[-3,4.5,-7,12,-7,17]].forEach(l => { for (const sg of [1, -1]) { cx.moveTo(l[0] * sg, l[1]); cx.lineTo(l[2] * sg, l[3]); cx.lineTo(l[4] * sg, l[5]); } });
+      cx.stroke(); cx.fillStyle = "#0b1018"; cx.beginPath(); cx.ellipse(0, 2, 5, 6, 0, 0, 6.283); cx.fill(); cx.stroke();
+      cx.beginPath(); cx.arc(0, -6, 3.4, 0, 6.283); cx.fill(); cx.stroke();
+      cx.fillStyle = "rgba(255,59,78,.8)"; cx.beginPath(); cx.arc(-1.3, -6.6, .9, 0, 6.283); cx.arc(1.3, -6.6, .9, 0, 6.283); cx.fill(); cx.restore();
+    }
   }
   let lw = innerWidth; size();
-  addEventListener("resize", () => { if (innerWidth !== lw) { lw = innerWidth; size(); } });
-  addEventListener("pointermove", e => { m.x = t.x = e.clientX; m.y = t.y = e.clientY; });
+  addEventListener("resize", () => { if (innerWidth !== lw || Math.abs(innerHeight - H) > 120) { lw = innerWidth; size(); } });
+  if (RMo) return;
+  let lastR = 0;
+  addEventListener("pointermove", e => {
+    m.x = t.x = e.clientX; m.y = t.y = e.clientY;
+    const now = performance.now();
+    if (now - lastR < 140) return;
+    const w = webs.find(w => Math.hypot(e.clientX - w.x, e.clientY - w.y) < w.R);
+    if (w) { lastR = now; rip.push({ x: e.clientX, y: e.clientY, t: now, s: .7 }); if (rip.length > 5) rip.shift(); w.hub.to = Math.atan2(e.clientY - w.y, e.clientX - w.x); }
+  }, { passive: true });
   document.addEventListener("pointerleave", () => { m.x = m.y = -999; });
-  let last = 0, ema = 0, nf = 0, off = false, sx = -1, sy = -1;
+  addEventListener("pointerdown", e => { const w = webs.find(w => Math.hypot(e.clientX - w.x, e.clientY - w.y) < w.R); if (w) { rip.push({ x: e.clientX, y: e.clientY, t: performance.now(), s: 1.6 }); w.hub.to = Math.atan2(e.clientY - w.y, e.clientX - w.x); } }, { passive: true });
+  setInterval(() => { if (document.hidden || !webs.length) return; const k = Math.random() * webs.length | 0; dew.push({ w: k, s: Math.random() * webs[k].A.length | 0, t: performance.now(), dur: rnd(2600, 4200) }); }, 2400);
+  let last = 0, sx = -1, sy = -1;
   function loop(ts) {
     requestAnimationFrame(loop);
-    if (ts - last < 30 || document.documentElement.classList.contains("dlg-lock")) return;   /* ~30 fps; pencere açıkken durur */
+    if (ts - last < 32 || document.documentElement.classList.contains("dlg-lock")) return;
     const dt = Math.min((ts - last) / 16.7, 3); last = ts;
-    const t0 = performance.now();
     const k = 1 - Math.pow(.92, dt);
     c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k;
     if (Math.abs(c.x - sx) + Math.abs(c.y - sy) > .4) { sx = c.x; sy = c.y; sp.style.setProperty("--mx", c.x.toFixed(1) + "px"); sp.style.setProperty("--my", c.y.toFixed(1) + "px"); }
-    ang += .12 * dt;
-    const dx = c.x / W - .5, dy = c.y / H - .5;
-    if (star) star.style.transform = "perspective(900px) translate(" + (-dx * 20).toFixed(1) + "px," + (-dy * 8).toFixed(1) + "px) rotateX(" + (-dy * 10).toFixed(1) + "deg) rotateY(" + (Math.sin(ang * .05) * 12 + dx * 26).toFixed(1) + "deg)";
-    if (!off) {
-      cx.clearRect(0, 0, W, H);
-      const L = [], dots = [[], []];
-      for (let i = 0; i < P.length; i++) {
-        const p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt;
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
-        const mdx = p.x - m.x, mdy = p.y - m.y, md2 = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (md2 < 140 && md2 > 1) { p.x += mdx / md2 * .5; p.y += mdy / md2 * .5; }
-        dots[p.g ? 1 : 0].push(p);
-        for (let j = i + 1; j < P.length; j++) {
-          const q = P[j], ax = p.x - q.x, ay = p.y - q.y, d = ax * ax + ay * ay;
-          if (d < LINK) { const b = Math.min(BK - 1, (1 - d / LINK) * BK | 0); (L[b] || (L[b] = [])).push(p.x, p.y, q.x, q.y); }
-        }
-        if (md2 < 170) { cx.strokeStyle = "rgba(76,195,255," + (.5 * (1 - md2 / 170)).toFixed(2) + ")"; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(m.x, m.y); cx.stroke(); }
-      }
-      for (let b = 0; b < BK; b++) {
-        const a = L[b]; if (!a) continue;
-        cx.strokeStyle = "rgba(46,168,255," + (.2 * (b + .5) / BK).toFixed(3) + ")"; cx.beginPath();
-        for (let i = 0; i < a.length; i += 4) { cx.moveTo(a[i], a[i + 1]); cx.lineTo(a[i + 2], a[i + 3]); }
-        cx.stroke();
-      }
-      [["rgba(76,195,255,.6)", dots[0]], ["rgba(201,164,92,.75)", dots[1]]].forEach(([col, arr]) => {
-        cx.fillStyle = col; cx.beginPath();
-        arr.forEach(p => { cx.moveTo(p.x + 1.3, p.y); cx.arc(p.x, p.y, 1.3, 0, 6.283); });
-        cx.fill();
-      });
-      /* yavaş bilgisayar: kare süresi uzunsa parçacıkları azalt, çok uzunsa ağı kapat */
-      ema = ema ? ema * .9 + (performance.now() - t0) * .1 : performance.now() - t0;
-      if (++nf % 40 === 0 && ema > 9) {
-        if (P.length > 24) { cap = Math.max(24, Math.floor(P.length * .7)); P.length = cap; }
-        else if (ema > 16) { off = true; cx.clearRect(0, 0, W, H); }
-      }
-    }
+    const now = performance.now();
+    rip = rip.filter(r => now - r.t < 1800);
+    let turning = false;
+    webs.forEach(w => { if (w.hub.to == null) return; let d = w.hub.to - w.hub.a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > .01) { w.hub.a += d * .08 * dt; turning = true; } });
+    if (rip.length || dew.length || turning) draw(now);
   }
   requestAnimationFrame(loop);
 }
@@ -296,6 +339,7 @@ function tilt() {
     if (!k) return;
     const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, S = k.style;
     S.setProperty("--gx", x * 100 + "%"); S.setProperty("--gy", y * 100 + "%");
+    if (r.height > 220 || r.width > 520) return;                 /* büyük kartlar eğilmez: yazı kayar gibi görünüyordu */
     S.setProperty("--rx", (.5 - y) * 10 + "deg"); S.setProperty("--ry", (x - .5) * 12 + "deg"); S.setProperty("--ty", "-2px");
   });
   document.addEventListener("pointerout", e => {
@@ -337,10 +381,76 @@ function reveal() {
 }
 
 /* ── başlat: sayfa kodu Site.onLang(...) ile kancalarını ekledikten sonra çağırır ── */
+/* ── saatlik veri (veri dalı): Site.data("haber.json") → JSON ya da null ──
+   GitHub'daki "veri" dalından okunur; 10 dakikada bir tazelenir. Ulaşılamazsa null döner, sayfa bozulmaz. */
+const dataCache = {};
+function data(name) {
+  if (dataCache[name]) return dataCache[name];
+  const repo = C.REPO || "", br = C.DATA_BRANCH || "veri";
+  if (!repo || typeof fetch !== "function") return Promise.resolve(null);
+  const u = "https://raw.githubusercontent.com/" + repo + "/" + br + "/" + name + "?t=" + Math.floor(Date.now() / 6e5);
+  return dataCache[name] = fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+}
+/* ── haber akışı: [data-haber] olan kutuya son önemli haberleri yatay akan şerit olarak koyar ── */
+function ticker() {
+  const box = $("[data-haber]");
+  if (!box) return;
+  data("haber.json").then(h => {
+    const it = h && Array.isArray(h.items) ? h.items.filter(x => x && /^https:\/\//.test(x.u) && x.t).slice(0, 10) : [];
+    if (!it.length) return;
+    const ago = d => { const m = Math.max(1, Math.round((Date.now() - Date.parse(d)) / 6e4)); return m < 60 ? m + T("hb.min") : Math.round(m / 60) + T("hb.hour"); };
+    const one = x => '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.src) + "</b>" +
+      (x.tags || []).slice(0, 2).map(t => '<i class="t-' + esc(t.replace(/[^a-z0-9-]/gi, "")) + '">' + esc(t) + "</i>").join("") +
+      "<span>" + esc(x.t) + "</span><small>" + esc(ago(x.d)) + (x.n > 1 ? " · " + x.n + T("hb.src") : "") + "</small></a>";
+    const row = it.map(one).join("");
+    box.innerHTML = '<span class="hb-l" data-i18n="hb.label">' + esc(T("hb.label")) + '</span><div class="hb-w"><div class="hb-r">' + row + '<span aria-hidden="true" class="hb-dup">' + row.replace(/<a /g, '<a tabindex="-1" ') + "</span></div></div>";
+    const r = box.querySelector(".hb-r");
+    r.style.setProperty("--hb-t", Math.max(40, it.length * 9) + "s");
+    box.hidden = false;
+  });
+}
+/* ── logo: [data-logo] yerlerine logoyu koy; göz imleci izler ── */
+function logos() {
+  $$("[data-logo]").forEach((el, i) => { if (window.SITE_LOGO) el.innerHTML = window.SITE_LOGO("lg" + i, +el.dataset.logo || 0, +el.dataset.spider || 1); });
+  if (reduceMotion()) return;
+  /* menüdeki logonun örümceği: gerçek sarkaç gibi; fare yatay hızı ve sayfa kaydırması onu sallar */
+  const hsp = $(".brand .lg-sp");
+  if (hsp) {
+    let th = .25, om = 0, lx = null, ly = scrollY, run = 0, last = 0;
+    const push = v => { om += v; if (!run) { run = 1; last = 0; requestAnimationFrame(step); } };
+    function step(t) {
+      const dt = last ? Math.min((t - last) / 16.7, 3) : 1; last = t;
+      om += -Math.sin(th) * .012 * dt; om *= Math.pow(.985, dt); th += om * dt;
+      th = Math.max(-1.1, Math.min(1.1, th));
+      hsp.style.transform = "rotate(" + (th * 57.3).toFixed(2) + "deg)";
+      if (Math.abs(om) < .0004 && Math.abs(th) < .004) { run = 0; return; }
+      requestAnimationFrame(step);
+    }
+    addEventListener("pointermove", e => { if (lx !== null) push(-(e.clientX - lx) * .0006); lx = e.clientX; }, { passive: true });
+    addEventListener("scroll", () => { const y = scrollY; push((y - ly) * .0008); ly = y; }, { passive: true });
+    push(.02);
+  }
+  let raf = 0, px = 0, py = 0;
+  addEventListener("pointermove", e => {
+    px = e.clientX; py = e.clientY;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      $$(".lg-pu").forEach(p => {
+        const r = p.ownerSVGElement.getBoundingClientRect();
+        const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * .39), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260) * 3.2;
+        p.setAttribute("transform", "translate(" + (dx / d * k).toFixed(2) + " " + (dy / d * k).toFixed(2) + ")");
+      });
+    });
+  }, { passive: true });
+}
 function start() {
   document.body.insertAdjacentHTML("afterbegin", window.SITE_ICONS || "");
   buildHeader();
   buildFooter();
+  webs();
+  logos();
+  ticker();
   background();
   tilt();
   navAids();
@@ -351,7 +461,7 @@ function start() {
 window.Site = {
   config: C, $, $$, esc, norm, md, T, pick, i18n, socialHTML, hscroll, reduceMotion,
   get L() { return L; },
-  setLang, start, hold,
+  setLang, start, hold, data,
   onLang: f => { hooks.push(f); }
 };
 })();

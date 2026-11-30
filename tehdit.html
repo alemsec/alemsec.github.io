@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b17">
+<meta name="description" content="Tehdit Ağı: MITRE ATT&CK'teki 178 tehdit grubu ve kullandıkları zararlılar, örümcek ağı şeklinde. Orta Doğu görünümü, ATT&CK matrisi ve grup karşılaştırma. · Threat Web: 178 threat groups from MITRE ATT&CK as a spider web.">
+<meta property="og:type" content="website"><meta property="og:title" content="Tehdit Ağı · alemSecurity"><meta property="og:description" content="MITRE ATT&CK tehdit grupları ve araçları, örümcek ağı şeklinde.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 36 120 128'%3E%3Cpath d='M100 42L150.23 71L150.23 129L100 158L49.77 129L49.77 71Z' fill='%232ea8ff' stroke='%23d4ac5b' stroke-width='14' stroke-linejoin='round'/%3E%3Cpath d='M89 108.66A27 27 0 1 1 111 108.66L121 150H79Z' fill='%2304070c'/%3E%3Ccircle cx='100' cy='84' r='13' fill='%23ff3b4e'/%3E%3C/svg%3E">
+<title>Tehdit Ağı · alemSecurity</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/tehdit.css">
+<script>setTimeout(function(){document.documentElement.classList.add("rdy")},4000)</script>
+</head>
+<body data-page="threat">
+
+<header class="sh" id="site-header"></header>
+
+<main class="wrap wide" id="top">
+  <section id="tehdit">
+    <div class="twh"><h2 data-i18n="tw.title">Tehdit Ağı</h2>
+    <p class="sub" data-i18n="tw.sub">Tehdit grupları ve kullandıkları araçlar, bir örümcek ağı gibi. Bir gruba dokun: ağ titrer, örümcek oraya yürür.</p></div>
+
+    <div class="panel tw">
+      <div class="pbar">
+        <span class="dot"></span><span id="bar">tehdit-agi // MITRE ATT&amp;CK</span>
+        <div class="haber" data-haber hidden></div>
+        <div class="vt" role="tablist" data-i18n-aria="tw.views">
+          <button type="button" role="tab" aria-selected="true" data-v="web" data-i18n="tw.v.web">Ağ</button>
+          <button type="button" role="tab" aria-selected="false" data-v="map" data-i18n="tw.v.map">Harita</button>
+          <button type="button" role="tab" aria-selected="false" data-v="mx" data-i18n="tw.v.mx">Matris</button>
+        </div>
+      </div>
+      <div class="pbody">
+        <aside class="side">
+          <div class="srch"><input id="q" type="search" autocomplete="off" data-i18n-ph="tw.search"><div class="sug" id="sug" role="listbox"></div></div>
+          <div class="stats"><div><b id="sG">0</b><small data-i18n="tw.groups">grup</small></div><div><b id="sS">0</b><small data-i18n="tw.tools">araç</small></div><div><b id="sV">0</b><small data-i18n="tw.shown">görünen</small></div></div>
+          <div class="pre" id="pre" role="group"></div>
+          <div class="cats" id="cats" role="group"></div>
+          <div class="glist" id="glist"></div>
+        </aside>
+        <div class="stage" id="stage">
+          <div class="view on" id="v-web"><canvas id="cv"></canvas>
+            <div class="ctl"><button type="button" id="zin" class="ib" aria-label="+">+</button><button type="button" id="zout" class="ib" aria-label="−">−</button><button type="button" id="zre" class="ib" data-i18n-aria="tw.fit">⌂</button></div>
+            <p class="hint" id="hint" data-i18n="tw.dry">soluk düğüm: filtre dışı</p>
+          </div>
+          <div class="view" id="v-map"><svg id="map" role="img"></svg>
+            <div class="mseg"><button type="button" data-r="w" aria-pressed="true" data-i18n="tw.map.world">Dünya</button><button type="button" data-r="me" aria-pressed="false" data-i18n="tw.map.me">Orta Doğu</button></div>
+            <div class="mside" id="mside"></div>
+          </div>
+          <div class="view" id="v-mx"><div class="mxw"><p class="mxh" id="mxh"></p><div class="grid" id="grid"></div></div></div>
+          <div class="cmpbar" id="cmpbar"><span id="cmpt"></span><button type="button" id="cmpx" data-i18n="tw.cmp.end">Karşılaştırmayı bitir</button></div>
+          <aside class="drw" id="drw" aria-live="polite"><button type="button" class="x" id="dx" data-i18n-aria="tw.p.close">×</button><div id="dh"></div><div class="db" id="db"></div></aside>
+          <p class="load" id="load" data-i18n="tw.loading">Ağ yükleniyor…</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="below">
+      <div class="card kev" id="kev">
+        <h3 data-i18n="tw.kev.title">Fidyecilerin kullandığı açıklar</h3>
+        <p class="mut" data-i18n="tw.kev.txt">CISA'nın aktif sömürülen açıklar listesinden kısa bir özet. Tam liste CISA'da.</p>
+        <div id="kevb"></div>
+      </div>
+      <div class="card rw">
+        <h3 data-i18n="tw.rw.t">Fidye iddiaları · son 30 gün</h3>
+        <p class="mut" data-i18n="tw.rw.p">Fidye gruplarının sızıntı sitelerinde ilan ettiği saldırıların sayısı. Kurban adı gösterilmez; saatte bir güncellenir.</p>
+        <div id="rwb"></div>
+      </div>
+      <div class="card us">
+        <h3 data-i18n="tw.us.t">Türkiye · USOM zararlı bağlantılar</h3>
+        <p class="mut" data-i18n="tw.us.p">USOM'un (TR-CERT) erişime engellediği zararlı adreslerin sayısı. Adreslerin kendisi gösterilmez; saatte bir güncellenir.</p>
+        <div id="usb"></div>
+      </div>
+      <div class="card note">
+        <h3 data-i18n="tw.how.t">Nasıl okunur</h3>
+        <p class="mut" data-i18n="tw.how.p">Her ana iplik bir ülke grubuna ait; halkalar dışa doğru gidildikçe grubun kullandığı araç sayısı azalır. İki grup arasındaki ince ipler ortak araç kullandıklarını gösterir. Ülke etiketleri MITRE açıklamalarından çıkarıldı, atıflar tartışmalı olabilir.</p>
+      </div>
+    </div>
+    <p class="attr" data-i18n="tw.foot">Veri: MITRE ATT&CK® · © The MITRE Corporation. Bu çalışma MITRE Corporation'ın izniyle çoğaltılır ve dağıtılır.</p>
+    <noscript><p class="none">Bu bölüm için JavaScript gerekir. · This section needs JavaScript.</p></noscript>
+  </section>
+</main>
+
+<footer id="site-footer"></footer>
+<div class="ttip" id="tip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data/config.js"></script>
+<script src="data/texts.js"></script>
+<script src="assets/icons.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/vendor/d3.min.js"></script>
+<script src="assets/vendor/topojson-client.min.js"></script>
+<script src="assets/tehdit.js"></script>
+</body>
+</html>

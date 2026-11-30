@@ -97,10 +97,10 @@ github.com/zeek/zeek |  | Ağ izleme | Network monitoring | malware/sandbox
 suricata.io |  | IDS/IPS motoru | IDS/IPS engine | malware/sandbox
 arkime.com |  | Paket yakalama | Packet capture | malware/sandbox
 
-# ───── CTI (Siber Tehdit İstihbaratı) (cti) · 106 ─────
+# ───── CTI (Siber Tehdit İstihbaratı) (cti) · 100 ─────
 shodan.io |  | İnternet cihaz arama | Internet device search | cti
 censys.io |  | İnternet tarama motoru | Internet scan engine | cti
-binaryedge.io |  | Saldırı yüzeyi taraması | Attack surface scanning | cti
+# KAPANDI (BinaryEdge 31.03.2025’te kapatıldı): binaryedge.io |  | Saldırı yüzeyi taraması | Attack surface scanning | cti
 onyphe.io |  | Siber savunma araması | Cyber defense search | cti
 greynoise.io |  | Tarama gürültüsü analizi | Scan noise analysis | cti
 fofa.info |  | Siber varlık arama | Cyber asset search | cti
@@ -109,7 +109,7 @@ netlas.io |  | İnternet tarama araması | Internet scan search | cti
 fullhunt.io |  | Saldırı yüzeyi keşfi | Attack surface discovery | cti
 leakix.net |  | Sızıntı ve açık servis | Leaks and exposed services | cti,leak
 criminalip.io |  | Tehdit IP istihbaratı | Threat IP intelligence | cti
-odin.io |  | İnternet tarama motoru | Internet scan engine | cti
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): odin.io |  | İnternet tarama motoru | Internet scan engine | cti
 securitytrails.com |  | DNS geçmişi | DNS history | cti
 scans.io |  | Tarama veri kümeleri | Scan datasets | cti
 intelx.io |  | İstihbarat araması | Intelligence search | cti,leak
@@ -132,7 +132,7 @@ viewdns.info |  | DNS sorgu araçları | DNS lookup tools | cti
 dnslytics.com |  | DNS analiz araçları | DNS analysis tools | cti
 dnsviz.net |  | DNSSEC görselleştirme | DNSSEC visualization | cti
 dnstwister.report |  | Alan adı benzetmeleri | Domain lookalikes | cti
-bgpview.io |  | BGP ve ASN bilgisi | BGP and ASN info | cti
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): bgpview.io |  | BGP ve ASN bilgisi | BGP and ASN info | cti
 builtwith.com |  | Site teknoloji tespiti | Site tech detection | cti
 publicwww.com |  | Kaynak kod arama | Source code search | cti
 grep.app |  | Kod arama motoru | Code search engine | cti
@@ -141,31 +141,32 @@ grayhatwarfare.com |  | Açık bucket arama | Open bucket search | cti
 hunter.io |  | E-posta bulma | Email finder | cti
 wigle.net |  | Kablosuz ağ haritası | Wi-Fi network map | cti
 hackertarget.com |  | Çevrimiçi tarama araçları | Online scan tools | cti
-clouddiff.org |  |  |  | cti
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): clouddiff.org |  |  |  | cti
 web-check.xyz |  | Site analiz aracı | Site analysis tool | cti
 securityheaders.com |  | HTTP başlık kontrolü | HTTP header check | cti
 district4labs.com |  |  |  | cti
 ivre.rocks |  | Ağ keşif çerçevesi | Network recon framework | cti
 intelligencesecurity.io |  |  |  | cti
 behindtheemail.com |  | E-posta OSINT’i | Email OSINT | cti,osint
-whatsmynameweb.netlify.app |  | Kullanıcı adı arama | Username search | cti,osint
+whatsmyname.app | WhatsMyName | Kullanıcı adını yüzlerce sitede arar (yeni adres) | Searches a username across hundreds of sites (new address) | cti,osint
 osint.link |  | OSINT bağlantı dizini | OSINT link index | cti,index,osint
 osintframework.com |  | OSINT araç dizini | OSINT tool index | cti,index,osint | yesil
 osint.al |  | Bağlantı derlemesi | Link aggregator | cti,index
 link-base.ms |  | OSINT bağlantı derlemesi, dikkatle aç | OSINT link collection, open with care | cti,index,forum! | kirmizi,sari
-bgpstream.com |  | BGP olay takibi | BGP event tracking | cti
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): bgpstream.com |  | BGP olay takibi | BGP event tracking | cti
 leakradar.io |  | Sızıntı arama | Leak search | cti
 breachsense.com |  | Sızıntı izleme | Breach monitoring | cti
 spycloud.com |  | Sızıntı istihbaratı | Breach intelligence | cti
-darksearch.io |  | Dark web arama | Dark web search | cti
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): darksearch.io |  | Dark web arama | Dark web search | cti
 ipsniper.info |  |  |  | cti
 escape.tech |  | API güvenlik testi | API security testing | cti
 leakcheck.io |  | Sızıntı kontrolü | Breach check | cti,osint
 leak-lookup.com |  | Sızıntı arama | Breach lookup | cti,osint
 breachdetective.com |  | Sızıntı kontrolü | Breach check | cti,osint
-intelrepository.com |  |  |  | cti,osint
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): intelrepository.com |  |  |  | cti,osint
 shhgit.com |  | GitHub sır taraması | GitHub secret scanning | cti
-cisa.gov/known-exploited-vulnerabilities-catalog |  | Sömürülen açıklar listesi | Exploited vulns list | cti
+cisagov.github.io/kev-data | CISA KEV | Aktif sömürülen açıklar listesi (CISA’nın GitHub kopyası; cisa.gov Türkiye’den engelli olabiliyor) | Known exploited vulns list (CISA’s GitHub mirror) | cti
+vulncheck.com/kev | VulnCheck KEV | CISA’dan geniş ve erken sömürülen açık listesi, kanıt linkleriyle (ücretsiz üyelik) | Wider, earlier exploited-vuln list with evidence links (free sign-up) | cti
 first.org/epss |  | Sömürülme olasılığı | Exploit probability | cti
 nvd.nist.gov |  | Ulusal zafiyet veritabanı: CVSS puanı ve etkilenen ürünler | National vulnerability database: CVSS scores and affected products | cti,methodology | sari
 cve.org |  | Zafiyetlere verilen resmî CVE numaraları | Official CVE IDs assigned to vulnerabilities | cti,methodology | sari
@@ -217,13 +218,13 @@ web.archive.org | Wayback Machine | Sayfa arşivi | Page archive | link
 unshorten.me |  | Kısa linki aç | Expand short links | link
 wheregoes.com |  | Yönlendirme zinciri | Redirect tracer | link
 
-# ───── OSINT (osint) · 4 ─────
-blackbird-osint.herokuapp.com |  | Kullanıcı adı OSINT’i | Username OSINT | osint
-accountanalysis.app |  | Hesap analizi | Account analysis | osint
+# ───── OSINT (osint) · 3 ─────
+github.com/p1ngul1n0/blackbird | Blackbird | Kullanıcı adı ve e-posta OSINT aracı (açık kaynak; eski Heroku adresi kapandı) | Username and email OSINT tool (open source; the old Heroku address is gone) | osint
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): accountanalysis.app |  | Hesap analizi | Account analysis | osint
 truthnest.com |  | Sosyal medya analizi | Social media analysis | osint
 social-searcher.com |  | Sosyal medya arama | Social media search | osint
 
-# ───── Blog / Arşiv (blog) · 68 ─────
+# ───── Blog / Arşiv (blog) · 66 ─────
 tmpout.sh |  | Tersine mühendislik zini | Reverse engineering zine | blog | mor
 phrack.org |  | Hacker e-dergisi | Hacker e-zine | blog | mor
 gynvael.coldwind.pl |  | Güvenlik araştırma blogu | Security research blog | blog
@@ -237,7 +238,7 @@ ducks.party |  |  |  | blog
 itm4n.github.io |  | Windows güvenlik blogu | Windows security blog | blog
 blog.coffinsec.com |  |  |  | blog
 cocomelonc.github.io | cocomelonc | Kodla, adım adım; hem Linux hem Windows | Code-first, step by step; Linux and Windows | malware/dev,blog
-blackfes.com |  |  |  | blog
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): blackfes.com |  |  |  | blog
 ti.qianxin.com/blog/ |  | Tehdit istihbaratı blogu | Threat intel blog | blog
 gokhansengun.com |  |  |  | blog
 rapid7.com/blog/ |  | Şirket güvenlik blogu | Vendor security blog | blog
@@ -265,7 +266,7 @@ awesome-selfhosted.net |  | Kendi sunucunda barındır | Self-hosted apps | blog
 github.com/0xor0ne/awesome-list |  |  |  | blog,index
 github.com/t1Sh1n4/mlwr_blogs |  | Malware blog listesi | Malware blog list | blog,index
 github.com/CyberMonitor/APT_CyberCriminal_Campagin_Collections |  | APT kampanya arşivi | APT campaign archive | blog,index
-ttmo.re/kutuphane/ |  | Kütüphane dizini | Library index | blog,index
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): ttmo.re/kutuphane/ |  | Kütüphane dizini | Library index | blog,index
 css.csail.mit.edu/6.5660/years.html |  | MIT güvenlik dersi | MIT security course | blog
 overthewire.org |  | Wargame oyunları | Wargames | blog | yesil
 reddit.com/r/hacking/wiki |  | Hacking wiki’si | Hacking wiki | blog,index
@@ -342,10 +343,10 @@ addy.io |  | E-posta takma adları | Email aliases | mail | yesil
 relay.firefox.com | Firefox Relay | Firefox e-posta maskesi | Firefox email masks | mail | yesil
 mail-tester.com |  | E-posta spam testi | Email spam test | mail | yesil
 
-# ───── Türkiye / Resmî (tr) · 4 ─────
+# ───── Türkiye / Resmî (tr) · 3 ─────
 siberguvenlik.gov.tr/zararli-baglantilar |  | Zararlı bağlantı bildir | Report malicious links | tr
 siberguvenlik.gov.tr/guvenlik-bildirimleri |  | Güvenlik bildirimleri | Security advisories | tr
-kvkk.gov.tr/veri-ihlali-bildirimi |  | Veri ihlali bildirimi | Data breach notice | tr
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): kvkk.gov.tr/veri-ihlali-bildirimi |  | Veri ihlali bildirimi | Data breach notice | tr
 kap.org.tr |  | Kamuyu Aydınlatma Platformu | Public disclosure platform | tr
 
 # ───── VDS ve hosting (vds) · 9 ─────
@@ -457,14 +458,14 @@ r10.net |  | Türk webmaster forumu | Turkish webmaster forum | forum
 0x00sec.org | 0x00sec | Malware geliştirme ve tersine mühendislik forumu; kalite yüksek | Malware development and reverse-engineering forum; high quality | forum
 kernelmode.info/forum/ | KernelMode.info | Eski ama rootkit arşivi hâlâ referans | Old, but its rootkit archive is still a reference | forum
 
-# ───── Index (index) · 13 ─────
+# ───── Index (index) · 12 ─────
 start.me/p/aNrBJX/3-iter-bit |  | start.me dizin sayfası | start.me index page | index
 reddit.com/r/selfhosted/wiki |  | Self-hosted wiki’si | Self-hosted wiki | index
 digdeeper.club |  |  |  | index
 open-slum.org |  |  |  | index
 bellingcat.gitbook.io/toolkit |  |  |  | index
 inteltechniques.com/tools |  | OSINT araçları | OSINT tools | index
-start.me/p/L1rCVZ/osint-tools |  |  |  | index
+# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): start.me/p/L1rCVZ/osint-tools |  |  |  | index
 tracelabs.org |  |  |  | index
 osintcombine.com |  |  |  | index
 github.com/fastfire/deepdarkCTI |  |  |  | index,leak

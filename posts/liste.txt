@@ -5,9 +5,11 @@
 #
 #  YENİ YAZI:  1) posts/_sablon.md dosyasını kopyala, yeni adla kaydet  (örn. ag-izleme.md)
 #              2) içini doldur (en üstteki başlık, tarih, kategori, özet + yazın)
-#              3) dosyanın adını aşağıya bir satır olarak ekle
+#              3) posts klasörüne yükle. Blog yeni dosyayı GitHub'dan kendisi bulur;
+#                 buraya eklemek artık şart değil (GitHub'a ulaşılamazsa bu liste kullanılır).
+#  Gizlemek için:  #hayat.md  gibi adın başına # koy, ya da yazıya  taslak: evet  yaz.
 #  Sıra önemli değil, yazılar tarihe göre kendiliğinden dizilir.
-#  Yazıyı geçici gizlemek için satırın başına  #  koy.  Silmek için satırı ve dosyayı sil.
+#  Silmek için dosyayı (ve buradaki satırını) sil.
 #  Dosya adı küçük harf, boşluksuz olsun (GitHub büyük/küçük harfe duyarlıdır).
 # ════════════════════════════════════════════════════════════════
 
