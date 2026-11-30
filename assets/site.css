@@ -470,6 +470,7 @@ code[data-cp].done::after{content:attr(data-ok);position:absolute;left:50%;botto
 .haber a b{color:var(--blue);font-weight:600}
 .haber a small{color:#5c7695}
 .haber a i{font-style:normal;font-size:.68rem;padding:0 5px;border-radius:3px;border:1px solid rgba(127,151,181,.35);color:var(--mute)}
+.haber a i.en{border-color:rgba(127,151,181,.25);color:#5c7695;font-size:.62rem;padding:0 4px}
 .haber a i.t-0-day,.haber a i.t-exploited{border-color:rgba(255,59,78,.55);color:#ff6b7d}
 .haber a i.t-KEV,.haber a i.t-ransomware{border-color:rgba(201,164,92,.55);color:var(--gold)}
 @keyframes hbRun{to{transform:translateX(-50%)}}

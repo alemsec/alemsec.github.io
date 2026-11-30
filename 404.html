@@ -23,14 +23,19 @@ a:hover{box-shadow:0 0 22px rgba(46,168,255,.6)}
 <div class="c">
   <h1 class="n" id="n">404</h1>
   <div class="ln" id="ln"></div>
-  <p id="m">Aradığın sayfa bulunamadı. Taşınmış ya da henüz yayınlanmamış olabilir.<br>Page not found. It may have moved or isn't published yet.</p>
+  <p id="m">Aradığın sayfa bulunamadı. Taşınmış ya da henüz yayınlanmamış olabilir.</p>
   <!-- Proje sayfasıysa (kullaniciadi.github.io/repo-adi) href="/repo-adi/" yaz; kullaniciadi.github.io ise "/" kalsın -->
   <a href="/">alemSecurity</a>
 </div>
 <!-- küçük sahne: kapı, göz, örümcek, çöp adam (assets/sahne.js). Proje sayfasıysa yolu /repo-adi/assets/sahne.js yap -->
 <script src="/assets/sahne.js"></script>
 <script>
-(function(){var ln=document.getElementById("ln"),go=function(){window.Sahne&&Sahne.play(ln,{edge:"top"})};
+(function(){
+/* dil: sitenin seçimi (lg) ya da tarayıcı dili; İngilizceyse metni değiştir */
+var l=null;try{l=localStorage.getItem("lg")}catch(e){}
+if(l!=="tr"&&l!=="en")l=/^tr/i.test(navigator.language)?"tr":"en";
+if(l==="en"){document.documentElement.lang="en";document.getElementById("m").textContent="Page not found. It may have moved or isn\u2019t published yet."}
+var ln=document.getElementById("ln"),go=function(){window.Sahne&&Sahne.play(ln,{edge:"top"})};
 setTimeout(go,900);document.getElementById("n").addEventListener("click",go)})();
 </script>
 </body>

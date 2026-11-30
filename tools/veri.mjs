@@ -95,12 +95,58 @@ export function rank(all) {
   if (keep.length < 4) keep = scored.filter(x => x.s >= 2).slice(0, 4);
   return keep.map(({ s, ...r }) => r);
 }
-async function news() {
+/* Başlıkları Türkçeye çevirir. Her başlık yalnızca bir kez çevrilir: önceki çeviriler link üzerinden yeniden kullanılır.
+   Sağlayıcı sırası: ANTHROPIC_API_KEY varsa Claude; yoksa GitHub Models (iş akışının kendi belirteci, ek anahtar gerekmez).
+   Hiçbiri çalışmazsa haber İngilizce başlıkla yayınlanır (sitede "EN" işaretiyle). */
+const TR_SYS = "Sen siber güvenlik haberlerini İngilizceden Türkçeye çeviren deneyimli bir teknik çevirmensin. "
+  + "Kurallar: doğal ve akıcı Türkçe yaz, kelimesi kelimesine çevirme; şirket, ürün, zararlı yazılım, tehdit grubu adlarını ve CVE kodlarını olduğu gibi bırak; "
+  + "yaygın terimleri Türkçe karşılığıyla yaz (ransomware: fidye yazılımı, data breach: veri ihlali, zero-day: sıfırıncı gün açığı, exploit: istismar, patch: yama, "
+  + "vulnerability: zafiyet/açık, phishing: oltalama, supply chain attack: tedarik zinciri saldırısı, threat actor: tehdit aktörü); sayıları ve para birimlerini koru; "
+  + "başlığa yorum, ek bilgi veya tırnak ekleme. Yanıt olarak yalnızca, girişle aynı sırada ve aynı uzunlukta bir JSON dizisi ver (örn. [\"...\", \"...\"]).";
+export function parseTrReply(txt, n) {
+  const m = String(txt || "").match(/\[[\s\S]*\]/); if (!m) return null;
+  try { const a = JSON.parse(m[0]); if (Array.isArray(a) && a.length === n && a.every(x => typeof x === "string" && x.trim())) return a.map(x => x.trim().slice(0, 300)); } catch {}
+  return null;
+}
+async function askModel(titles) {
+  const user = JSON.stringify(titles);
+  const ak = process.env.ANTHROPIC_API_KEY, gt = process.env.GITHUB_TOKEN;
+  const tries = [];
+  if (ak) tries.push(async () => {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: AbortSignal.timeout(60000),
+      headers: { "content-type": "application/json", "x-api-key": ak, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: process.env.TR_MODEL || "claude-haiku-5-5", max_tokens: 1500, system: TR_SYS, messages: [{ role: "user", content: user }] }) });
+    if (!r.ok) throw new Error("Anthropic HTTP " + r.status);
+    const j = await r.json(); return j.content && j.content[0] && j.content[0].text;
+  });
+  if (gt) for (const model of [process.env.TR_MODEL_GH, "openai/gpt-4.1", "openai/gpt-4o"].filter(Boolean)) tries.push(async () => {
+    const r = await fetch("https://models.github.ai/inference/chat/completions", { method: "POST", signal: AbortSignal.timeout(60000),
+      headers: { "content-type": "application/json", authorization: "Bearer " + gt, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" },
+      body: JSON.stringify({ model, temperature: 0.2, max_tokens: 1500, messages: [{ role: "system", content: TR_SYS }, { role: "user", content: user }] }) });
+    if (!r.ok) throw new Error("GitHub Models " + model + " HTTP " + r.status);
+    const j = await r.json(); return j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  });
+  for (const t of tries) {
+    try { const out = parseTrReply(await t(), titles.length); if (out) return out; log("çeviri: yanıt biçimi geçersiz"); } catch (e) { log("çeviri:", String(e.message || e)); }
+  }
+  return null;
+}
+export async function translate(items, old) {
+  const cache = new Map(((old && old.items) || []).filter(x => x.tr).map(x => [x.u, x.tr]));
+  items.forEach(x => { if (cache.has(x.u)) x.tr = cache.get(x.u); });
+  const todo = items.filter(x => !x.tr);
+  if (!todo.length) return items;
+  const out = await askModel(todo.map(x => x.t));
+  if (out) todo.forEach((x, i) => { x.tr = out[i]; });
+  log("çeviri:", out ? todo.length + " başlık çevrildi" : "yapılamadı, İngilizce kalacak", "(önbellekten " + (items.length - todo.length) + ")");
+  return items;
+}
+async function news(old) {
   const res = await Promise.all(FEEDS.map(async ([src, url]) => { const x = await get(url); return x ? parseFeed(x, src) : []; }));
   const all = res.flat();
   log("haber: kaynaklardan", res.map((r, i) => FEEDS[i][0] + "=" + r.length).join(", "));
   if (!all.length) return null;
-  return { updated: new Date(NOW).toISOString(), items: rank(all) };
+  return { updated: new Date(NOW).toISOString(), items: await translate(rank(all), old) };
 }
 
 /* ── 2. Fidye iddiaları: SADECE sayılar (kurban adları kaydedilmez) ── */
@@ -201,7 +247,7 @@ async function vulncheck() {
 if (import.meta.url === "file://" + process.argv[1]) {
   await mkdir(OUT, { recursive: true });
   const ph = await prev("haber.json"), pc = (await prev("canli.json")) || {};
-  const [h, rw, en, vc, us] = await Promise.all([news(), ransom(), enisa(), vulncheck(), usom(pc.usom && pc.usom.total)]);
+  const [h, rw, en, vc, us] = await Promise.all([news(ph), ransom(), enisa(), vulncheck(), usom(pc.usom && pc.usom.total)]);
   const haber = h && h.items.length ? h : ph || { updated: null, items: [] };
   const canli = { updated: new Date(NOW).toISOString(), ransom: rw || pc.ransom || null, enisa: en || pc.enisa || null, vulncheck: vc || pc.vulncheck || null, usom: us || pc.usom || null };
   await writeFile(join(OUT, "haber.json"), JSON.stringify(haber));

@@ -395,18 +395,28 @@ function data(name) {
 function ticker() {
   const box = $("[data-haber]");
   if (!box) return;
-  data("haber.json").then(h => {
-    const it = h && Array.isArray(h.items) ? h.items.filter(x => x && /^https:\/\//.test(x.u) && x.t).slice(0, 10) : [];
-    if (!it.length) return;
+  let items = null;
+  /* başlık: Türkçe çeviri varsa o; yoksa İngilizce asıl başlık (lang="en" ve küçük "EN" işaretiyle) */
+  const render = () => {
+    if (!items) return;
     const ago = d => { const m = Math.max(1, Math.round((Date.now() - Date.parse(d)) / 6e4)); return m < 60 ? m + T("hb.min") : Math.round(m / 60) + T("hb.hour"); };
-    const one = x => '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.src) + "</b>" +
-      (x.tags || []).slice(0, 2).map(t => '<i class="t-' + esc(t.replace(/[^a-z0-9-]/gi, "")) + '">' + esc(t) + "</i>").join("") +
-      "<span>" + esc(x.t) + "</span><small>" + esc(ago(x.d)) + (x.n > 1 ? " · " + x.n + T("hb.src") : "") + "</small></a>";
-    const row = it.map(one).join("");
-    box.innerHTML = '<span class="hb-l" data-i18n="hb.label">' + esc(T("hb.label")) + '</span><div class="hb-w"><div class="hb-r">' + row + '<span aria-hidden="true" class="hb-dup">' + row.replace(/<a /g, '<a tabindex="-1" ') + "</span></div></div>";
-    const r = box.querySelector(".hb-r");
-    r.style.setProperty("--hb-t", Math.max(40, it.length * 9) + "s");
+    const tag = t => { const k = "hb.t." + t; const v = T(k); return v === k ? t : v; };
+    const one = x => {
+      const tr = L === "tr", own = tr && x.tr, title = own ? x.tr : x.t;
+      return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.src) + "</b>" +
+        (x.tags || []).slice(0, 2).map(t => '<i class="t-' + esc(t.replace(/[^a-z0-9-]/gi, "")) + '">' + esc(tag(t)) + "</i>").join("") +
+        "<span" + (tr && !own ? ' lang="en"' : "") + ">" + esc(title) + "</span>" + (tr && !own ? '<i class="en" title="' + esc(T("hb.en.t")) + '">EN</i>' : "") +
+        "<small>" + esc(ago(x.d)) + (x.n > 1 ? " · " + x.n + T("hb.src") : "") + "</small></a>";
+    };
+    const row = items.map(one).join("");
+    box.innerHTML = '<span class="hb-l">' + esc(T("hb.label")) + '</span><div class="hb-w"><div class="hb-r">' + row + '<span aria-hidden="true" class="hb-dup">' + row.replace(/<a /g, '<a tabindex="-1" ') + "</span></div></div>";
+    box.querySelector(".hb-r").style.setProperty("--hb-t", Math.max(40, items.length * 9) + "s");
     box.hidden = false;
+  };
+  hooks.push(render);
+  data("haber.json").then(h => {
+    items = h && Array.isArray(h.items) ? h.items.filter(x => x && /^https:\/\//.test(x.u) && x.t).slice(0, 10) : [];
+    if (items.length) render();
   });
 }
 /* ── logo: [data-logo] yerlerine logoyu koy; göz imleci izler ── */
