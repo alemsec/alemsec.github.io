@@ -11,6 +11,11 @@ window.SITE_CONFIG = {
 
   name: "alemSecurity",
 
+  /* GitHub deposu (kullanıcı/depo). Blog yeni yazıları buradaki posts klasöründen kendisi bulur. */
+  REPO: "alemsec/alemsec.github.io",
+  /* Saatlik veri (haber akışı, fidye/açık sayıları) bu daldan okunur: .github/workflows/veri.yml yazar */
+  DATA_BRANCH: "veri",
+
   /* ── ÜST MENÜ ──────────────────────────────────────────────────
      k    : data/texts.js içindeki metin anahtarı (TR/EN yazı orada)
      href : gidilecek adres
@@ -25,6 +30,7 @@ window.SITE_CONFIG = {
     { k: "nav.blog",    href: "blog.html",    page: "blog" },
     { k: "nav.roadmap", href: "roadmap.html", page: "roadmap", soon: true },
     { k: "nav.gateway", href: "gateway.html", page: "gateway" },
+    { k: "nav.threat",  href: "tehdit.html",  page: "threat" },
     { k: "nav.contact", href: "index.html#iletisim" }
   ],
 

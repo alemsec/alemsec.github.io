@@ -119,23 +119,43 @@ async function getText(url) {
   }
   return { ok: false, status: last || 0, net: true };
 }
+/* ── yazıları bul: posts klasörü (GitHub üzerinden) + posts/liste.txt ──
+   Yeni yazıyı posts klasörüne yüklemek yeterli; liste.txt'ye eklemek gerekmez.
+   Gizlemek için: dosya adı "_" ile başlasın, ya da en üst bloğa  taslak: evet  yaz,
+   ya da liste.txt'de adının başına # koy (örn.  #hayat.md ).
+   Şablon metni ("Buraya yazını yaz") duran yazılar yarım sayılır ve yayınlanmaz. */
+const REPO = C.REPO || (/\.github\.io$/i.test(location.hostname) ? location.hostname.split(".")[0] + "/" + location.hostname : "");
+const DRAFT = /Buraya yazını yaz|Yazını buraya yaz|Write your post here/i;
+async function repoList() {
+  if (!REPO || /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname)) return null;   /* bilgisayarda önizlerken sadece liste.txt + yereldeki dosyalar */
+  const key = "posts:" + REPO;
+  try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 6e5) return c.n; } catch (e) {}
+  try {
+    const r = await fetch("https://api.github.com/repos/" + REPO + "/contents/" + DIR.replace(/\/$/, ""), { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) return null;
+    const a = await r.json(); if (!Array.isArray(a)) return null;
+    const n = a.filter(f => f.type === "file" && /\.md$/i.test(f.name) && f.name[0] !== "_" && !/\.en\.md$/i.test(f.name)).map(f => f.name);
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), n })); } catch (e) {}
+    return n;
+  } catch (e) { return null; }
+}
 function loadPosts(again) {
   if (again) cache = null;
   if (cache) return cache;
   cache = (async () => {
     const posts = [], problems = [];
-    const lr = await getText(LIST_URL);
-    if (lr.status === 404) { problems.push(LIST_URL + " bulunamadı (posts klasöründe liste.txt olmalı)"); return { posts, problems, failed: false }; }
-    if (!lr.ok) { cache = null; return { posts, problems, failed: true }; }       /* başarısız sonuç saklanmaz: "Tekrar dene" yeniden yükler */
-    const txt = lr.text;
+    const [lr, found] = await Promise.all([getText(LIST_URL), repoList()]);
+    if (!lr.ok && !lr.net && !found) problems.push(LIST_URL + " bulunamadı ve posts klasörü okunamadı");
+    if (!lr.ok && lr.net && !found) { cache = null; return { posts, problems, failed: true }; }   /* başarısız sonuç saklanmaz: "Tekrar dene" yeniden yükler */
 
-    const names = [];
-    txt.replace(/^﻿/, "").split(/\r?\n/).forEach(l => {
-      l = l.trim();
-      if (!l || l[0] === "#") return;
-      if (!/\.md$/i.test(l)) l += ".md";
-      if (names.indexOf(l) < 0) names.push(l);
+    const names = [], hidden = new Set();
+    const add = l => { if (!/\.md$/i.test(l)) l += ".md"; if (names.indexOf(l) < 0 && !hidden.has(l)) names.push(l); };
+    if (lr.ok) lr.text.replace(/^﻿/, "").split(/\r?\n/).forEach(l => {
+      l = l.trim(); if (!l) return;
+      if (l[0] === "#") { const h = l.slice(1).trim(); if (/^[\w.\-]+$/.test(h)) hidden.add(/\.md$/i.test(h) ? h : h + ".md"); return; }   /* "#yazi.md" = gizli */
+      add(l);
     });
+    (found || []).forEach(n => { if (!hidden.has(n)) add(n); });
     const cats = (C.BLOG_CATEGORIES || []).map(c => c.id);
 
     let netFail = 0;
@@ -147,13 +167,13 @@ function loadPosts(again) {
         return;
       }
       const raw = r.text;
-
       const f = parseFront(raw), g = k => (f.meta[k] || "").trim();
       const id = name.replace(/\.md$/i, "");
       let body = f.body;
+      if (/^(evet|yes|true|1)$/i.test(g("taslak")) || DRAFT.test(body)) { problems.push(name + ": taslak, yayınlanmadı (" + (DRAFT.test(body) ? "şablondaki \"Buraya yazını yaz\" metni duruyor" : "taslak: evet") + ")"); return; }
       const h1 = firstH1(body);                                        /* kod bloğundaki "# yorum" sayılmaz */
       const title = g("baslik") || (h1 && h1.text) || prettyName(id);
-      if (!g("baslik")) problems.push(name + ": en üstteki bloğa  baslik: ...  satırı eklenmemiş");
+      if (!g("baslik")) problems.push(name + ": en üstteki bloğa  baslik: ...  satırı eklenmemiş (başlık " + (h1 ? "ilk # satırından" : "dosya adından") + " alındı)");
       if (h1 && (!g("baslik") || norm(h1.text) === norm(title) || norm(h1.text) === norm(g("baslik-en")))) body = dropLine(body, h1.i);   /* başlık yazının içinde bir daha tekrar etmesin */
       const date = g("tarih");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push(name + ": tarih  2026-11-28  biçiminde yazılmalı" + (date ? " (şu an: " + date + ")" : ""));
@@ -167,7 +187,6 @@ function loadPosts(again) {
         summary: { tr: g("ozet") || autoSummary(body), en: g("ozet-en") || g("ozet") || autoSummary(body) }
       });
     }));
-    /* her yazı bağlantı yüzünden okunamadıysa bu bir "yazı yok" değil, bir yükleme hatasıdır */
     if (names.length && !posts.length && netFail === names.length) { cache = null; return { posts, problems, failed: true }; }
 
     posts.sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.id.localeCompare(b.id));

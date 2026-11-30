@@ -1,0 +1,210 @@
+// ═══════════════════════════════════════════════════════════════════
+// alemSecurity · SAATLİK VERİ TOPLAYICI  (GitHub Actions çalıştırır: .github/workflows/veri.yml)
+// Kullanım:  node tools/veri.mjs <çıktı-klasörü> [önceki-klasör]
+// Yazdığı dosyalar:
+//   haber.json : son 48 saatin gerçekten önemli siber güvenlik haberleri (başlık + kaynak + link)
+//   canli.json : sayılar: fidye iddiaları (grup/ülke bazında, kurban adı YOK),
+//                ENISA EUVD ve (anahtar varsa) VulnCheck sömürülen açık özetleri,
+//                USOM zararlı bağlantı sayıları (adres YOK; sadece kategori/uzantı sayıları)
+// Bir kaynak açılmazsa önceki çalışmadan kalan veri korunur. Dış paket kullanılmaz (Node 20+).
+// İsteğe bağlı GitHub "secrets": RANSOMWARE_LIVE_KEY, VULNCHECK_KEY
+// ═══════════════════════════════════════════════════════════════════
+import { writeFile, readFile, mkdir } from "node:fs/promises";
+import { join } from "node:path";
+
+const OUT = process.argv[2] || "out", PREV = process.argv[3] || "";
+const UA = "alemSecurity-veri/1.0 (+https://alemsec.github.io)";
+const NOW = Date.now();
+const log = (...a) => console.log("[veri]", ...a);
+
+async function get(url, opt = {}, tries = 2) {
+  for (let n = 0; n < tries; n++) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(20000) });
+      if (r.ok) return opt.json ? await r.json() : await r.text();
+      log(url, "HTTP", r.status);
+      if (r.status === 401 || r.status === 403 || r.status === 404) return null;
+    } catch (e) { log(url, String(e.message || e)); }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  return null;
+}
+async function prev(name) { if (!PREV) return null; try { return JSON.parse(await readFile(join(PREV, name), "utf8")); } catch { return null; } }
+
+/* ── 1. Haberler ─────────────────────────────────────────────────── */
+export const FEEDS = [
+  ["The Hacker News", "https://feeds.feedburner.com/TheHackersNews"],
+  ["BleepingComputer", "https://www.bleepingcomputer.com/feed/"],
+  ["SecurityWeek", "https://www.securityweek.com/feed/"],
+  ["The Record", "https://therecord.media/feed"],
+  ["Krebs on Security", "https://krebsonsecurity.com/feed/"],
+  ["Dark Reading", "https://www.darkreading.com/rss.xml"],
+  ["Help Net Security", "https://www.helpnetsecurity.com/feed/"],
+  ["CISA", "https://www.cisa.gov/cybersecurity-advisories/all.xml"]
+];
+const ent = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;|&#8217;|&rsquo;/g, "'").replace(/&#8216;|&lsquo;/g, "'").replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/g, '"').replace(/&#8211;|&ndash;/g, "–").replace(/&#8212;|&mdash;/g, "—").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, " ").trim();
+const tag = (x, t) => { const m = x.match(new RegExp("<" + t + "[^>]*>([\\s\\S]*?)</" + t + ">", "i")); return m ? ent(m[1]) : ""; };
+export function parseFeed(xml, src) {
+  const out = [];
+  const items = xml.match(/<item[\s>][\s\S]*?<\/item>/gi) || xml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+  for (const it of items) {
+    const t = tag(it, "title");
+    let u = tag(it, "link");
+    if (!u) { const m = it.match(/<link[^>]*href="([^"]+)"/i); if (m) u = m[1]; }
+    const d = Date.parse(tag(it, "pubDate") || tag(it, "published") || tag(it, "updated") || tag(it, "dc:date"));
+    const desc = tag(it, "description") || tag(it, "summary");
+    if (t && /^https:\/\//.test(u) && d) out.push({ t: t.slice(0, 200), u, src, d, x: desc.slice(0, 400) });
+  }
+  return out;
+}
+const STOP = new Set("a an the of to in on for and or with by from as at is are be new how why what this that its your you after over into about amid via up out more than says said report reports security cyber".split(" "));
+const words = s => s.toLowerCase().replace(/[^a-z0-9\- ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w));
+const cves = s => (s.match(/CVE-\d{4}-\d{4,7}/gi) || []).map(c => c.toUpperCase());
+const KW = [
+  [/zero[- ]day|0-day/i, 4, "0-day"], [/actively exploited|exploited in the wild|under active (attack|exploitation)/i, 4, "exploited"],
+  [/known exploited|\bKEV\b/i, 3, "KEV"], [/ransomware/i, 2, "ransomware"], [/breach|data leak|leaked|stolen data|exposed/i, 2, "breach"],
+  [/\bAPT\d*\b|state[- ]sponsored|nation[- ]state|espionage/i, 2, "APT"], [/supply[- ]chain/i, 2, "supply-chain"],
+  [/critical|remote code execution|\bRCE\b|wormable/i, 2, ""], [/emergency (patch|update)|out-of-band/i, 2, ""],
+  [/botnet|wiper|backdoor|malware/i, 1, ""], [/T[uü]rkiye|Turkey|Turkish|Iran|Israel|Middle East|Gulf|Saudi|UAE/i, 1, "ortadoğu"]
+];
+const JUNK = /webinar|sponsored|podcast|\bdeal\b|discount|giveaway|buyer'?s guide|top \d+|best .* (of|for) 20\d\d|how to (choose|pick)|week in review|funding|raises \$|acquires|hiring|job|award/i;
+export function rank(all) {
+  const recent = all.filter(i => NOW - i.d < 48 * 3600e3 && i.d <= NOW + 3600e3 && !JUNK.test(i.t));
+  const cl = [];
+  for (const i of recent) {
+    const w = new Set(words(i.t)), c = cves(i.t + " " + i.x);
+    let hit = null;
+    for (const k of cl) {
+      if (c.some(x => k.cves.has(x))) { hit = k; break; }
+      let inter = 0; w.forEach(x => { if (k.w.has(x)) inter++; });
+      const j = inter / (w.size + k.w.size - inter || 1);
+      if (j >= .34 || inter >= 4) { hit = k; break; }
+    }
+    if (hit) { hit.items.push(i); w.forEach(x => hit.w.add(x)); c.forEach(x => hit.cves.add(x)); }
+    else cl.push({ items: [i], w, cves: new Set(c) });
+  }
+  const ORDER = FEEDS.map(f => f[0]);
+  const scored = cl.map(k => {
+    const srcs = new Set(k.items.map(i => i.src)), txt = k.items.map(i => i.t + " " + i.x).join(" ");
+    let s = (srcs.size - 1) * 3, tags = [];
+    for (const [re, w, tg] of KW) if (re.test(txt)) { s += w; if (tg) tags.push(tg); }
+    const best = k.items.slice().sort((a, b) => ORDER.indexOf(a.src) - ORDER.indexOf(b.src))[0];
+    return { t: best.t, u: best.u, src: best.src, d: new Date(Math.max(...k.items.map(i => i.d))).toISOString(), n: srcs.size, tags: [...new Set(tags)].slice(0, 3), s };
+  }).sort((a, b) => b.s - a.s || Date.parse(b.d) - Date.parse(a.d));
+  let keep = scored.filter(x => x.s >= 5).slice(0, 10);
+  if (keep.length < 4) keep = scored.filter(x => x.s >= 2).slice(0, 4);
+  return keep.map(({ s, ...r }) => r);
+}
+async function news() {
+  const res = await Promise.all(FEEDS.map(async ([src, url]) => { const x = await get(url); return x ? parseFeed(x, src) : []; }));
+  const all = res.flat();
+  log("haber: kaynaklardan", res.map((r, i) => FEEDS[i][0] + "=" + r.length).join(", "));
+  if (!all.length) return null;
+  return { updated: new Date(NOW).toISOString(), items: rank(all) };
+}
+
+/* ── 2. Fidye iddiaları: SADECE sayılar (kurban adları kaydedilmez) ── */
+const ME = ["TR", "IR", "IQ", "SY", "LB", "IL", "PS", "JO", "SA", "AE", "QA", "KW", "BH", "OM", "YE", "EG"];
+export function ransomAgg(list) {
+  const g = {}, c = {}, me = {}; let n = 0, from = Infinity, to = 0;
+  for (const v of list) {
+    const d = Date.parse(v.discovered || v.attackdate || v.published || v.date || "");
+    if (!d || NOW - d > 31 * 864e5) continue;
+    n++; from = Math.min(from, d); to = Math.max(to, d);
+    const grp = String(v.group || v.group_name || "?").toLowerCase().slice(0, 40), cc = String(v.country || "").toUpperCase().slice(0, 2);
+    g[grp] = (g[grp] || 0) + 1;
+    if (/^[A-Z]{2}$/.test(cc)) { c[cc] = (c[cc] || 0) + 1; if (ME.includes(cc)) me[cc] = (me[cc] || 0) + 1; }
+  }
+  const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
+  return n ? { n, from: new Date(from).toISOString(), to: new Date(to).toISOString(), groups: top(g, 10), countries: top(c, 12), me: top(me, 16) } : null;
+}
+async function ransom() {
+  const key = process.env.RANSOMWARE_LIVE_KEY;
+  let list = null;
+  /* PRO (ücretsiz, anahtar my.ransomware.live'dan): X-API-KEY başlığıyla. Yol adı değişirse diğerleri denenir. */
+  if (key) for (const path of ["/victims/recent?order=discovered", "/victims/recent", "/recentvictims"]) {
+    const r = await get("https://api-pro.ransomware.live" + path, { json: true, headers: { "X-API-KEY": key, Accept: "application/json" } }, 1);
+    const l = Array.isArray(r) ? r : r && (r.victims || r.data || r.results);
+    if (Array.isArray(l) && l.length) { list = l; break; }
+  }
+  if (!list) list = await get("https://api.ransomware.live/v2/recentvictims", { json: true });
+  if (!Array.isArray(list)) return null;
+  const a = ransomAgg(list);
+  if (a) a.src = "ransomware.live";
+  return a;
+}
+
+/* ── 2b. USOM (TR-CERT) zararlı bağlantılar: SADECE sayılar (adresler kaydedilmez) ── */
+export function usomAgg(models, total, prevTotal) {
+  const d24 = [], cat = {}, tld = {}, lvl = {};
+  let d7 = 0;
+  for (const m of models) {
+    const d = Date.parse(String(m.date || "").replace(" ", "T") + (/[zZ+]/.test(m.date || "") ? "" : "+03:00"));
+    if (!d) continue;
+    const age = NOW - d;
+    if (age < 7 * 864e5) d7++;
+    if (age < 864e5) d24.push(m);
+    if (age < 7 * 864e5) {
+      const c = String(m.desc || m.type || "?").slice(0, 40); cat[c] = (cat[c] || 0) + 1;
+      const h = String(m.url || "").replace(/^[a-z]+:\/\//i, "").split(/[\/:?#]/)[0].toLowerCase(), t = h.includes(".") ? "." + h.split(".").pop() : "";
+      if (/^\.[a-z]{2,12}$/.test(t)) tld[t] = (tld[t] || 0) + 1;
+      if (m.criticality_level != null) lvl[m.criticality_level] = (lvl[m.criticality_level] || 0) + 1;
+    }
+  }
+  const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
+  return { total: total || null, d24: d24.length, d7, cats: top(cat, 6), tlds: top(tld, 6), delta: prevTotal && total ? total - prevTotal : null, src: "USOM" };
+}
+async function usom(prevTotal) {
+  const models = []; let total = 0;
+  for (let p = 1; p <= 10; p++) {
+    const r = await get("https://www.usom.gov.tr/api/address/index?page=" + p, { json: true, headers: { Accept: "application/json" } }, 1);
+    const arr = r && (r.models || r.data || r.items);
+    if (!Array.isArray(arr) || !arr.length) break;
+    total = r.totalCount || r.total || total;
+    models.push(...arr);
+    const last = Date.parse(String(arr[arr.length - 1].date || "").replace(" ", "T") + "+03:00");
+    if (last && NOW - last > 7 * 864e5) break;
+  }
+  if (models.length) return usomAgg(models, total, prevTotal);
+  /* API açılmazsa: düz liste (sadece toplam ve önceki saate göre fark) */
+  const txt = await get("https://www.usom.gov.tr/url-list.txt");
+  if (!txt) return null;
+  const n = txt.split(/\r?\n/).filter(l => l.trim()).length;
+  return { total: n, d24: null, d7: null, cats: [], tlds: [], delta: prevTotal ? n - prevTotal : null, src: "USOM" };
+}
+
+/* ── 3. Sömürülen açıklar: ENISA EUVD (anahtarsız) ve VulnCheck KEV (anahtar varsa) ── */
+const topVend = (arr, f, k = 8) => { const o = {}; arr.forEach(x => { const v = f(x); if (v) o[v] = (o[v] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k); };
+async function enisa() {
+  const r = await get("https://euvdservices.enisa.europa.eu/api/search?exploited=true&size=100&page=0", { json: true })
+    || await get("https://euvdservices.enisa.europa.eu/api/vulnerabilities?exploited=true&size=100&page=0", { json: true });
+  const items = r && (r.items || r.content || (Array.isArray(r) ? r : null));
+  if (!items || !items.length) return null;
+  const vend = x => ((x.enisaIdVendor || [])[0] || {}).vendor?.name || "";
+  return { total: r.total || items.length, recent30: items.filter(x => NOW - Date.parse(x.exploitedSince || x.datePublished || "") < 30 * 864e5).length, vendors: topVend(items, x => String(vend(x)).slice(0, 40)), src: "ENISA EUVD" };
+}
+async function vulncheck() {
+  const key = process.env.VULNCHECK_KEY;
+  if (!key) return null;
+  const r = await get("https://api.vulncheck.com/v3/index/vulncheck-kev?limit=500&sort=date_added&order=desc", { json: true, headers: { Authorization: "Bearer " + key } });
+  const d = r && r.data;
+  if (!Array.isArray(d)) return null;
+  return {
+    total: (r._meta && (r._meta.total_documents || r._meta.total)) || d.length,
+    rw: d.filter(x => String(x.knownRansomwareCampaignUse || "").toLowerCase() === "known").length,
+    recent30: d.filter(x => NOW - Date.parse(x.date_added || "") < 30 * 864e5).length,
+    vendors: topVend(d, x => String(x.vendorProject || "").slice(0, 40)), src: "VulnCheck KEV"
+  };
+}
+
+/* ── çalıştır ── */
+if (import.meta.url === "file://" + process.argv[1]) {
+  await mkdir(OUT, { recursive: true });
+  const ph = await prev("haber.json"), pc = (await prev("canli.json")) || {};
+  const [h, rw, en, vc, us] = await Promise.all([news(), ransom(), enisa(), vulncheck(), usom(pc.usom && pc.usom.total)]);
+  const haber = h && h.items.length ? h : ph || { updated: null, items: [] };
+  const canli = { updated: new Date(NOW).toISOString(), ransom: rw || pc.ransom || null, enisa: en || pc.enisa || null, vulncheck: vc || pc.vulncheck || null, usom: us || pc.usom || null };
+  await writeFile(join(OUT, "haber.json"), JSON.stringify(haber));
+  await writeFile(join(OUT, "canli.json"), JSON.stringify(canli));
+  log("yazıldı:", haber.items.length, "haber;", "fidye", !!canli.ransom, "enisa", !!canli.enisa, "vulncheck", !!canli.vulncheck, "usom", !!canli.usom);
+}

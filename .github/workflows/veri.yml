@@ -1,0 +1,56 @@
+# Saatlik canlı veri: önemli haberler + fidye/açık sayıları
+# tools/veri.mjs çalışır, sonuç "veri" adlı ayrı bir dala yazılır (main'e dokunmaz, siteyi yeniden yayınlamaz).
+# Site bu dosyaları raw.githubusercontent.com üzerinden okur.
+# Elle çalıştırmak için: Actions → "Canlı veri" → Run workflow
+name: Canlı veri
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veri
+  cancel-in-progress: true
+
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Önceki veriyi al (kaynak açılmazsa eskisi korunur)
+        run: |
+          mkdir -p prev
+          if git fetch --depth=1 origin veri 2>/dev/null; then
+            git show origin/veri:haber.json > prev/haber.json 2>/dev/null || true
+            git show origin/veri:canli.json > prev/canli.json 2>/dev/null || true
+          fi
+
+      - name: Veriyi topla
+        env:
+          RANSOMWARE_LIVE_KEY: ${{ secrets.RANSOMWARE_LIVE_KEY }}
+          VULNCHECK_KEY: ${{ secrets.VULNCHECK_KEY }}
+        run: node tools/veri.mjs out prev
+
+      - name: veri dalına yaz
+        run: |
+          cd out
+          git init -q -b veri
+          git config user.name "alemsec-veri"
+          git config user.email "actions@users.noreply.github.com"
+          git add haber.json canli.json
+          git commit -q -m "veri: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" veri

@@ -58,7 +58,19 @@ section>.sub{text-align:center;max-width:560px;margin-inline:auto}
 .nav{display:flex;align-items:center;height:var(--hh)}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;font-family:var(--mono);font-weight:700;letter-spacing:.3px}
 .brand b{color:var(--blue)}
-.brand svg{width:24px;height:24px;transform:perspective(120px) rotateY(-16deg) rotateX(8deg);filter:drop-shadow(1px 1px 0 #0b5a96) drop-shadow(2px 2px 0 #0a3c68) drop-shadow(0 0 6px rgba(46,168,255,.7))}
+.brand .alg{width:30px;height:30px;flex:none}
+/* logo hareketleri: göz yavaşça parlar, arada bir kırpar; örümcek ipinde sallanır */
+.alg{overflow:visible}
+.lg-glow{transform-box:fill-box;transform-origin:center;animation:lgGlow 3.2s ease-in-out infinite}
+.lg-eye{transform-box:fill-box;transform-origin:center;animation:lgBlink 7s infinite}
+.lg-pu{transition:transform .25s ease-out}
+.lg-sp{transform-origin:100px 158px;animation:lgSwing 3.6s ease-in-out infinite alternate}
+.brand .lg-sp{animation:none;transform:rotate(14deg)}
+@keyframes lgGlow{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes lgBlink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@keyframes lgSwing{0%{transform:rotate(14deg)}100%{transform:rotate(-14deg)}}
+.archb{display:inline-flex;align-items:center;gap:6px;color:var(--mute)}
+.archb svg{width:14px;height:14px;fill:#2ea8ff;opacity:.8}
 .menu{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-size:.9rem;color:var(--mute)}
 .menu a{display:block;transition:color .15s}
 .menu a:hover,.menu a[aria-current]{color:var(--gold)}
@@ -419,3 +431,50 @@ code[data-cp].done::after{content:attr(data-ok);position:absolute;left:50%;botto
 }
 @media(prefers-reduced-motion:reduce){#net{transition:none}}
 @media(max-width:360px){.dlg-l li{gap:10px;padding:12px}.dlg-b,.dlg-l li{font-size:.88rem}}
+
+/* menüde "Tehdit Ağı"nın altından ipe asılı sallanan örümcek; üstüne gelince ip uzar */
+.menu a{position:relative}
+.nsp{position:absolute;left:50%;top:100%;width:0;height:0;pointer-events:none;transform-origin:0 -2px;animation:nspS 3.2s ease-in-out infinite alternate}
+.nsp b{position:absolute;left:-.5px;top:-2px;width:1px;height:9px;background:rgba(201,214,227,.55);transition:height .5s cubic-bezier(.3,1.4,.5,1)}
+.nsp .spd{position:absolute;left:-6px;top:6px;width:12px;height:12px;transition:top .5s cubic-bezier(.3,1.4,.5,1)}
+.menu a:hover .nsp b,.menu a[aria-current] .nsp b{height:14px}
+.menu a:hover .nsp .spd,.menu a[aria-current] .nsp .spd{top:11px}
+.menu a:hover .nsp{animation-duration:1.3s}
+@keyframes nspS{0%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}
+@media(max-width:900px){.nsp{display:none}}
+
+/* köşe ağları (site.js → webs) */
+.has-web{position:relative;isolation:isolate}
+.webw{position:absolute;width:clamp(110px,15vw,210px);aspect-ratio:1;pointer-events:none;z-index:-1;opacity:.75}
+.webw .web{display:block;width:100%;height:100%;overflow:visible}
+.webw .web path{stroke:rgba(143,180,220,.16);stroke-width:.9}
+.webw.tl{left:0;top:0}
+.webw.tr{right:0;top:0;transform:scaleX(-1)}
+.webw.bl{left:0;bottom:0;transform:scaleY(-1)}
+.webw.br{right:0;bottom:0;transform:scale(-1,-1)}
+.web-sp{animation:webSp 5s ease-in-out infinite;transform-box:view-box;transform-origin:98px 78px}
+@keyframes webSp{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-5deg)}}
+@media(max-width:600px){.webw{width:96px;opacity:.55}}
+
+/* haber akışı (site.js → ticker): ince, yatay akan şerit; üstüne gelince durur */
+.haber{display:flex;align-items:center;gap:10px;min-width:0;font:.76rem var(--mono);color:var(--mute);overflow:hidden}
+.haber[hidden]{display:none}
+.hb-l{flex:none;display:inline-flex;align-items:center;gap:6px;color:var(--gold);letter-spacing:.3px}
+.hb-l::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 8px #ff3b4e;animation:dotp 2.4s ease-in-out infinite}
+.hb-w{flex:1;min-width:0;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 94%,transparent)}
+.hb-r{display:inline-flex;white-space:nowrap;animation:hbRun var(--hb-t,60s) linear infinite}
+.hb-dup{display:inline-flex}
+.haber:hover .hb-r,.haber:focus-within .hb-r{animation-play-state:paused}
+.haber a{display:inline-flex;align-items:center;gap:7px;padding:4px 22px 4px 0;color:var(--text);text-decoration:none}
+.haber a:hover span{color:var(--gold)}
+.haber a b{color:var(--blue);font-weight:600}
+.haber a small{color:#5c7695}
+.haber a i{font-style:normal;font-size:.68rem;padding:0 5px;border-radius:3px;border:1px solid rgba(127,151,181,.35);color:var(--mute)}
+.haber a i.t-0-day,.haber a i.t-exploited{border-color:rgba(255,59,78,.55);color:#ff6b7d}
+.haber a i.t-KEV,.haber a i.t-ransomware{border-color:rgba(201,164,92,.55);color:var(--gold)}
+@keyframes hbRun{to{transform:translateX(-50%)}}
+@keyframes dotp{0%,100%{opacity:1}50%{opacity:.4}}
+.haber.strip{width:100%;box-sizing:border-box;margin:14px 0 0;padding:6px 12px;border:1px solid rgba(127,151,181,.16);border-radius:8px;background:rgba(8,20,42,.55)}
+@media(prefers-reduced-motion:reduce){.hb-r{animation:none}.hb-dup{display:none}.hb-w{overflow-x:auto}}
+
+@media(prefers-reduced-motion:reduce){.lg-glow,.lg-eye,.lg-sp,.nsp,.web-sp{animation:none}}

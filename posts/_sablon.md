@@ -1,7 +1,9 @@
 ---
 # ┌─ BU DOSYA ŞABLONDUR. Kopyala, yeni adla kaydet (örn. ag-izleme.md), doldur.
 # │  "#" ile başlayan bu satırlar not satırıdır, sitede görünmez.
-# │  Sonra dosyanın adını posts/liste.txt içine bir satır olarak yaz. Yoksa yazı görünmez.
+# │  Dosyayı posts klasörüne yüklemen yeterli, blog kendisi bulur (liste.txt'ye eklemek gerekmez).
+# │  "Yazını buraya yaz" cümlesi durdukça yazı taslak sayılır, yayınlanmaz.
+# │  taslak    : evet yazarsan yazı gizli kalır                    (isteğe bağlı)
 # │
 # │  baslik    : yazının başlığı                                   (zorunlu)
 # │  tarih     : 2026-11-28 biçiminde                              (zorunlu)
