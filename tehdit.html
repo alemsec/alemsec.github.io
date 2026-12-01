@@ -36,12 +36,13 @@
       <div class="pbody">
         <aside class="side">
           <div class="srch"><input id="q" type="search" autocomplete="off" data-i18n-ph="tw.search"><div class="sug" id="sug" role="listbox"></div></div>
+          <button type="button" class="ftog" id="ftog" aria-expanded="false" aria-controls="pre cats"><span data-i18n="tw.filt">Filtre</span><b id="fcnt"></b></button>
           <div class="stats"><div><b id="sG">0</b><small data-i18n="tw.groups">grup</small></div><div><b id="sS">0</b><small data-i18n="tw.tools">araç</small></div><div><b id="sV">0</b><small data-i18n="tw.shown">görünen</small></div></div>
           <div class="pre" id="pre" role="group"></div>
           <div class="cats" id="cats" role="group"></div>
           <div class="glist" id="glist"></div>
         </aside>
-        <div class="stage" id="stage">
+        <div class="stage" id="stage" data-v="web">
           <div class="view on" id="v-web"><canvas id="cv"></canvas>
             <div class="ctl"><button type="button" id="zin" class="ib" aria-label="+">+</button><button type="button" id="zout" class="ib" aria-label="−">−</button><button type="button" id="zre" class="ib" data-i18n-aria="tw.fit">⌂</button></div>
             <p class="hint" id="hint" data-i18n="tw.dry">soluk düğüm: filtre dışı</p>
@@ -68,7 +69,7 @@
         <div id="kevb"></div>
       </div>
       <div class="card rw">
-        <h3 data-i18n="tw.rw.t">Fidye iddiaları · son 30 gün</h3>
+        <h3 data-i18n="tw.rw.t">Fidye iddiaları</h3>
         <p class="mut" data-i18n="tw.rw.p">Fidye gruplarının sızıntı sitelerinde ilan ettiği saldırıların sayısı. Kurban adı gösterilmez; saatte bir güncellenir.</p>
         <div id="rwb"></div>
       </div>
@@ -98,12 +99,12 @@
         </div>
         <div class="card trr">
           <h3 data-i18n="tw.trr.t">Türk kurumlarına fidye iddiaları</h3>
-          <p class="mut" data-i18n="tw.trr.p">Son 30 günde sızıntı sitelerinde ilan edilen, Türkiye'deki kurumlarla ilgili saldırı sayısı. Kurum adı gösterilmez.</p>
+          <p class="mut" data-i18n="tw.trr.p">Sızıntı sitelerinde ilan edilen, Türkiye'deki kurumlarla ilgili saldırı sayısı (kapsanan süre aşağıda). Kurum adı gösterilmez.</p>
           <div id="trrb"></div>
         </div>
         <div class="card trn">
           <h3 data-i18n="tw.trn.t">Türkiye gündemi</h3>
-          <p class="mut" data-i18n="tw.trn.p">Son 7 günde uluslararası güvenlik basınında Türkiye'nin geçtiği haberler.</p>
+          <p class="mut" data-i18n="tw.trn.p">Son 30 günde uluslararası güvenlik basınında Türkiye'nin geçtiği haberler. Bu basın Türkiye'yi sık yazmaz; bu yüzden liste kısa olabilir.</p>
           <div id="trnb"></div>
         </div>
         <div class="card trg">

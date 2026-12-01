@@ -308,7 +308,7 @@ function background() {
     crawl.forEach(q => { q.mode = "wait"; q.until = performance.now() + rnd(400, 2600); q.ph = rnd(0, TAU); q.ang = 0; const p = jpos(q, 0); q.x = p[0]; q.y = p[1]; });
     hang = [];
     roam = []; mini = []; man = null;
-    const nr = RMo ? 0 : mob ? 2 : 4;
+    const nr = RMo ? 0 : mob ? 1 : 4;
     for (let i = 0; i < nr; i++) roam.push(newRoam(rnd(60, W - 60), rnd(H * .2, H - 60)));
     draw(performance.now());
   }

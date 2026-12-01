@@ -68,7 +68,10 @@ function filters() {
   $("#pre").innerHTML = PRE.map(p => '<button type="button" data-p="' + p + '" aria-pressed="' + (F.pre === p) + '">' + esc(T("tw.pre." + p)) + "</button>").join("");
   const cnt = {}; G.forEach(g => { cnt[g.c] = (cnt[g.c] || 0) + 1; });
   $("#cats").innerHTML = ORDER.filter(k => cnt[k]).map(k => '<button type="button" data-c="' + k + '" aria-pressed="' + F.c.has(k) + '" style="--c:' + COL[k] + '"><i></i>' + esc(cName(k)) + " <small>" + cnt[k] + "</small></button>").join("");
+  const nf = (F.pre !== "all" ? 1 : 0) + F.c.size + (F.cc ? 1 : 0) + (F.tech ? 1 : 0); $("#fcnt").textContent = nf || "";
 }
+/* telefonda filtre satırları bir düğmenin arkasında: görselleştirme ilk ekranda görünsün */
+$("#ftog").addEventListener("click", () => { const o = $(".side").classList.toggle("fo"); $("#ftog").setAttribute("aria-expanded", o); });
 function pass(g) {
   if (F.c.size && !F.c.has(g.c)) return false;
   if (F.pre === "me" && !(g.me || g.c === "ir" || ME_CC.indexOf(g.cc) >= 0)) return false;
@@ -101,7 +104,7 @@ $("#cats").addEventListener("click", e => { const b = e.target.closest("[data-c]
 $("#glist").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.clr === "t") { F.tech = null; apply(); } else if (b.dataset.clr === "cc") { F.cc = null; apply(); } else if (b.dataset.clr === "all") { F.pre = "all"; F.c.clear(); F.tech = null; F.cc = null; filters(); apply(); } else if (b.dataset.go) select(byId[b.dataset.go]); });
 document.querySelectorAll(".vt [data-v]").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
 function setView(v) {
-  view = v;
+  view = v; $("#stage").dataset.v = v;
   document.querySelectorAll(".vt [data-v]").forEach(b => b.setAttribute("aria-selected", b.dataset.v === v));
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   if (v === "map") renderMap(); if (v === "mx") renderMx(); if (v === "web") { resize(); if (sel) flyTo(sel); else if (!touched) fit(false); }
@@ -320,11 +323,13 @@ function mapValues() {
 }
 function renderMap() {
   if (!WORLD) return; const r = $("#v-map").getBoundingClientRect(); if (!r.width) return;
-  const mob = innerWidth <= 600, W2 = r.width, H2 = r.height, dpr = Math.min(2, devicePixelRatio || 1);
-  mcv.width = W2 * dpr; mcv.height = H2 * dpr; mcv.style.width = W2 + "px"; mcv.style.height = H2 + "px";
+  const mob = innerWidth <= 600, dpr = Math.min(2, devicePixelRatio || 1);
+  /* telefonda tuval boyutunu CSS belirler (en-boy oranı), panel haritanın altına akar */
+  if (mob) { mcv.style.width = mcv.style.height = ""; } const cr = mob ? mcv.getBoundingClientRect() : r, W2 = cr.width, H2 = cr.height; if (!W2 || !H2) return;
+  mcv.width = W2 * dpr; mcv.height = H2 * dpr; if (!mob) { mcv.style.width = W2 + "px"; mcv.style.height = H2 + "px"; }
   const all = topojson.feature(WORLD, WORLD.objects.countries).features.filter(f => f.id !== "010");
   const feats = reg === "me" ? all.filter(f => ME_MAP.indexOf(+f.id) >= 0) : all;
-  const pad = mob ? [[10, 58], [W2 - 10, H2 - Math.min(230, H2 * .42)]] : [[18, 60], [W2 - 300, H2 - 18]];
+  const pad = mob ? [[6, 6], [W2 - 6, H2 - 6]] : [[18, 60], [W2 - 300, H2 - 18]];
   const proj = d3.geoNaturalEarth1().fitExtent(pad, { type: "FeatureCollection", features: feats });
   /* ülkeleri renk koduyla gizli bir tuvale çiz: her noktanın hangi ülkeye düştüğü buradan okunur */
   const hit = document.createElement("canvas"); hit.width = Math.ceil(W2); hit.height = Math.ceil(H2);
@@ -357,7 +362,7 @@ function mapPaint(now) {
   const t = now ? (now / 1000) % 2.4 / 2.4 : 0;
   g.font = "600 " + (MP.mob ? 10.5 : 11.5) + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
   top.forEach((id, j) => {
-    const i = all.findIndex(f => +f.id === id), c = cen[i]; if (!c) return;
+    const i = all.findIndex(f => +f.id === id), c = cen[i]; if (!c || c[0] < 4 || c[0] > W - 4 || c[1] < 4 || c[1] > H - 4) return;
     const n = v[id], R = (MP.mob ? 3 : 4) + Math.sqrt(n / mx) * (MP.mob ? 8 : meSet ? 16 : 14);
     g.beginPath(); g.arc(c[0], c[1], R, 0, 7); g.strokeStyle = hot[1]; g.globalAlpha = .9; g.lineWidth = 1.4; g.stroke();
     if (now && j < 3) { g.beginPath(); g.arc(c[0], c[1], R + t * 18, 0, 7); g.globalAlpha = (1 - t) * .55; g.stroke(); }
@@ -374,7 +379,7 @@ function mapSide() {
   let h = "<h4>" + esc(T(lay === "o" ? "tw.map.lo" : "tw.map.lt")) + "</h4><p>" + esc(T(lay === "o" ? "tw.map.help" : "tw.map.thelp")) + "</p>";
   if (lay === "t" && !R) { $("#mside").innerHTML = h + '<p class="mut">' + esc(T("tw.rw.none")) + "</p>"; return; }
   h += '<div class="mleg ' + lay + '"><i></i><span>1</span><span>' + mx + "</span></div>";
-  if (lay === "t") h += '<p class="mini">' + esc(T("tw.map.tot")) + ": <b>" + fmt(R.n) + "</b></p>";
+  if (lay === "t") h += '<p class="mini">' + esc(T("tw.map.tot")) + ": <b>" + fmt(R.n) + "</b> (" + esc(rwDays(R)) + ")</p>";
   const list = reg === "me" ? ids.filter(id => ME_MAP.indexOf(id) >= 0) : ids;
   h += "<h4>" + esc(T(lay === "o" ? "tw.map.top" : "tw.map.ttop")) + "</h4>" + (list.length ? list.slice(0, 10).map(id => '<button type="button" class="bar mb' + (id === F.cc ? " on" : "") + '" data-cc="' + id + '"><span>' + esc(ccName(id)) + '</span><i style="width:' + (v[id] / mx * 100) + '%"></i><b>' + v[id] + "</b></button>").join("") : '<p class="mut">' + esc(T("tw.map.empty")) + "</p>");
   if (reg === "me" && lay === "o") { const meG = G.filter(g => vis.has(g.id) && (g.me || g.c === "ir")); h += "<h4>" + esc(T("tw.map.megroups")) + " (" + meG.length + ')</h4><div class="chips">' + meG.slice(0, 40).map(g => '<button type="button" data-go="' + g.id + '">' + esc(g.n) + "</button>").join("") + "</div>"; }
@@ -392,7 +397,7 @@ mcv.addEventListener("pointermove", e => {
 });
 mcv.addEventListener("pointerleave", () => { mapHover = -1; hideTip(); if (RM || !mapRaf) mapPaint(); });
 mcv.addEventListener("click", e => { if (!MP) return; const r = mcv.getBoundingClientRect(), i = MP.at(e.clientX - r.left, e.clientY - r.top); if (i >= 0) mapPick(+MP.all[i].id); });
-function region(r) { reg = r; document.querySelectorAll(".mseg [data-r]").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === r)); renderMap(); }
+function region(r) { reg = r; $("#v-map").dataset.r = r; document.querySelectorAll(".mseg [data-r]").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === r)); renderMap(); }
 document.querySelectorAll(".mseg [data-r]").forEach(b => b.addEventListener("click", () => region(b.dataset.r)));
 document.querySelectorAll(".mseg [data-l]").forEach(b => b.addEventListener("click", () => { lay = b.dataset.l; document.querySelectorAll(".mseg [data-l]").forEach(x => x.setAttribute("aria-pressed", x === b)); mapPaint(); mapSide(); }));
 new ResizeObserver(() => { if (view === "map") renderMap(); }).observe($("#stage"));
@@ -437,17 +442,22 @@ function kevDraw() {
     '<a class="out" href="' + S.url + '" target="_blank" rel="noopener noreferrer">' + esc(T("tw.kev.open")) + '</a><p class="src">' + esc(S.src) + "</p>";
 }
 $("#kevb").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { ksel = b.dataset.k; kevDraw(); } });
-/* fidye iddiaları: son 30 gün, sadece sayılar (kurban adı yok) */
+/* fidye verisinin gerçekte kaç günü kapsadığı ("son 100 kurban" yalnızca birkaç gün olabilir) */
+const rwDays = R => { const n = R.days || Math.max(1, Math.min(31, Math.ceil((Date.now() - Date.parse(R.from)) / 864e5))); return n <= 1 ? T("tw.day1") : T("tw.days").replace("{n}", n); };
+/* boş kartı gizle, veri gelince göster (boş kart sitenin bozuk olduğu izlenimini veriyor) */
+const showCard = (box, on) => { const c = box && box.closest(".card"); if (c) c.hidden = !on; const sec = c && c.closest(".trk"); if (sec) sec.hidden = !sec.querySelector(".card:not([hidden])"); };
+/* fidye iddiaları: sadece sayılar (kurban adı yok) */
 function ransomDraw() {
   const R = LIVE && LIVE.ransom, box = $("#rwb");
   if (!box) return;
-  if (!R) { box.innerHTML = '<p class="mut">' + esc(T("tw.rw.none")) + "</p>"; return; }
+  if (!R) return none(box, "tw.rw.none");
+  showCard(box, true);
   const bars = (arr, lab) => { const m = arr[0] ? arr[0][1] : 1; return arr.map(([k, n]) => '<div class="bar"><span>' + esc(lab(k)) + '</span><i style="width:' + (n / m * 100) + '%"></i><b>' + n + "</b></div>").join(""); };
   const cn = c => { try { return new Intl.DisplayNames([Site.L === "tr" ? "tr" : "en"], { type: "region" }).of(c) || c; } catch (e) { return c; } };
   box.innerHTML = '<div class="kn"><div><b>' + R.n + "</b><span>" + esc(T("tw.rw.n")) + '</span></div><div class="r"><b>' + R.me.reduce((a, x) => a + x[1], 0) + "</b><span>" + esc(T("tw.rw.me")) + "</span></div></div>" +
     '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.rw.groups")) + "</p>" + bars(R.groups.slice(0, 6), k => k) +
     (R.me.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.rw.mec")) + "</p>" + bars(R.me, cn) : "") +
-    '<p class="src">' + esc(T("tw.rw.src")) + " · " + esc(new Date(R.to).toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US")) + "</p>";
+    '<p class="src">' + esc(T("tw.rw.src")) + " · " + esc(rwDays(R)) + " · " + esc(new Date(R.to).toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US")) + "</p>";
 }
 /* ortak yardımcılar: sayı biçimi, çubuk listesi, ülke adı */
 const loc = () => Site.L === "tr" ? "tr-TR" : "en-US";
@@ -455,7 +465,7 @@ const fmt = n => n == null ? "–" : Number(n).toLocaleString(loc());
 const barList = (arr, lab, col) => { const m = arr[0] ? arr[0][1] : 1; return arr.map(([k, n]) => '<div class="bar"><span>' + esc(lab ? lab(k) : k) + '</span><i style="width:' + (n / m * 100) + "%" + (col ? ";background:linear-gradient(90deg," + col + ",transparent)" : "") + '"></i><b>' + fmt(n) + "</b></div>").join(""); };
 const regName = c => { try { return new Intl.DisplayNames([Site.L === "tr" ? "tr" : "en"], { type: "region" }).of(c) || c; } catch (e) { return c; } };
 const when = d => esc(new Date(d).toLocaleString(loc(), { dateStyle: "short", timeStyle: "short" }));
-const none = (box, k) => { box.innerHTML = '<p class="mut">' + esc(T(k)) + "</p>"; };
+const none = (box, k) => { box.innerHTML = '<p class="mut">' + esc(T(k)) + "</p>"; showCard(box, false); };
 /* engellenen zararlı adresler (Siber Güvenlik Başkanlığı / USOM): sadece sayılar */
 function usomDraw() {
   const U = LIVE && LIVE.usom, box = $("#usb");
@@ -463,6 +473,7 @@ function usomDraw() {
   if (!U) return none(box, "tw.rw.none");
   const Ls = U.list, recent = U.d24 != null ? [U.d24, T("tw.us.d24")] : [U.delta, T("tw.us.delta")];
   const th = k => { const v = T("tw.us.th." + k); return v.indexOf("tw.") === 0 ? k : v; };
+  showCard(box, true);
   box.innerHTML = '<div class="kn"><div><b>' + fmt(U.total) + "</b><span>" + esc(T("tw.us.total")) + '</span></div><div class="r"><b>' + (recent[0] > 0 ? "+" : "") + fmt(recent[0]) + "</b><span>" + esc(recent[1]) + "</span></div></div>" +
     (U.hist && U.hist.length > 2 ? spark(U.hist) : "") +
     (Ls && Ls.themes && Ls.themes.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.us.themes")) + "</p>" + barList(Ls.themes, th, "#c9a45c") : "") +
@@ -483,6 +494,7 @@ function abDraw() {
   if (!A) return none(box, "tw.ab.none");
   const F = A.feodo, U = A.urlhaus, X = A.threatfox, B = A.bazaar, sec = (k, html) => '<p class="mut" style="margin:12px 0 6px">' + esc(T(k)) + "</p>" + html;
   const stats = [U && [U.n, "tw.ab.urls"], B && [B.n, "tw.ab.smp"], F && [F.online + "/" + F.n, "tw.ab.c2on"]].filter(Boolean);
+  showCard(box, true);
   box.innerHTML = (stats.length ? '<div class="kn ab3">' + stats.map(([n, k], i) => "<div" + (i === 0 ? ' class="r"' : "") + "><b>" + (typeof n === "number" ? fmt(n) : esc(n)) + "</b><span>" + esc(T(k)) + "</span></div>").join("") + "</div>" : "") +
     (X ? sec("tw.ab.tf", barList(X.top.slice(0, 5), null, "#b58cff")) : "") +
     (B && B.fam.length ? sec("tw.ab.mb", barList(B.fam.slice(0, 4), null, "#ff4d6d")) : "") +
@@ -495,6 +507,7 @@ function epDraw() {
   const E = LIVE && LIVE.epss, box = $("#epb");
   if (!box) return;
   if (!E) return none(box, "tw.ep.none");
+  showCard(box, true);
   box.innerHTML = '<ol class="eps">' + E.top.slice(0, 6).map(x => '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(x.cve) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(x.cve) + "</b><span>" + esc(x.v + " " + x.p) + "</span>" + (x.rw ? '<i class="rw">' + esc(T("tw.ep.rw")) + "</i>" : "") +
     '<em style="--p:' + (x.e * 100).toFixed(1) + '%"><u></u>' + (x.e * 100).toFixed(x.e < .1 ? 1 : 0) + "%</em></a></li>").join("") + "</ol>" +
     '<p class="src">' + esc(E.src) + " · " + esc(T("tw.ep.prob")) + " = EPSS · " + when(LIVE.updated) + "</p>";
@@ -507,12 +520,13 @@ function trrDraw() {
   const tr = R.tr || { n: (R.countries.find(x => x[0] === "TR") || [0, 0])[1], groups: [], sectors: [] };
   const rank = R.countries.findIndex(x => x[0] === "TR") + 1;
   const c2 = A && A.feodo ? A.feodo.tr : null;
-  box.innerHTML = '<div class="kn"><div class="r"><b>' + fmt(tr.n) + "</b><span>" + esc(T("tw.trr.n")) + "</span></div><div><b>" + (rank ? "#" + rank : c2 != null ? fmt(c2) : "–") + "</b><span>" + esc(T(rank ? "tw.trr.rank" : "tw.trr.c2")) + "</span></div></div>" +
+  showCard(box, true);
+  box.innerHTML = '<div class="kn"><div class="r"><b>' + fmt(tr.n) + "</b><span>" + esc(T("tw.trr.n")) + " · " + esc(rwDays(R)) + "</span></div><div><b>" + (rank ? "#" + rank : c2 != null ? fmt(c2) : "–") + "</b><span>" + esc(T(rank ? "tw.trr.rank" : "tw.trr.c2")) + "</span></div></div>" +
     (!tr.n ? '<p class="mut">' + esc(T("tw.trr.zero")) + "</p>" : "") +
     (tr.groups && tr.groups.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.trr.groups")) + "</p>" + barList(tr.groups, null, "#ff4d6d") : "") +
     (tr.sectors && tr.sectors.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.trr.sec")) + "</p>" + barList(tr.sectors) : "") +
     (rank && c2 != null ? '<p class="mini">' + fmt(c2) + " " + esc(T("tw.trr.c2")) + "</p>" : "") +
-    '<p class="src">' + esc(T("tw.rw.src")) + (c2 != null ? " · Feodo Tracker" : "") + " · " + when(LIVE.updated) + "</p>";
+    '<p class="src">' + esc(T("tw.rw.src")) + " · " + esc(rwDays(R)) + (c2 != null ? " · Feodo Tracker" : "") + " · " + when(LIVE.updated) + "</p>";
 }
 /* Türkiye gündemi: haber.json içindeki "tr" listesi (başlıklar Türkçeye çevrilmiş olabilir) */
 let HB = null;
@@ -522,6 +536,7 @@ function trnDraw() {
   const it = (HB.tr || []).filter(x => /^https:\/\//.test(x.u));
   if (!it.length) return none(box, "tw.trn.none");
   const tr = Site.L === "tr";
+  showCard(box, true);
   box.innerHTML = '<ul class="tnews">' + it.slice(0, 6).map(x => { const own = tr && x.tr; return '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer"><span' + (tr && !own ? ' lang="en"' : "") + ">" + esc(own ? x.tr : x.t) + "</span><small>" + esc(x.src) + " · " + esc(new Date(x.d).toLocaleDateString(loc(), { day: "numeric", month: "short" })) + "</small></a></li>"; }).join("") + "</ul>";
 }
 /* MITRE: açıklamasında Türkiye geçen gruplar */
@@ -533,6 +548,20 @@ function trgDraw() {
   box.innerHTML = '<div class="chips">' + gs.map(g => '<button type="button" data-tg="' + g.id + '" style="--c:' + COL[g.c] + '"><i></i>' + esc(g.n) + (linked.test(g.d) ? " · " + esc(T("tw.trg.linked")) : "") + "</button>").join("") + "</div>";
 }
 $("#trgb").addEventListener("click", e => { const b = e.target.closest("[data-tg]"); if (!b || !byId[b.dataset.tg]) return; const n = byId[b.dataset.tg]; if (!vis.has(n.id)) { F.pre = "all"; F.c.clear(); F.tech = null; F.cc = null; filters(); apply(); } setView("web"); select(n); $(".panel").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }); });
+/* telefonda kartlar açılır-kapanır: sayfa 4700 piksel yerine kısa kalır; her grubun ilk kartı açık başlar */
+(function () {
+  const mq = matchMedia("(max-width:700px)"), cards = [...document.querySelectorAll(".below .card, .trk .card")];
+  cards.forEach((c, i) => {
+    const h = c.querySelector("h3"), first = c === c.parentElement.querySelector(".card:not([hidden])") || i === 0;
+    if (!h) return; if (!first) c.classList.add("shut");
+    const set = () => { const shut = c.classList.contains("shut"); h.setAttribute("aria-expanded", String(!shut)); };
+    const tog = () => { if (!mq.matches) return; c.classList.toggle("shut"); set(); };
+    h.addEventListener("click", tog);
+    h.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && mq.matches) { e.preventDefault(); tog(); } });
+    const sync = () => { if (mq.matches) { h.setAttribute("role", "button"); h.tabIndex = 0; set(); } else { h.removeAttribute("role"); h.removeAttribute("tabindex"); h.removeAttribute("aria-expanded"); } };
+    sync(); mq.addEventListener ? mq.addEventListener("change", sync) : mq.addListener(sync);
+  });
+})();
 let liveTried = false;
 const drawLive = () => { kevDraw(); if (!liveTried) return; ransomDraw(); usomDraw(); abDraw(); epDraw(); trrDraw(); };
 Site.data("canli.json").then(d => { LIVE = d; liveTried = true; drawLive(); if (view === "map") renderMap(); });

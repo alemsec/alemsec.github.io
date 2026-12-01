@@ -255,3 +255,53 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
 .how{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:rgba(8,20,42,.45)}
 .how summary{cursor:pointer;font:600 .86rem var(--mono);color:var(--mute);min-height:30px;display:flex;align-items:center}
 .how .mut{margin:6px 0 4px}
+
+.card[hidden],.trk[hidden]{display:none!important}
+.ftog{display:none}
+
+/* ── telefon: Tehdit Ağı paneli ── */
+@media (max-width:600px){
+  .pbar .dot{display:none}
+  .pbar .haber a{padding-top:10px;padding-bottom:10px}
+  .pbar{gap:6px;padding:6px 8px}
+  .vt button{min-height:38px}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px}
+  .ftog{display:inline-flex;align-items:center;gap:7px;font:.8rem var(--mono);color:var(--mute);background:none;border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:40px;cursor:pointer}
+  .ftog::after{content:"";width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+  .ftog[aria-expanded=true]{color:var(--gold);border-color:rgba(201,164,92,.6)}
+  .ftog[aria-expanded=true]::after{transform:rotate(-135deg)}
+  .ftog b{font-weight:600;color:#05101f;background:var(--gold);border-radius:9px;min-width:18px;padding:0 5px;font-size:.7rem;line-height:18px;text-align:center}
+  .ftog b:empty{display:none}
+  .side .pre,.side .cats{grid-column:1/-1;display:none;margin:0 -12px;padding:0 12px}
+  .side.fo .pre,.side.fo .cats{display:flex}
+  .stage{height:min(calc(100svh - var(--hh) - 40px),112vw);min-height:360px}
+  .stage[data-v=mx]{height:calc(100svh - var(--hh) - 70px)}
+  /* harita: kontroller üstte, harita tam genişlik, açıklama paneli altta (üst üste binmez) */
+  .stage[data-v=map]{height:auto;min-height:0}
+  .stage[data-v=map] #v-map{position:static;display:flex;flex-direction:column;gap:10px;padding:10px}
+  #v-map .mtop{position:static;order:-1;display:grid;grid-template-columns:1fr;gap:6px;pointer-events:auto}
+  #v-map .mseg button{flex:1;min-height:38px;padding:0 6px}
+  #mapc{position:static;display:block;width:100%;height:auto;aspect-ratio:1.95}
+  #v-map[data-r=me] #mapc{aspect-ratio:1.15}
+  .stage[data-v=map] .mside{position:static;width:auto;max-height:none;overflow:visible}
+  /* grup paneli: tam opak, arkası karartılır */
+  .drw{background:#061021;height:92%}
+  .drw.on{box-shadow:0 0 0 100vmax rgba(2,6,14,.62)}
+}
+
+/* ── telefon: kartlar açılır-kapanır, daha büyük dokunma hedefleri, kaydırma ipucu ── */
+@media (max-width:700px){
+  .below .card h3,.trk .card h3{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;min-height:44px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .below .card h3::after,.trk .card h3::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-135deg) translate(-2px,-2px);transition:transform .2s}
+  .card.shut h3::after{transform:rotate(45deg) translate(-2px,-2px)}
+  .card.shut > :not(h3){display:none}
+  .card:not(.shut) > h3{margin-bottom:6px}
+  .card h3:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+  .ktabs button{min-height:40px;padding:0 14px}
+  .chips button{min-height:36px}
+  .pre,.cats{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  .mseg button{min-height:38px}
+  .trk{padding:12px}
+  .trk-h .mut{font-size:.9rem}
+}
+@media (prefers-reduced-motion:reduce){.below .card h3::after,.trk .card h3::after{transition:none}}
