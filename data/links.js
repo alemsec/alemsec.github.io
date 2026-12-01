@@ -197,9 +197,7 @@ thehive-project.org |  |  |  | cti
 github.com/intelowlproject/IntelOwl |  |  |  | cti
 github.com/smicallef/spiderfoot |  | OSINT otomasyonu | OSINT automation | cti
 github.com/laramies/theHarvester |  | E-posta/alan adı keşfi | Email/domain recon | cti
-usom.gov.tr |  | Ulusal siber olay merkezi | Turkey national CERT | cti,tr
 siberkapan.org |  |  |  | cti,tr
-sip.usom.gov.tr |  | Ulusal siber olay merkezi | Turkey national CERT | cti,tr
 rapiddns.io |  |  |  | cti
 bgp.tools |  |  |  | cti
 haveibeenpwned.com |  | Sızıntıda mıyım? | Was I breached? | cti,leak
@@ -342,7 +340,14 @@ addy.io |  | E-posta takma adları | Email aliases | mail | yesil
 relay.firefox.com | Firefox Relay | Firefox e-posta maskesi | Firefox email masks | mail | yesil
 mail-tester.com |  | E-posta spam testi | Email spam test | mail | yesil
 
-# ───── Türkiye / Resmî (tr) · 3 ─────
+# ───── Türkiye / Resmî (tr) · 11 ─────
+siberguvenlik.gov.tr | Siber Güvenlik Başkanlığı | Eski USOM: ulusal siber olay merkezi, CVE ve ihbar | Formerly USOM: national CERT, CVEs and reports | tr,cti | sari
+btk.gov.tr | BTK | Bilgi Teknolojileri ve İletişim Kurumu: internet ve haberleşme düzenleyicisi | Türkiye's ICT and telecom regulator | tr | sari
+btkakademi.gov.tr | BTK Akademi | Ücretsiz, sertifikalı siber güvenlik ve yazılım eğitimleri | Free certified cybersecurity and software courses | tr,methodology | sari
+ihbarweb.org.tr | İhbar Web | BTK'nin yasa dışı internet içeriği ihbar merkezi | BTK's hotline for illegal online content | tr
+internetyardim.org.tr | İnternet Yardım Merkezi | Güvenli internet sorunlarına yardım; Alo 141 destek hattı | Help for online safety problems; Alo 141 helpline | tr
+guvenliweb.org.tr | Güvenli Web | BTK'nin güvenli internet farkındalık sitesi | BTK's online safety awareness site | tr
+internet.btk.gov.tr | BTK İnternet Portalı | İnternet mevzuatı, istatistikler ve hizmetler | Internet regulation, statistics and services | tr
 siberguvenlik.gov.tr/zararli-baglantilar |  | Zararlı bağlantı bildir | Report malicious links | tr
 siberguvenlik.gov.tr/guvenlik-bildirimleri |  | Güvenlik bildirimleri | Security advisories | tr
 # ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): kvkk.gov.tr/veri-ihlali-bildirimi |  | Veri ihlali bildirimi | Data breach notice | tr
