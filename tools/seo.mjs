@@ -62,7 +62,8 @@ function versions(html) {
   return html.replace(/((?:href|src)=")((?:assets|data)\/[a-z0-9._-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?(")/g, (m, a, f, b) => existsSync(join(ROOT, f)) ? a + f + "?v=" + hash(f) + b : m);
 }
 
-for (const f of readdirSync(ROOT).filter(f => f.endsWith(".html"))) {
+/* google…html / yandex_…html / BingSiteAuth: arama motoru doğrulama dosyaları birebir kalmalı, dokunulmaz */
+for (const f of readdirSync(ROOT).filter(f => f.endsWith(".html") && !/^(google[0-9a-f]+|yandex_[0-9a-f]+)\.html$/.test(f))) {
   const p = join(ROOT, f), before = readFileSync(p, "utf8");
   const after = versions(head(f, before));
   if (after !== before) { writeFileSync(p, after); console.log("güncellendi:", f); }
