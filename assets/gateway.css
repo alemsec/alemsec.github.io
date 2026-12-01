@@ -58,6 +58,8 @@ main>section{border-top:0;padding:44px 0 48px}
 .it>a:hover .tgi{fill:#8ec5ee}
 .it .yti{width:15px;height:15px;flex:none;fill:#e0606a;opacity:.92;transition:fill .15s,opacity .15s}
 .it>a:hover .yti{fill:#ff7d86;opacity:1}
+.it .xi{width:13px;height:13px;flex:none;fill:#c9d6e6;opacity:.85;transition:opacity .15s}
+.it>a:hover .xi{opacity:1}
 .mk{display:inline-flex;margin-left:3px;color:var(--c);font-size:0;line-height:0}
 .mk svg,.lg svg{width:12px;height:12px;fill:currentColor;display:block}
 .ib{flex:none;width:28px;height:28px;margin:9px 8px 0 0;border-radius:50%;border:1px solid rgba(201,164,92,.5);background:none;color:var(--gold);font:700 .78rem var(--mono);cursor:pointer;opacity:.4;transition:opacity .15s}
@@ -187,3 +189,29 @@ main>section{border-top:0;padding:44px 0 48px}
 
 /* telefon: kategori listesi kısa dursun — açıklama tek satır */
 @media(max-width:720px){.cg .cc p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}}
+
+/* ── kategori işaretleri: Türkiye bayrağı, X / Telegram / YouTube logoları ── */
+.res{position:relative;isolation:isolate}
+.cmk{position:absolute;z-index:-1;top:6px;right:6px;pointer-events:none;line-height:0}
+.cmk svg{display:block;width:150px;height:auto}
+.cmk.mk-flag{top:-8px;right:-8px;width:min(420px,52%)}
+.cmk.mk-flag svg{width:100%;opacity:.2;-webkit-mask:radial-gradient(ellipse 70% 70% at 55% 45%,#000 35%,transparent 75%);mask:radial-gradient(ellipse 70% 70% at 55% 45%,#000 35%,transparent 75%)}
+.cmk.mk-xx svg{width:120px;fill:#e7eef7;opacity:.07}
+.cmk.mk-tg svg{width:130px;fill:#2aabee;opacity:.11}
+.cmk.mk-yt svg{width:140px;fill:#ff3342;opacity:.1}
+.cc{position:relative;overflow:hidden;isolation:isolate}
+.ccm{position:absolute;z-index:-1;right:-6px;bottom:-10px;line-height:0;pointer-events:none}
+.ccm svg{display:block;width:74px;height:auto}
+.cc.mk-flag .ccm{right:0;bottom:0;top:0;width:58%;-webkit-mask:linear-gradient(270deg,#000 10%,transparent 95%);mask:linear-gradient(270deg,#000 10%,transparent 95%)}
+.cc.mk-flag .ccm svg{width:100%;height:100%;opacity:.17}
+.cc.mk-xx .ccm svg{fill:#e7eef7;opacity:.08}
+.cc.mk-tg .ccm svg{fill:#2aabee;opacity:.14}
+.cc.mk-yt .ccm svg{fill:#ff3342;opacity:.12}
+.cats button{display:flex;align-items:center;gap:8px}
+.tbm{flex:none;display:inline-flex;line-height:0}
+.tbm svg{width:15px;height:15px}
+.tbm.mk-flag svg{width:18px;height:12px;border-radius:2px}
+.tbm.mk-xx svg{fill:currentColor}
+.tbm.mk-tg svg{fill:#2aabee}
+.tbm.mk-yt svg{fill:#ff3342}
+@media(max-width:700px){.cmk.mk-flag{width:min(240px,62%)}.cmk svg{width:96px}.cmk.mk-xx svg{width:84px}}
