@@ -620,7 +620,8 @@ function radarDraw() {
   /* USOM'un kendi sınıflandırması (yalnızca canlı veride) */
   const cats = rdTop(A.cat, 6), srcs = rdTop(A.src, 4);
   if (cats.length || srcs.length) {
-    const nm = (cat, k) => { const v = RD.names && RD.names[cat] && RD.names[cat][k]; return (v && (typeof v === "string" ? v : v[Site.L === "en" ? "en" : "tr"])) || T("tw.rd." + cat + "." + k) || k; };
+    /* kaynak adları katalogda büyük harfli ve kısaltma (İHBAR, SGB, SOME): okunur karşılıklar önce gelir */
+    const nm = (cat, k) => { const o = T("tw.rd." + cat + "." + k); if (cat === "source" && o.indexOf("tw.rd.") !== 0) return o; const v = RD.names && RD.names[cat] && RD.names[cat][k]; return (v && (typeof v === "string" ? v : v[Site.L === "en" ? "en" : "tr"])) || T("tw.rd." + cat + "." + k) || k; };
     const lab = (cat, k) => { const v = nm(cat, k); return v.indexOf("tw.rd.") === 0 ? k : v; };
     h += '<div class="rd-g rd-g2">' + (cats.length ? "<div><p class=\"rd-l\">" + esc(T("tw.rd.cats")) + "</p>" + barList(cats, k => lab("desc", k), "#ff4d6d") + "</div>" : "") +
       (srcs.length ? "<div><p class=\"rd-l\">" + esc(T("tw.rd.srcs")) + "</p>" + barList(srcs, k => lab("source", k), "#2ea8ff") + "</div>" : "") + "</div>";
