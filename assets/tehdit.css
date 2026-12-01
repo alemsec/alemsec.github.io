@@ -204,3 +204,43 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
   .stage{height:min(calc(100svh - var(--hh) - 40px),135vw);min-height:400px}
 }
 @media (prefers-reduced-motion:reduce){.drw,.tac i,.dot{transition:none;animation:none}}
+
+/* ── 10. Yeni kartlar: abuse.ch, EPSS · Türkiye bölümü ── */
+.below .ab .bar,.trk .bar{grid-template-columns:minmax(84px,42%) minmax(0,1fr) auto}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab .src,.ep .src,.trk .src{font:.72rem var(--mono);color:#5c7695;margin-top:8px}
+.mini{font:.74rem var(--mono);color:var(--mute);margin:10px 0 0}
+.eps{list-style:none;margin:0;padding:0;counter-reset:e}
+.eps li{border-top:1px solid var(--line)}
+.eps li:first-child{border-top:0}
+.eps a{display:grid;grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"c p" "s p" "r p";column-gap:10px;padding:8px 0;color:var(--text);text-decoration:none}
+.eps a:hover b{color:var(--gold)}
+.eps b{grid-area:c;font:600 .8rem var(--mono)}
+.eps span{grid-area:s;font-size:.78rem;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eps i.rw{grid-area:r;justify-self:start;font:normal .66rem var(--mono);color:#ff6b7d;border:1px solid rgba(255,59,78,.45);border-radius:3px;padding:0 5px;margin-top:3px}
+.eps em{grid-area:p;align-self:center;position:relative;font:700 .86rem var(--mono);font-style:normal;text-align:right;color:#ff8a9a;padding-bottom:6px}
+.eps em u{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:rgba(127,151,181,.18);text-decoration:none}
+.eps em u::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:2px;background:#ff4d6d}
+.spark{display:block;width:100%;height:34px;margin:-2px 0 10px}
+.spark polyline{fill:none;stroke:#2ea8ff;stroke-width:1.6;vector-effect:non-scaling-stroke}
+
+.trk{margin-top:26px;border:1px solid rgba(227,10,23,.28);border-radius:12px;padding:18px;background:linear-gradient(180deg,rgba(227,10,23,.06),rgba(8,20,42,.35) 140px)}
+.trk-h{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;margin-bottom:14px}
+.trk-h .flag{grid-row:span 2;width:6px;align-self:stretch;border-radius:3px;background:#e30a17;box-shadow:0 0 14px rgba(227,10,23,.55)}
+.trk-h h2{margin:0;font-size:1.3rem}
+.trk-h .mut{margin:4px 0 0;max-width:78ch}
+.trk-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:1500px){.trk-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.trk-g{grid-template-columns:1fr}.trk{padding:14px}}
+.trk .card{background:rgba(6,15,32,.7)}
+.tnews{list-style:none;margin:0;padding:0}
+.tnews li{border-top:1px solid var(--line)}
+.tnews li:first-child{border-top:0}
+.tnews a{display:block;padding:8px 0;color:var(--text);text-decoration:none;font-size:.88rem;line-height:1.45}
+.tnews a:hover span{color:var(--gold)}
+.tnews small{display:block;font:.7rem var(--mono);color:#5c7695;margin-top:2px}
+.trg .chips button{display:inline-flex;align-items:center;gap:6px}
+.trg .chips button i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.how{margin:18px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:rgba(8,20,42,.45)}
+.how summary{cursor:pointer;font:600 .86rem var(--mono);color:var(--mute);min-height:30px;display:flex;align-items:center}
+.how .mut{margin:6px 0 4px}

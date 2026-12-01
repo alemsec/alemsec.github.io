@@ -3,9 +3,10 @@
    Kullanım:  Sahne.play(cizgiEl, { edge: "top" | "bottom" })
      cizgiEl : sahnenin üstünde geçeceği çizgiyi taşıyan öğe (örn. bir bölümün üst kenarı)
      edge    : çizgi öğenin üst kenarında mı alt kenarında mı
-   Sahne ~16 sn sürer; çizgi titreyen bir ipe dönüşür, içinden bir kapı çıkar, göz bakınır,
-   örümcek iner, gözden bir el uzanır, adam çıkıp örümceği kovalar, kavga eder, ağ patlar,
-   adam kapıya döner, kapı ipe batar. Hareket azaltma ayarı açıksa hiç oynamaz.
+   Sahne ~19 sn sürer; çizgi titreyen bir ipe dönüşür, içinden bir kapı çıkar, göz bakınır,
+   örümcek iner, gözden bir el uzanır, adam çıkıp örümceği kovalar ve açıkta dövüşürler:
+   örümcek üstüne atlar (adam eğilir), adam tekme atar, örümcek ağ fırlatıp adamı çeker,
+   adam yumruğu basar, toz bulutu, ağ patlar, örümcek uçar; adam kapıya döner, kapı ipe batar. Hareket azaltma ayarı açıksa hiç oynamaz.
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -23,7 +24,7 @@
     '<rect id="sh-lid" x="-22" y="-60" width="44" height="46" fill="#03070d"/></g><path d="' + KEY + '" fill="none" stroke="#d4ac5b" stroke-width="3" stroke-linejoin="round"/></g></g>' +
     '<path id="sh-rope" fill="none" stroke="rgba(201,164,92,.7)" stroke-width="1.3" opacity="0"/>' +
     '<g id="sh-arm" opacity="0" stroke="#ffd84a" stroke-linecap="round" fill="none"><path id="sh-armp"/><g id="sh-hand"><circle r="2.6" fill="#ffd84a" stroke="none"/><path id="sh-fing"/></g></g>' +
-    '<g id="sh-web" stroke="#2ea8ff" stroke-width=".9" opacity="0"></g><line id="sh-thr" stroke="#d4ac5b" stroke-width="1.1" opacity="0"/>' +
+    '<g id="sh-web" stroke="#2ea8ff" stroke-width=".9" opacity="0"></g><line id="sh-thr" stroke="#d4ac5b" stroke-width="1.1" opacity="0"/><path id="sh-silk" fill="none" stroke="#e8eef6" stroke-width="1.2" stroke-dasharray="3 2" opacity="0"/><g id="sh-hit" fill="#ffd84a" stroke="#ffd84a" stroke-width="1.6" stroke-linecap="round"></g>' +
     '<g id="sh-spd" opacity="0"><g transform="scale(.62)">' + SPI + '</g></g>' +
     '<g id="sh-cloud" opacity="0"><path id="sh-cpath" fill="#0e1826" stroke="#8da2ba" stroke-width="1.3" stroke-linejoin="round"/><g id="sh-climbs" stroke-linecap="round" stroke-width="1.8"></g><g id="sh-stars" fill="#ffd84a"></g></g>' +
     '<g id="sh-man" opacity="0" stroke="#ffd84a" stroke-width="2" stroke-linecap="round" fill="none"><circle id="sh-mh" fill="#ffd84a" stroke="none"/><line id="sh-mb"/><line id="sh-mla"/><line id="sh-mra"/><line id="sh-mll"/><line id="sh-mrl"/></g>' +
@@ -43,7 +44,7 @@
     ov.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:45;overflow:visible";
     ov.innerHTML = MARKUP;
     document.body.appendChild(ov);
-    ["door", "iris", "pup", "lid", "dcr", "rope", "arm", "armp", "hand", "fing", "web", "thr", "spd", "cloud", "cpath", "climbs", "stars", "man", "mh", "mb", "mla", "mra", "mll", "mrl", "shards"]
+    ["door", "iris", "pup", "lid", "dcr", "rope", "arm", "armp", "hand", "fing", "web", "thr", "silk", "hit", "spd", "cloud", "cpath", "climbs", "stars", "man", "mh", "mb", "mla", "mra", "mll", "mrl", "shards"]
       .forEach(function (k) { E[k] = ov.querySelector("#sh-" + k); });
     size(); addEventListener("resize", size);
   }
@@ -64,6 +65,12 @@
     if (p === "run") { lean = 3; ll = [S * 8, 13]; rl = [-S * 8, 13]; la = [-S * 7, 8]; ra = [S * 7, 8]; y -= Math.abs(Math.cos(ph)) * 2 * s; }
     else if (p === "jump") { ll = [-6, 8]; rl = [6, 8]; la = [-8, -7]; ra = [8, -7]; }
     else if (p === "win") { ll = [-4, 13]; rl = [4, 13]; la = [-6, -11]; ra = [6, -11 + S * 3]; }
+    else if (p === "guard") { lean = 2; ll = [-6, 13]; rl = [5, 13]; la = [6, -3 + S]; ra = [9, -6 - S]; y -= Math.abs(S) * .8 * s; }
+    else if (p === "duck") { lean = 7; y += 5 * s; ll = [-8, 8]; rl = [7, 8]; la = [-7, 2]; ra = [6, 1]; }
+    else if (p === "kick") { lean = -5; ll = [-3, 13]; rl = [14, -2]; la = [-9, -1]; ra = [5, -6]; }
+    else if (p === "punch") { lean = 5; ll = [-7, 13]; rl = [7, 13]; la = [5, -2]; ra = [14, -3]; }
+    else if (p === "pull") { lean = -7; ll = [-8, 13]; rl = [6, 13]; la = [11, 1]; ra = [11, 3]; y += Math.sin(ph * 3) * .6 * s; }
+    else if (p === "hit") { lean = -9; ll = [-3, 13]; rl = [8, 12]; la = [-8, -8]; ra = [-2, -11]; }
     else { ll = [-4, 13]; rl = [4, 13]; la = [-5, 10]; ra = [5, 10]; }
     var hip = [x, y - 13 * s], sh = [x + lean * .8 * s * d, y - 25 * s];
     E.mh.setAttribute("cx", (x + lean * s * d).toFixed(1)); E.mh.setAttribute("cy", (y - 30.5 * s).toFixed(1)); E.mh.setAttribute("r", (4.4 * s).toFixed(2));
@@ -106,6 +113,18 @@
     if (SH.length && SH[0].o <= 0) { E.shards.innerHTML = ""; SH = []; }
   }
 
+  /* darbe efekti: kısa süreli yıldız + çizgiler */
+  var HITS = [];
+  function hitFx(x, y, now) { HITS.push({ x: x, y: y, t: now }); }
+  function hitDraw(now) {
+    HITS = HITS.filter(function (h) { return now - h.t < 380; });
+    var out = "";
+    HITS.forEach(function (h) { var k = (now - h.t) / 380, r = 4 + k * 12, q = r * .45, o = (1 - k).toFixed(2);
+      out += '<g opacity="' + o + '"><path stroke="none" d="M' + h.x + " " + (h.y - r) + "L" + (h.x + q * .4) + " " + (h.y - q * .4) + "L" + (h.x + r) + " " + h.y + "L" + (h.x + q * .4) + " " + (h.y + q * .4) + "L" + h.x + " " + (h.y + r) + "L" + (h.x - q * .4) + " " + (h.y + q * .4) + "L" + (h.x - r) + " " + h.y + "L" + (h.x - q * .4) + " " + (h.y - q * .4) + 'Z"/>';
+      for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2 + .3, r1 = r * 1.2, r2 = r * 1.9; out += '<line x1="' + (h.x + Math.cos(a) * r1).toFixed(1) + '" y1="' + (h.y + Math.sin(a) * r1).toFixed(1) + '" x2="' + (h.x + Math.cos(a) * r2).toFixed(1) + '" y2="' + (h.y + Math.sin(a) * r2).toFixed(1) + '"/>'; }
+      out += "</g>"; });
+    E.hit.innerHTML = out;
+  }
   function lineBox() { var r = host.getBoundingClientRect(); return { y: (hostEdge === "bottom" ? r.bottom : r.top) - .5, l: r.left, r: r.right, top: r.top }; }
   function hideLine(on) {
     if (on) { saved = { bi: host.style.borderImage, bc: host.style.borderTopColor, bb: host.style.borderBottomColor }; host.style.borderImage = "none"; if (hostEdge === "bottom") host.style.borderBottomColor = "transparent"; else host.style.borderTopColor = "transparent"; }
@@ -114,8 +133,8 @@
   function stop() {
     if (!show) return;
     show = null; cancelAnimationFrame(raf); raf = 0;
-    ["door", "arm", "man", "rope", "cloud", "thr", "spd", "web"].forEach(function (k) { E[k].setAttribute("opacity", 0); });
-    E.shards.innerHTML = ""; SH = []; hideLine(false);
+    ["door", "arm", "man", "rope", "cloud", "thr", "silk", "spd", "web"].forEach(function (k) { E[k].setAttribute("opacity", 0); });
+    E.shards.innerHTML = ""; SH = []; HITS = []; if (E.hit) E.hit.innerHTML = ""; hideLine(false);
   }
 
   function frame(now) {
@@ -133,14 +152,14 @@
     var hh = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh")) || 56);
     var topY = Math.max(hh + 8, base - 240);
     /* kapı yükselir */
-    var rise = t < .9 ? ease(seg(t, 0, .9)) : (t < 14.4 ? 1 : 1 - ease(seg(t, 14.4, 15.2)));
+    var rise = t < .9 ? ease(seg(t, 0, .9)) : (t < 17.9 ? 1 : 1 - ease(seg(t, 17.9, 18.7)));
     var dh = 58 * ds + 3.5 * ds, shake = 0, hop = 0, bul = 1;
     [[2.4, 0], [3.15, 1], [3.95, 2]].forEach(function (p) { var k = seg(t, p[0], p[0] + .42); if (k > 0 && k < 1) { var e = Math.sin(k * Math.PI); shake = Math.sin(k * Math.PI * 6) * 7 * e; hop = -e * (4 + p[1] * 2); bul = 1 + e * (.28 + p[1] * .08); if (!show["p" + p[1]] && k > .5) { show["p" + p[1]] = 1; kick(dx, 6 + p[1] * 2); } } });
     if (!show.land && t > .9) { show.land = 1; kick(dx, 7); }
-    E.door.setAttribute("opacity", t < 15.2 ? 1 : 0);
+    E.door.setAttribute("opacity", t < 18.7 ? 1 : 0);
     E.door.setAttribute("transform", "translate(" + dx.toFixed(1) + " " + (base + ry(dx) - dh * rise + hop).toFixed(1) + ") rotate(" + shake.toFixed(1) + ") scale(" + ds + ")");
     E.dcr.setAttribute("height", (base + ry(dx) + .5 + 10).toFixed(1));
-    if (t < 15.2 && rise > .5) load(dx, .55);
+    if (t < 18.7 && rise > .5) load(dx, .55);
     var look = [0, 0], tgt = null;
     if (t < 2.2) look = t < 1.3 ? [-1, 0] : (t < 1.8 ? [1, -.2] : [0, .3]);
     var spX = sx, spY = base - 62, thrOn = 0, spOn = 0, spRot = 0, low = base - 58 * (mob ? .85 : 1);
@@ -151,7 +170,7 @@
       var up1 = Math.sin(seg(t, 6.45, 6.95) * Math.PI) * -38, up2 = Math.sin(seg(t, 7.55, 8.05) * Math.PI) * -42, dn = ease(seg(t, 7.95, 8.3)) * 14;
       spY = y0 + bob + up1 + up2 + dn; spX = sx + Math.sin(t * 1.7) * 3; tgt = [spX, spY];
     }
-    var lidC = (t > 1.9 && t < 2.05) || (t > 13.9 && t < 14.05) ? 1 : 0;
+    var lidC = (t > 1.9 && t < 2.05) || (t > 17.4 && t < 17.55) ? 1 : 0;
     /* gözden el uzanır */
     var armOn = 0, ax = 0, ay = 0, hx2 = 0, hy2 = 0, grab = 0, kc = [dx, base + ry(dx) - dh + (-15) * ds + hop];
     var reachTo = function (k, tx, ty) { ax = kc[0]; ay = kc[1]; hx2 = ax + (tx - ax) * k; hy2 = ay + (ty - ay) * k; armOn = 1; };
@@ -174,20 +193,37 @@
     if (t >= 8.9 && t < 9.35) { var kq = seg(t, 8.9, 9.35); mvis = 1; var xx = kc[0] + (ex1 - kc[0]) * kq, yy = kc[1] + (base + ry(ex1) - kc[1]) * kq - Math.sin(kq * Math.PI) * 34; pose(xx, yy, "jump", 0, -1, s * (.3 + .7 * kq)); if (kq > .95 && !show.ml) { show.ml = 1; kick(ex1, 6); } }
     var fx = dx + 16, run0 = 9.6, run1 = 10.9, end = Math.min(X1 - 40, dx + (mob ? 170 : 260));
     if (t >= 9.0 && t < run1) { spOn = 1; thrOn = 0; var kr = ease(seg(t, run0, run1)); spX = fx + (end - fx) * kr; spY = base + ry(spX) - 7 * s; spRot = Math.sin(t * 40) * 8; load(spX, .25); if (!show.sl) { show.sl = 1; kick(fx, 5); } }
-    if (t >= 9.35 && t < run1) { mvis = 1; var km = ease(seg(t, 9.5, run1)), mx2 = ex1 + (end - 26 - ex1) * km; if (t < 9.6) pose(ex1, base + ry(ex1), "stand", 0, 1, s); else { pose(mx2, base + ry(mx2), "run", t * 20, 1, s); load(mx2, .35); } tgt = [mx2, base]; }
-    /* kavga */
-    if (t >= run1 && t < 12.3) {
-      mvis = 0; spOn = 0;
-      var cxx = end - 12 + Math.sin(t * 3) * 8, cyy = base + ry(cxx) - 11 * s * 1.5;
-      E.cloud.setAttribute("opacity", 1); cloudDraw(t, cxx, cyy, 10 * s * 1.5); load(cxx, .6);
-      if (Math.random() < .25) kick(cxx + (Math.random() - .5) * 30, (Math.random() - .3) * 5);
-      show.cx = cxx; show.cy = cyy; tgt = [cxx, cyy];
-      if (t > 11.2) { E.web.setAttribute("opacity", (seg(t, 11.2, 11.8) * .6).toFixed(2)); if (!show.webbed) { show.webbed = 1; webAt(cxx, cyy - 6, 48 * s); } }
-    } else E.cloud.setAttribute("opacity", 0);
-    if (t >= 12.3 && !show.exploded) { show.exploded = 1; E.stars.innerHTML = ""; explode(show.cx, show.cy - 6); show.fly = { x: show.cx, y: show.cy, vx: 2.4, vy: -9, a: 0 }; kick(show.cx, 10); }
-    if (t >= 12.3 && t < 13.0) { mvis = 1; pose(show.cx, base + ry(show.cx), "win", t * 14, 1, s); tgt = [show.cx, base]; }
-    if (t >= 13.0 && t < 14.0) { mvis = 1; var kb = ease(seg(t, 13.0, 13.8)), bx = show.cx + (ex1 + 6 - show.cx) * kb; pose(bx, base + ry(bx), t < 13.8 ? "run" : "win", t * 20, -1, s); load(bx, .35); tgt = [bx, base]; }
-    if (t >= 14.0 && t < 14.45) { var kj = seg(t, 14.0, 14.45), jx = ex1 + 6 + (kc[0] - ex1 - 6) * kj, jy = base + ry(ex1) + (kc[1] - base) * kj - Math.sin(kj * Math.PI) * 30; mvis = 1; pose(jx, jy, "jump", 0, 1, s * (1 - .7 * kj)); }
+    if (t >= 9.35 && t < run1) { mvis = 1; var km = ease(seg(t, 9.5, run1)), mx2 = ex1 + (end - 40 - ex1) * km; if (t < 9.6) pose(ex1, base + ry(ex1), "stand", 0, 1, s); else { pose(mx2, base + ry(mx2), "run", t * 20, 1, s); load(mx2, .35); } tgt = [mx2, base]; }
+    /* dövüş (açıkta, ~4,9 sn): M = adamın yeri, S = örümceğin yeri; örümcek sağda */
+    var FX = 3.5, f0 = run1, ft = t - f0, M = end - 40;
+    var gy = function (x) { return base + ry(x); }, sgy = function (x) { return base + ry(x) - 7 * s; };
+    if (t >= f0 && t < f0 + 4.9) {
+      spOn = 1; mvis = 1; var sxp = end, syp = sgy(end), rot = 0, mp = "guard", md = 1, mxp = M, silk = 0;
+      if (ft < .5) { rot = -seg(ft, 0, .5) * 30; syp -= Math.sin(seg(ft, 0, .5) * Math.PI) * 4; }                       /* örümcek şahlanır */
+      else if (ft < 1.1) { var kl = seg(ft, .5, 1.1); sxp = end + (M - 34 - end) * kl; syp = sgy(sxp) - Math.sin(kl * Math.PI) * 46 * s; rot = -30 - kl * 330; mp = ft > .6 ? "duck" : "guard"; if (kl > .97 && !show.l1) { show.l1 = 1; kick(M - 34, 7); } }
+      else if (ft < 1.4) { sxp = M - 34; syp = sgy(sxp); mp = "guard"; md = ft < 1.22 ? 1 : -1; }                        /* adam döner */
+      else if (ft < 1.75) { var kc2 = ease(seg(ft, 1.4, 1.75)); sxp = M - 34 + 20 * kc2; syp = sgy(sxp); md = -1; mp = ft > 1.55 ? "kick" : "guard"; rot = Math.sin(ft * 40) * 8; }
+      else if (ft < 2.3) { var kb2 = ease(seg(ft, 1.75, 2.3)); sxp = M - 14 - 56 * kb2; syp = sgy(sxp) - Math.sin(kb2 * Math.PI) * 18; rot = 120 * kb2 * 3; md = -1; mp = ft < 1.95 ? "kick" : "guard";   /* tekme: örümcek geri savrulur */
+        if (!show.h1) { show.h1 = 1; hitFx(M - 16, sgy(M - 16) - 4, now); kick(M - 14, 9); } }
+      else if (ft < 2.9) { sxp = M - 70; syp = sgy(sxp); md = -1; silk = seg(ft, 2.3, 2.55); mp = ft > 2.55 ? "hit" : "guard"; rot = -20; }   /* ağ fırlatır, kola dolanır */
+      else if (ft < 3.5) { var kt = ease(seg(ft, 2.9, 3.5)); sxp = M - 70 + 46 * kt; syp = sgy(sxp); md = -1; mp = "pull"; silk = 1; rot = Math.sin(ft * 30) * 10; load(sxp, .3); }   /* adam çeker */
+      else if (ft < 3.75) { sxp = M - 24; syp = sgy(sxp); md = -1; mp = ft > 3.58 ? "punch" : "pull"; silk = ft < 3.6 ? 1 : 0; if (ft > 3.62 && !show.h2) { show.h2 = 1; hitFx(M - 22, sgy(M - 22) - 6, now); kick(M - 24, 10); } }
+      else { spOn = 0; mvis = 0; var cxx = M - 12 + Math.sin(t * 3) * 6, cyy = gy(cxx) - 11 * s * 1.5;                    /* toz bulutu, ağ örülür */
+        E.cloud.setAttribute("opacity", 1); cloudDraw(t, cxx, cyy, 10 * s * 1.5); load(cxx, .6);
+        if (Math.random() < .25) kick(cxx + (Math.random() - .5) * 30, (Math.random() - .3) * 5);
+        show.cx = cxx; show.cy = cyy;
+        if (ft > 4.2) { E.web.setAttribute("opacity", (seg(ft, 4.2, 4.7) * .6).toFixed(2)); if (!show.webbed) { show.webbed = 1; webAt(cxx, cyy - 6, 48 * s); } } }
+      if (ft < 3.75) { E.cloud.setAttribute("opacity", 0); spX = sxp; spY = syp; spRot = rot; pose(mxp, gy(mxp), mp, t * 14, md, s); load(mxp, .35); load(sxp, .25); tgt = [(sxp + mxp) / 2, base - 10]; }
+      else tgt = [show.cx, show.cy];
+      if (silk) { var hx3 = mxp - 11 * s, hy3 = gy(mxp) - 24 * s, k5 = Math.min(1, silk), ex = sxp + (hx3 - sxp) * k5, ey = syp + (hy3 - syp) * k5, sag = 8 * (1 - k5) + (ft > 2.9 ? 2 : 6);
+        E.silk.setAttribute("d", "M" + sxp.toFixed(1) + " " + syp.toFixed(1) + "Q" + ((sxp + ex) / 2).toFixed(1) + " " + ((syp + ey) / 2 + sag).toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1)); }
+      E.silk.setAttribute("opacity", silk ? .9 : 0);
+    } else { E.cloud.setAttribute("opacity", 0); E.silk.setAttribute("opacity", 0); }
+    hitDraw(now);
+    if (t >= 12.3 + FX && !show.exploded) { show.exploded = 1; E.stars.innerHTML = ""; explode(show.cx, show.cy - 6); show.fly = { x: show.cx, y: show.cy, vx: 2.4, vy: -9, a: 0 }; kick(show.cx, 10); }
+    if (t >= 12.3 + FX && t < 13.0 + FX) { mvis = 1; pose(show.cx, base + ry(show.cx), "win", t * 14, 1, s); tgt = [show.cx, base]; }
+    if (t >= 13.0 + FX && t < 14.0 + FX) { mvis = 1; var kb = ease(seg(t, 13.0 + FX, 13.8 + FX)), bx = show.cx + (ex1 + 6 - show.cx) * kb; pose(bx, base + ry(bx), t < 13.8 + FX ? "run" : "win", t * 20, -1, s); load(bx, .35); tgt = [bx, base]; }
+    if (t >= 14.0 + FX && t < 14.45 + FX) { var kj = seg(t, 14.0 + FX, 14.45 + FX), jx = ex1 + 6 + (kc[0] - ex1 - 6) * kj, jy = base + ry(ex1) + (kc[1] - base) * kj - Math.sin(kj * Math.PI) * 30; mvis = 1; pose(jx, jy, "jump", 0, 1, s * (1 - .7 * kj)); }
     E.man.setAttribute("opacity", mvis);
     /* örümcek */
     E.thr.setAttribute("opacity", thrOn); E.spd.setAttribute("opacity", spOn || show.fly ? 1 : 0);
@@ -200,7 +236,7 @@
     E.pup.setAttribute("r", bul > 1.05 ? 3.2 : 4.6);
     E.lid.setAttribute("y", (-60 + 46 * (lidC || (rise < 1 && t < 1 ? 1 - rise : 0))).toFixed(1));
     ropeStep(); ropeDraw(base); shardStep();
-    if (t >= 15.6) { stop(); if (show === null && typeof onEnd === "function") { var cb = onEnd; onEnd = null; cb(); } }
+    if (t >= 19.1) { stop(); if (show === null && typeof onEnd === "function") { var cb = onEnd; onEnd = null; cb(); } }
   }
   var onEnd = null;
 

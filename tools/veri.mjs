@@ -146,13 +146,19 @@ async function news(old) {
   const all = res.flat();
   log("haber: kaynaklardan", res.map((r, i) => FEEDS[i][0] + "=" + r.length).join(", "));
   if (!all.length) return null;
-  return { updated: new Date(NOW).toISOString(), items: await translate(rank(all), old) };
+  /* Türkiye ile ilgili haberler (son 7 gün): ayrı liste, aynı çeviri önbelleğiyle */
+  const TRRE = /T[uü]rkiye|Turkey|Turkish|Istanbul|İstanbul|Ankara/i, seen = new Set();
+  const trk = all.filter(x => TRRE.test(x.t) && NOW - x.d < 7 * 864e5 && !seen.has(x.u) && seen.add(x.u)).sort((a, b) => b.d - a.d).slice(0, 8)
+    .map(x => ({ t: x.t, u: x.u, src: x.src, d: new Date(x.d).toISOString() }));
+  const items = rank(all), oldAll = { items: [...((old && old.items) || []), ...((old && old.tr) || [])] };
+  await translate([...items, ...trk], oldAll);
+  return { updated: new Date(NOW).toISOString(), items, tr: trk };
 }
 
 /* ── 2. Fidye iddiaları: SADECE sayılar (kurban adları kaydedilmez) ── */
 const ME = ["TR", "IR", "IQ", "SY", "LB", "IL", "PS", "JO", "SA", "AE", "QA", "KW", "BH", "OM", "YE", "EG"];
 export function ransomAgg(list) {
-  const g = {}, c = {}, me = {}; let n = 0, from = Infinity, to = 0;
+  const g = {}, c = {}, me = {}, trg = {}, trd = {}; let n = 0, from = Infinity, to = 0;
   for (const v of list) {
     const d = Date.parse(v.discovered || v.attackdate || v.published || v.date || "");
     if (!d || NOW - d > 31 * 864e5) continue;
@@ -160,9 +166,10 @@ export function ransomAgg(list) {
     const grp = String(v.group || v.group_name || "?").toLowerCase().slice(0, 40), cc = String(v.country || "").toUpperCase().slice(0, 2);
     g[grp] = (g[grp] || 0) + 1;
     if (/^[A-Z]{2}$/.test(cc)) { c[cc] = (c[cc] || 0) + 1; if (ME.includes(cc)) me[cc] = (me[cc] || 0) + 1; }
+    if (cc === "TR") { trg[grp] = (trg[grp] || 0) + 1; const sec = String(v.activity || v.sector || "").slice(0, 40); if (sec && sec !== "Not Found") trd[sec] = (trd[sec] || 0) + 1; }
   }
   const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
-  return n ? { n, from: new Date(from).toISOString(), to: new Date(to).toISOString(), groups: top(g, 10), countries: top(c, 12), me: top(me, 16) } : null;
+  return n ? { n, from: new Date(from).toISOString(), to: new Date(to).toISOString(), groups: top(g, 10), countries: top(c, 12), me: top(me, 16), tr: { n: c.TR || 0, groups: top(trg, 6), sectors: top(trd, 6) } } : null;
 }
 async function ransom() {
   const key = process.env.RANSOMWARE_LIVE_KEY;
@@ -200,23 +207,105 @@ export function usomAgg(models, total, prevTotal) {
   const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
   return { total: total || null, d24: d24.length, d7, cats: top(cat, 6), tlds: top(tld, 6), delta: prevTotal && total ? total - prevTotal : null, src: "USOM" };
 }
-async function usom(prevTotal) {
-  const models = []; let total = 0;
-  for (let p = 1; p <= 10; p++) {
-    const r = await get("https://www.usom.gov.tr/api/address/index?page=" + p, { json: true, headers: { Accept: "application/json" } }, 1);
-    const arr = r && (r.models || r.data || r.items);
-    if (!Array.isArray(arr) || !arr.length) break;
-    total = r.totalCount || r.total || total;
-    models.push(...arr);
-    const last = Date.parse(String(arr[arr.length - 1].date || "").replace(" ", "T") + "+03:00");
-    if (last && NOW - last > 7 * 864e5) break;
+/* Türkiye'deki oltalama/dolandırıcılık temaları: alan adında geçen sözcüklere göre (adresin kendisi kaydedilmez) */
+export const THEMES = [
+  ["banka", /ziraat|garanti|akbank|isbank|is-bank|yapikredi|yapi-kredi|halkbank|vakif|qnb|finansbank|denizbank|enpara|teb-|kuveyt|albaraka|ingbank|odeabank|sekerbank/],
+  ["edevlet", /e-?devlet|turkiye-?gov|edevlet|gov-tr|egm-|nvi-|sgk-|mhrs/],
+  ["kargo", /ptt|yurtici|yurt-ici|araskargo|aras-kargo|mngkargo|mng-kargo|suratkargo|kargo/],
+  ["bahis", /bahis|casino|slot|bet[0-9-]|[0-9-]bet|betting|rulet/],
+  ["ceza", /hgs|ogs|trafik|ceza|vergi|gib-|iade|e-?haciz/],
+  ["eticaret", /trendyol|hepsiburada|n11|sahibinden|letgo|amazon|temu|getir|yemeksepeti/],
+  ["sosyal", /instagram|facebook|whatsapp|telegram|tiktok|twitter|youtube/],
+  ["kripto", /binance|btcturk|paribu|bitcoin|kripto|crypto|wallet|metamask/]
+];
+export function usomList(urls, ips) {
+  const tld = {}, th = {}; let trn = 0;
+  for (const raw of urls) {
+    const h = raw.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split(/[\/:?#]/)[0]; if (!h) continue;
+    const t = h.includes(".") ? "." + h.split(".").pop() : "";
+    if (/^\.[a-z]{2,12}$/.test(t)) tld[t] = (tld[t] || 0) + 1;
+    if (/\.tr$/.test(h)) trn++;
+    for (const [k, re] of THEMES) if (re.test(h)) { th[k] = (th[k] || 0) + 1; break; }
   }
-  if (models.length) return usomAgg(models, total, prevTotal);
-  /* API açılmazsa: düz liste (sadece toplam ve önceki saate göre fark) */
-  const txt = await get("https://www.usom.gov.tr/url-list.txt");
-  if (!txt) return null;
-  const n = txt.split(/\r?\n/).filter(l => l.trim()).length;
-  return { total: n, d24: null, d7: null, cats: [], tlds: [], delta: prevTotal ? n - prevTotal : null, src: "USOM" };
+  const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
+  return { domains: urls.length, ips: ips, tlds: top(tld, 6), trDomains: trn, themes: top(th, 8) };
+}
+async function usom(prevTotal, prevU) {
+  const models = []; let total = 0;
+  /* USOM'un listesi artık Siber Güvenlik Başkanlığı'nda (siberguvenlik.gov.tr); eski adres de denenir */
+  for (const base of ["https://siberguvenlik.gov.tr", "https://www.usom.gov.tr"]) {
+    for (let p = 1; p <= 10; p++) {
+      const r = await get(base + "/api/address/index?page=" + p, { json: true, headers: { Accept: "application/json" } }, 1);
+      const arr = r && (r.models || r.data || r.items);
+      if (!Array.isArray(arr) || !arr.length) break;
+      total = r.totalCount || r.total || total;
+      models.push(...arr);
+      const last = Date.parse(String(arr[arr.length - 1].date || "").replace(" ", "T") + "+03:00");
+      if (last && NOW - last > 7 * 864e5) break;
+    }
+    if (models.length) break;
+  }
+  let out = models.length ? usomAgg(models, total, prevTotal) : null;
+  /* Türkiye dışından erişim kapalıysa: GitHub'daki günlük kopya (elliotwutingfeng/USOM-Blocklists) */
+  const M = "https://raw.githubusercontent.com/elliotwutingfeng/USOM-Blocklists/main/";
+  const [ut, it] = await Promise.all([get(M + "urls.txt"), get(M + "ips.txt")]);
+  if (ut) {
+    const urls = ut.split(/\r?\n/).filter(l => l.trim()), ipn = it ? it.split(/\r?\n/).filter(l => l.trim()).length : null;
+    const L = usomList(urls, ipn), n = urls.length + (ipn || 0);
+    if (!out) out = { total: n, d24: null, d7: null, cats: [], tlds: L.tlds, delta: null, src: "USOM / Siber Güvenlik Başkanlığı (GitHub kopyası)" };
+    out.list = L;
+    /* günlük toplam geçmişi: son 30 gün; fark buradan hesaplanır */
+    const day = new Date(NOW).toISOString().slice(0, 10), hist = ((prevU && prevU.hist) || []).filter(x => x[0] !== day);
+    hist.push([day, n]); out.hist = hist.slice(-30);
+    const y = out.hist.length > 1 ? out.hist[out.hist.length - 2][1] : null;
+    if (out.delta == null && y != null) out.delta = n - y;
+    if (!out.total) out.total = n;
+  }
+  return out;
+}
+
+/* ── 2c. abuse.ch: botnet komuta sunucuları (Feodo), zararlı dağıtan adresler (URLhaus), göstergeler (ThreatFox)
+   SADECE sayılar ve zararlı yazılım aile adları kaydedilir; IP/adres yayınlanmaz. ABUSECH_KEY varsa başlıkta gönderilir. */
+const objList = j => Array.isArray(j) ? j : j && typeof j === "object" ? Object.values(j).flat() : [];
+export function feodoAgg(list) {
+  const m = {}, c = {}; let n = 0, on = 0;
+  for (const x of list) { n++; if (String(x.status || "").toLowerCase() === "online") on++; const f = String(x.malware || "?").slice(0, 30), cc = String(x.country || "").toUpperCase(); m[f] = (m[f] || 0) + 1; if (/^[A-Z]{2}$/.test(cc)) c[cc] = (c[cc] || 0) + 1; }
+  const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
+  return n ? { n, online: on, malware: top(m, 6), countries: top(c, 8), tr: c.TR || 0 } : null;
+}
+export function famAgg(list, dateKey, famKey, hours) {
+  const f = {}; let n = 0;
+  for (const x of list) { const ds = String(x[dateKey] || "").replace(/\s*UTC$/i, "").replace(" ", "T"), d = Date.parse(ds + (/[zZ+]/.test(ds) ? "" : "Z")); if (!d || NOW - d > hours * 36e5) continue; n++; const k = famKey(x); if (k) f[k] = (f[k] || 0) + 1; }
+  return n ? { n, top: Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 8) } : null;
+}
+async function abuse() {
+  const k = process.env.ABUSECH_KEY, h = k ? { "Auth-Key": k } : {};
+  const [fe, uh, tf] = await Promise.all([
+    get("https://feodotracker.abuse.ch/downloads/ipblocklist.json", { json: true, headers: h }),
+    get("https://urlhaus.abuse.ch/downloads/json_recent/", { json: true, headers: h }),
+    get("https://threatfox.abuse.ch/export/json/recent/", { json: true, headers: h })
+  ]);
+  const out = {
+    feodo: fe ? feodoAgg(objList(fe)) : null,
+    urlhaus: uh ? famAgg(objList(uh), "dateadded", x => String(x.threat || "").replace(/_/g, " ").slice(0, 30) + (Array.isArray(x.tags) && x.tags[0] ? " · " + String(x.tags[0]).slice(0, 24) : ""), 24) : null,
+    threatfox: tf ? famAgg(objList(tf), "first_seen_utc", x => String(x.malware_printable || x.malware || "").slice(0, 30), 48) : null
+  };
+  log("abuse.ch:", "feodo", !!out.feodo, "urlhaus", !!out.urlhaus, "threatfox", !!out.threatfox);
+  return out.feodo || out.urlhaus || out.threatfox ? out : null;
+}
+
+/* ── 2d. EPSS (FIRST.org, anahtarsız): CISA KEV'e son eklenen açıkların önümüzdeki 30 günde istismar edilme olasılığı ── */
+async function epss() {
+  const kev = await get("https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json", { json: true });
+  const v = kev && Array.isArray(kev.vulnerabilities) ? kev.vulnerabilities : null;
+  if (!v) return null;
+  const recent = v.slice().sort((a, b) => String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0, 40);
+  const r = await get("https://api.first.org/data/v1/epss?cve=" + recent.map(x => x.cveID).join(","), { json: true });
+  const sc = {}; ((r && r.data) || []).forEach(x => { sc[x.cve] = [+x.epss, +x.percentile]; });
+  const rows = recent.filter(x => sc[x.cveID]).map(x => ({ cve: x.cveID, v: String(x.vendorProject || "").slice(0, 30), p: String(x.product || "").slice(0, 40), d: x.dateAdded, e: sc[x.cveID][0], pc: sc[x.cveID][1], rw: String(x.knownRansomwareCampaignUse || "").toLowerCase() === "known" }));
+  if (!rows.length) return null;
+  rows.sort((a, b) => b.e - a.e);
+  return { top: rows.slice(0, 8), n: rows.length, src: "FIRST EPSS + CISA KEV" };
 }
 
 /* ── 3. Sömürülen açıklar: ENISA EUVD (anahtarsız) ve VulnCheck KEV (anahtar varsa) ── */
@@ -247,10 +336,10 @@ async function vulncheck() {
 if (import.meta.url === "file://" + process.argv[1]) {
   await mkdir(OUT, { recursive: true });
   const ph = await prev("haber.json"), pc = (await prev("canli.json")) || {};
-  const [h, rw, en, vc, us] = await Promise.all([news(ph), ransom(), enisa(), vulncheck(), usom(pc.usom && pc.usom.total)]);
+  const [h, rw, en, vc, us, ab, ep] = await Promise.all([news(ph), ransom(), enisa(), vulncheck(), usom(pc.usom && pc.usom.total, pc.usom), abuse(), epss()]);
   const haber = h && h.items.length ? h : ph || { updated: null, items: [] };
-  const canli = { updated: new Date(NOW).toISOString(), ransom: rw || pc.ransom || null, enisa: en || pc.enisa || null, vulncheck: vc || pc.vulncheck || null, usom: us || pc.usom || null };
+  const canli = { updated: new Date(NOW).toISOString(), ransom: rw || pc.ransom || null, enisa: en || pc.enisa || null, vulncheck: vc || pc.vulncheck || null, usom: us || pc.usom || null, abuse: ab || pc.abuse || null, epss: ep || pc.epss || null };
   await writeFile(join(OUT, "haber.json"), JSON.stringify(haber));
   await writeFile(join(OUT, "canli.json"), JSON.stringify(canli));
-  log("yazıldı:", haber.items.length, "haber;", "fidye", !!canli.ransom, "enisa", !!canli.enisa, "vulncheck", !!canli.vulncheck, "usom", !!canli.usom);
+  log("yazıldı:", haber.items.length, "haber,", (haber.tr || []).length, "Türkiye haberi;", "fidye", !!canli.ransom, "enisa", !!canli.enisa, "vulncheck", !!canli.vulncheck, "usom", !!canli.usom, "abuse.ch", !!canli.abuse, "epss", !!canli.epss);
 }

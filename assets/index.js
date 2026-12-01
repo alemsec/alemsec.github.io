@@ -150,11 +150,5 @@ function runTerm() {
 if (window.Acilis && $("#ban")) {
   Acilis.mount($("#ban"));
   Acilis.play(false, runTerm);
-  const rp = $("#replay");
-  if (rp) rp.addEventListener("click", () => {
-    if (window.Sahne) Sahne.stop();
-    st.i = 0; st.n = 0; st.done = false; st.replay = true; term.innerHTML = "";
-    Acilis.play(true, runTerm);
-  });
 } else runTerm();
 })();

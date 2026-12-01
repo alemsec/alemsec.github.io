@@ -55,7 +55,7 @@ function init() {
   $("#bar").textContent = "tehdit-agi // MITRE ATT&CK v" + D.meta.v;
   layout(); $("#sG").textContent = G.length; $("#sS").textContent = D.s.length;
   $("#load").hidden = true;
-  filters(); apply(); zoomSetup(); fit(false); requestAnimationFrame(loop); kev();
+  filters(); apply(); zoomSetup(); fit(false); requestAnimationFrame(loop); kev(); trgDraw();
   setTimeout(() => { resize(); if (!touched && !sel) fit(false); }, 350);
   const h = decodeURIComponent(location.hash.slice(1)); if (h && byId[h]) setTimeout(() => select(byId[h]), RM ? 0 : 2400);
 }
@@ -392,25 +392,98 @@ function ransomDraw() {
     (R.me.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.rw.mec")) + "</p>" + bars(R.me, cn) : "") +
     '<p class="src">' + esc(R.src || "") + " · " + esc(new Date(R.to).toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US")) + "</p>";
 }
-/* USOM: sadece sayılar (adresler yok) */
+/* ortak yardımcılar: sayı biçimi, çubuk listesi, ülke adı */
+const loc = () => Site.L === "tr" ? "tr-TR" : "en-US";
+const fmt = n => n == null ? "–" : Number(n).toLocaleString(loc());
+const barList = (arr, lab, col) => { const m = arr[0] ? arr[0][1] : 1; return arr.map(([k, n]) => '<div class="bar"><span>' + esc(lab ? lab(k) : k) + '</span><i style="width:' + (n / m * 100) + "%" + (col ? ";background:linear-gradient(90deg," + col + ",transparent)" : "") + '"></i><b>' + fmt(n) + "</b></div>").join(""); };
+const regName = c => { try { return new Intl.DisplayNames([Site.L === "tr" ? "tr" : "en"], { type: "region" }).of(c) || c; } catch (e) { return c; } };
+const when = d => esc(new Date(d).toLocaleString(loc(), { dateStyle: "short", timeStyle: "short" }));
+const none = (box, k) => { box.innerHTML = '<p class="mut">' + esc(T(k)) + "</p>"; };
+/* engellenen zararlı adresler (Siber Güvenlik Başkanlığı / USOM): sadece sayılar */
 function usomDraw() {
   const U = LIVE && LIVE.usom, box = $("#usb");
   if (!box) return;
-  if (!U) { box.innerHTML = '<p class="mut">' + esc(T("tw.rw.none")) + "</p>"; return; }
-  const fmt = n => n == null ? "–" : Number(n).toLocaleString(Site.L === "tr" ? "tr-TR" : "en-US");
-  const bars = arr => { const m = arr[0] ? arr[0][1] : 1; return arr.map(([k, n]) => '<div class="bar"><span>' + esc(k) + '</span><i style="width:' + (n / m * 100) + '%;background:linear-gradient(90deg,#2ea8ff,rgba(46,168,255,.22))"></i><b>' + n + "</b></div>").join(""); };
-  const recent = U.d24 != null ? [U.d24, T("tw.us.d24")] : [U.delta, T("tw.us.delta")];
-  box.innerHTML = '<div class="kn"><div><b>' + fmt(U.total) + "</b><span>" + esc(T("tw.us.total")) + '</span></div><div class="r"><b>' + fmt(recent[0]) + "</b><span>" + esc(recent[1]) + "</span></div></div>" +
-    (U.cats && U.cats.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.us.cats")) + "</p>" + bars(U.cats) : "") +
-    (U.tlds && U.tlds.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.us.tlds")) + "</p>" + bars(U.tlds) : "") +
-    '<a class="out" href="https://www.usom.gov.tr/zararli-baglantilar/1.html" target="_blank" rel="noopener">' + esc(T("tw.us.open")) + '</a><p class="src">USOM · ' + esc(new Date(LIVE.updated).toLocaleString(Site.L === "tr" ? "tr-TR" : "en-US", { dateStyle: "short", timeStyle: "short" })) + "</p>";
+  if (!U) return none(box, "tw.rw.none");
+  const Ls = U.list, recent = U.d24 != null ? [U.d24, T("tw.us.d24")] : [U.delta, T("tw.us.delta")];
+  const th = k => { const v = T("tw.us.th." + k); return v.indexOf("tw.") === 0 ? k : v; };
+  box.innerHTML = '<div class="kn"><div><b>' + fmt(U.total) + "</b><span>" + esc(T("tw.us.total")) + '</span></div><div class="r"><b>' + (recent[0] > 0 ? "+" : "") + fmt(recent[0]) + "</b><span>" + esc(recent[1]) + "</span></div></div>" +
+    (U.hist && U.hist.length > 2 ? spark(U.hist) : "") +
+    (Ls && Ls.themes && Ls.themes.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.us.themes")) + "</p>" + barList(Ls.themes, th, "#c9a45c") : "") +
+    (U.cats && U.cats.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.us.cats")) + "</p>" + barList(U.cats, null, "#2ea8ff") : "") +
+    (Ls ? '<p class="mini">' + fmt(Ls.trDomains) + " " + esc(T("tw.us.tr")) + " · " + fmt(Ls.ips) + " " + esc(T("tw.us.ips")) + "</p>" : "") +
+    '<a class="out" href="https://www.usom.gov.tr/zararli-baglantilar/1.html" target="_blank" rel="noopener">' + esc(T("tw.us.open")) + '</a><p class="src">' + esc(U.src || "USOM") + " · " + when(LIVE.updated) + "</p>";
 }
-Site.data("canli.json").then(d => { LIVE = d; kevDraw(); ransomDraw(); usomDraw(); if (view === "map") renderMap(); });
+/* küçük çizgi grafik: günlük toplam */
+function spark(h) {
+  const v = h.map(x => x[1]), mn = Math.min(...v), mx = Math.max(...v), W = 260, H = 34, sx = W / Math.max(1, v.length - 1);
+  const pts = v.map((y, i) => (i * sx).toFixed(1) + "," + (H - 3 - (mx > mn ? (y - mn) / (mx - mn) : .5) * (H - 6)).toFixed(1)).join(" ");
+  return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+}
+/* abuse.ch: botnet sunucuları + dağıtılan zararlılar */
+function abDraw() {
+  const A = LIVE && LIVE.abuse, box = $("#abb");
+  if (!box) return;
+  if (!A) return none(box, "tw.ab.none");
+  const F = A.feodo;
+  box.innerHTML = (F ? '<div class="kn"><div><b>' + fmt(F.n) + "</b><span>" + esc(T("tw.ab.c2")) + '</span></div><div class="r"><b>' + fmt(F.online) + "</b><span>" + esc(T("tw.ab.on")) + "</span></div></div>" +
+      '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.ab.fam")) + "</p>" + barList(F.malware.slice(0, 4), null, "#ff4d6d") : "") +
+    (A.threatfox ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.ab.tf")) + "</p>" + barList(A.threatfox.top.slice(0, 5), null, "#b58cff") : "") +
+    (A.urlhaus && !A.threatfox ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.ab.uh")) + "</p>" + barList(A.urlhaus.top.slice(0, 5), null, "#b58cff") : "") +
+    '<a class="out" href="https://abuse.ch/" target="_blank" rel="noopener">abuse.ch</a><p class="src">Feodo Tracker · ThreatFox · URLhaus · ' + when(LIVE.updated) + "</p>";
+}
+/* EPSS: en riskli açıklar */
+function epDraw() {
+  const E = LIVE && LIVE.epss, box = $("#epb");
+  if (!box) return;
+  if (!E) return none(box, "tw.ep.none");
+  box.innerHTML = '<ol class="eps">' + E.top.slice(0, 6).map(x => '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(x.cve) + '" target="_blank" rel="noopener"><b>' + esc(x.cve) + "</b><span>" + esc(x.v + " " + x.p) + "</span>" + (x.rw ? '<i class="rw">' + esc(T("tw.ep.rw")) + "</i>" : "") +
+    '<em style="--p:' + (x.e * 100).toFixed(1) + '%"><u></u>' + (x.e * 100).toFixed(x.e < .1 ? 1 : 0) + "%</em></a></li>").join("") + "</ol>" +
+    '<p class="src">' + esc(E.src) + " · " + esc(T("tw.ep.prob")) + " = EPSS · " + when(LIVE.updated) + "</p>";
+}
+/* Türkiye: fidye iddiaları + Türkiye'deki botnet sunucuları */
+function trrDraw() {
+  const R = LIVE && LIVE.ransom, A = LIVE && LIVE.abuse, box = $("#trrb");
+  if (!box) return;
+  if (!R) return none(box, "tw.rw.none");
+  const tr = R.tr || { n: (R.countries.find(x => x[0] === "TR") || [0, 0])[1], groups: [], sectors: [] };
+  const rank = R.countries.findIndex(x => x[0] === "TR") + 1;
+  const c2 = A && A.feodo ? A.feodo.tr : null;
+  box.innerHTML = '<div class="kn"><div class="r"><b>' + fmt(tr.n) + "</b><span>" + esc(T("tw.trr.n")) + "</span></div><div><b>" + (rank ? "#" + rank : c2 != null ? fmt(c2) : "–") + "</b><span>" + esc(T(rank ? "tw.trr.rank" : "tw.trr.c2")) + "</span></div></div>" +
+    (!tr.n ? '<p class="mut">' + esc(T("tw.trr.zero")) + "</p>" : "") +
+    (tr.groups && tr.groups.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.trr.groups")) + "</p>" + barList(tr.groups, null, "#ff4d6d") : "") +
+    (tr.sectors && tr.sectors.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.trr.sec")) + "</p>" + barList(tr.sectors) : "") +
+    (rank && c2 != null ? '<p class="mini">' + fmt(c2) + " " + esc(T("tw.trr.c2")) + "</p>" : "") +
+    '<p class="src">' + esc(R.src || "") + (c2 != null ? " · Feodo Tracker" : "") + " · " + when(LIVE.updated) + "</p>";
+}
+/* Türkiye gündemi: haber.json içindeki "tr" listesi (başlıklar Türkçeye çevrilmiş olabilir) */
+let HB = null;
+function trnDraw() {
+  const box = $("#trnb");
+  if (!box || !HB) return;
+  const it = (HB.tr || []).filter(x => /^https:\/\//.test(x.u));
+  if (!it.length) return none(box, "tw.trn.none");
+  const tr = Site.L === "tr";
+  box.innerHTML = '<ul class="tnews">' + it.slice(0, 6).map(x => { const own = tr && x.tr; return '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener"><span' + (tr && !own ? ' lang="en"' : "") + ">" + esc(own ? x.tr : x.t) + "</span><small>" + esc(x.src) + " · " + esc(new Date(x.d).toLocaleDateString(loc(), { day: "numeric", month: "short" })) + "</small></a></li>"; }).join("") + "</ul>";
+}
+/* MITRE: açıklamasında Türkiye geçen gruplar */
+function trgDraw() {
+  const box = $("#trgb");
+  if (!box || !D) return;
+  const re = /\bTurk(ey|ish)\b|Türkiye/i, linked = /Türkiye-linked|Turkey-based|Turkish-speaking|Turkish actors/i;
+  const gs = G.filter(g => re.test(g.d)).sort((a, b) => b.s.length - a.s.length);
+  box.innerHTML = '<div class="chips">' + gs.map(g => '<button type="button" data-tg="' + g.id + '" style="--c:' + COL[g.c] + '"><i></i>' + esc(g.n) + (linked.test(g.d) ? " · " + esc(T("tw.trg.linked")) : "") + "</button>").join("") + "</div>";
+}
+$("#trgb").addEventListener("click", e => { const b = e.target.closest("[data-tg]"); if (!b || !byId[b.dataset.tg]) return; const n = byId[b.dataset.tg]; if (!vis.has(n.id)) { F.pre = "all"; F.c.clear(); F.tech = null; F.cc = null; filters(); apply(); } setView("web"); select(n); $(".panel").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }); });
+let liveTried = false;
+const drawLive = () => { kevDraw(); if (!liveTried) return; ransomDraw(); usomDraw(); abDraw(); epDraw(); trrDraw(); };
+Site.data("canli.json").then(d => { LIVE = d; liveTried = true; drawLive(); if (view === "map") renderMap(); });
+Site.data("haber.json").then(h => { HB = h; trnDraw(); });
 
 /* ── 11. Başlat ── */
 Site.onLang(() => {
   $("#bar").textContent = "tehdit-agi // MITRE ATT&CK" + (D ? " v" + D.meta.v : "");
-  if (!D) return; filters(); list(); kevDraw(); ransomDraw(); usomDraw(); if (view === "map") renderMap(); if (view === "mx") renderMx();
+  drawLive(); trnDraw();
+  if (!D) return; filters(); list(); trgDraw(); if (view === "map") renderMap(); if (view === "mx") renderMx();
   if ($("#drw").classList.contains("on")) { if (cmpB) compare(); else if (sel) detail(sel); }
 });
 Site.start();

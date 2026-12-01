@@ -44,6 +44,7 @@ jobs:
         env:
           RANSOMWARE_LIVE_KEY: ${{ secrets.RANSOMWARE_LIVE_KEY }}
           VULNCHECK_KEY: ${{ secrets.VULNCHECK_KEY }}
+          ABUSECH_KEY: ${{ secrets.ABUSECH_KEY }}   # isteğe bağlı
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # isteğe bağlı; varsa çeviri Claude ile yapılır
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/veri.mjs out prev
