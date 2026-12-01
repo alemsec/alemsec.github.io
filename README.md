@@ -215,3 +215,14 @@ Anahtarlar sadece GitHub'da saklanır, site kodunda hiç görünmez. Anahtar yok
 3. Linke **hiç bağlanılmaz**, sorgu hiçbir yere kaydedilmez.
 
 Resmî alan adı listesine yalnızca emin olunan adresleri ekle: yanlış bir "resmî" kaydı, sahte bir siteyi güvenli gösterir.
+
+## Arama motorları ve önbellek (tools/seo.mjs)
+
+Sitede bir şey değiştikten sonra `node tools/seo.mjs` çalıştır (tekrar çalıştırmak zararsız):
+
+- Her sayfaya canonical adres, paylaşım kartı (`og:` / `twitter:`, görsel `assets/og.png`) ve ana sayfaya JSON-LD yapılandırılmış bilgi yazar (`<!-- seo:basla -->` … `<!-- seo:bitir -->` arası; elle düzenleme).
+- CSS/JS bağlantılarına `?v=<dosya özeti>` ekler: dosya değişince tarayıcı eski sürümü kullanmaz (GitHub Pages 10 dakika önbellekte tutar).
+- `sitemap.xml`'i git geçmişindeki son değişiklik tarihleriyle yeniden yazar.
+
+Google Search Console doğrulama etiketi (`google-site-verification`) `index.html` içinde, seo bloğunun dışında durur.
+
