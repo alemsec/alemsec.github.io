@@ -620,7 +620,7 @@ function radarDraw() {
   /* USOM'un kendi sınıflandırması (yalnızca canlı veride) */
   const cats = rdTop(A.cat, 6), srcs = rdTop(A.src, 4);
   if (cats.length || srcs.length) {
-    const nm = (cat, k) => (RD.names && RD.names[cat] && RD.names[cat][k]) || T("tw.rd." + cat + "." + k) || k;
+    const nm = (cat, k) => { const v = RD.names && RD.names[cat] && RD.names[cat][k]; return (v && (typeof v === "string" ? v : v[Site.L === "en" ? "en" : "tr"])) || T("tw.rd." + cat + "." + k) || k; };
     const lab = (cat, k) => { const v = nm(cat, k); return v.indexOf("tw.rd.") === 0 ? k : v; };
     h += '<div class="rd-g rd-g2">' + (cats.length ? "<div><p class=\"rd-l\">" + esc(T("tw.rd.cats")) + "</p>" + barList(cats, k => lab("desc", k), "#ff4d6d") + "</div>" : "") +
       (srcs.length ? "<div><p class=\"rd-l\">" + esc(T("tw.rd.srcs")) + "</p>" + barList(srcs, k => lab("source", k), "#2ea8ff") + "</div>" : "") + "</div>";
@@ -655,15 +655,16 @@ async function sgb(path, ms) {
 const sgbTime = s => { const t = Date.parse(String(s || "").replace(" ", "T").slice(0, 19) + "+03:00"); return isNaN(t) ? null : t; };
 /* katalog uç noktaları (kategori ve kaynak adları): yapısı belgelenmediği için esnek okunur */
 function catNames(j) {
+  /* USOM katalog yapısı: {models:[{id:"PH", tr_title:"Oltalama", en_title:"Phishing", tr_desc:"…"}]} */
   const arr = Array.isArray(j) ? j : j && (j.models || j.data || j.items) || [], o = {};
-  arr.forEach(x => { if (!x || typeof x !== "object") return; const v = Object.values(x).filter(y => typeof y === "string");
-    const code = v.find(y => /^[A-Z]{2,3}$/.test(y)), name = v.filter(y => y !== code).sort((a, b) => b.length - a.length)[0]; if (code && name) o[code] = name; });
+  arr.forEach(x => { if (!x || typeof x !== "object") return; const code = x.id != null ? String(x.id) : x.code;
+    const tr = x.tr_title || x.title || x.name, en = x.en_title || tr; if (code && tr) o[code] = { tr: String(tr).slice(0, 60), en: String(en).slice(0, 60) }; });
   return o;
 }
 async function liveRun(days) {
   if (LV.busy) return; LV.busy = true;
   try {
-    const key = "rdlive", now = Date.now();
+    const key = "rdlive2", now = Date.now();
     let cache = null; try { cache = JSON.parse(sessionStorage.getItem(key) || "null"); } catch {}
     if (!(cache && now - cache.t < 6e5 && cache.days >= days)) {
       const since = now - days * 864e5;
