@@ -364,7 +364,9 @@ crazyrdp.org | CrazyRDP | Gizlilik VDS’i | Privacy VDS | vds
 hetzner.com |  | Kaliteli VDS | High-quality VDS | vds
 cockbox.org |  | VPS sağlayıcısı | VPS provider | vds
 
-# ───── Arama motorları (search) · 3 ─────
+# ───── Arama motorları (search) · 5 ─────
+searx.space | SearXNG | Takip etmeyen, açık kaynak meta arama motoru: açık sunucuların listesi | Open-source metasearch that doesn't track you: list of public instances | search,privacy | yesil,sari
+docs.searxng.org | SearXNG belgeleri | Kendi SearXNG sunucunu kurma rehberi | Guide to running your own SearXNG instance | search | yesil
 kagi.com |  | Reklamsız arama | Ad-free search | search
 yacy.net |  | Merkeziyetsiz arama | Decentralized search | search | yesil
 perplexity.ai |  | Yapay zekâ arama | AI search | search
