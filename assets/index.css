@@ -24,16 +24,21 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
 .down{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(201,164,92,.4);border-radius:50%;color:var(--gold);transition:border-color .2s,box-shadow .2s,color .2s}
 .down:hover,.down:focus-visible{border-color:var(--gold);box-shadow:0 0 16px rgba(201,164,92,.35);color:#ffe2a0}
 @media(min-width:960px){
-  .hero{grid-template-columns:1fr 1.1fr;column-gap:52px;align-items:center;justify-items:stretch;text-align:left;padding:44px 0 76px}
-  .hero-l{display:flex;flex-direction:column;align-items:flex-start;gap:22px}
-  .hero-r{display:flex;flex-direction:column;align-items:center;gap:84px}      /* logo yüzer + eğilir: terminalle çakışmasın */
-  .hero h1{font-size:clamp(2.6rem,4.6vw,3.9rem)}
-  .hero .lead{margin-inline:0}
-  .hero .cta{justify-content:flex-start}
-  .hero .arch{width:min(190px,18vw)}
-  .hero .term{margin-inline:0;width:100%}
-  .hero .cta{order:6}.hero .term{order:5}
+  /* giren ilk ALEM / SECURITY yazısını görür: yazı ortada ve büyük; terminal sağ alt köşede küçük, saydam bir pencere */
+  .hero{grid-template-columns:1fr;justify-items:center;text-align:center;padding:40px 0 84px}
+  .hero-l{display:flex;flex-direction:column;align-items:center;gap:24px}
+  .hero .lead{margin-inline:auto}
+  .hero .cta{justify-content:center}
+  .hero h1.ban{max-width:640px}
+  .hero h1.ban canvas{margin:0 auto}
+  .hero-r{display:block;position:absolute;right:0;bottom:78px;z-index:2;width:min(290px,21vw)}   /* üstteki haber şeridi kadar yukarıda: ilk ekranda tam görünsün */
+  .hero .term{width:100%;margin:0;opacity:.32;transition:opacity .35s,transform .35s,box-shadow .35s;transform:translateY(4px)}
+  .hero .term.tx{background:linear-gradient(rgba(4,10,20,.42),rgba(4,10,20,.42)) padding-box,linear-gradient(135deg,rgba(201,164,92,.4),rgba(46,168,255,.28) 55%,rgba(18,48,90,.5)) border-box;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .hero .term:hover,.hero .term:focus-within{opacity:1;transform:none}
+  .hero .term pre{font-size:.68rem;min-height:0;height:150px;overflow:hidden;padding:10px 12px 8px;line-height:1.6}
+  .hero .term .bar{padding:6px 10px}
 }
+@media(min-width:960px) and (max-width:1199px),(min-width:960px) and (max-height:819px){.hero-r{display:none!important}}   /* köşe dar ya da ekran kısa: yazıyla çakışmasın */
 @media(max-width:720px){
   /* telefonda terminal yok: ilk ekran sade bir karşılama (logo, ad, kısa yazı, iki düğme) */
   .hero{min-height:0;padding:30px 0 30px;gap:20px;align-content:center}

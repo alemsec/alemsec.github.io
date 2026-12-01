@@ -57,7 +57,7 @@ function drawTerm() {
     if (!typing && it.out) h += it.out + "\n";
   });
   if (st.done) h += PR + '<span class="cur"></span>';
-  term.innerHTML = h;
+  term.innerHTML = h; term.scrollTop = term.scrollHeight;   /* köşedeki küçük pencerede en yeni satır görünsün */
 }
 function stepTerm() {
   if (!term.offsetParent) { setTimeout(stepTerm, 1500); return; }   /* gizliyken bekle (ekran döndürülünce devam eder) */
@@ -157,12 +157,12 @@ function solo(on) {
     setTimeout(() => {
       hero.classList.add("solo"); reo.hidden = false;
       if (!$(".solo-lg") && window.SITE_LOGO) { const l = document.createElement("div"); l.className = "solo-lg"; l.setAttribute("aria-hidden", "true"); l.innerHTML = window.SITE_LOGO("sl", 30, 1.7); $(".hero-l").prepend(l); }
-      $("#ban").dataset.max = "760";
+      $("#ban").dataset.max = "720";
       if (window.Acilis) { Acilis.refit(); if (!RMx) Acilis.decode(); }
       setTimeout(() => $("#tOpen").focus({ preventScroll: true }), 50);
     }, RMx ? 0 : 460);
   } else {
-    hero.classList.remove("solo"); reo.hidden = true; delete $("#ban").dataset.max;
+    hero.classList.remove("solo"); reo.hidden = true; $("#ban").dataset.max = "640";
     const l = $(".solo-lg"); if (l) l.remove();
     if (window.Acilis) Acilis.refit();
     tw.classList.remove("off"); tw.classList.add("on");

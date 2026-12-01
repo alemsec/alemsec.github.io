@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════════════════════════════
+   alemSecurity · BU LİNK GÜVENLİ Mİ?  (kontrol.html)
+   ═══════════════════════════════════════════════════════════════════ */
+.lk{position:relative;max-width:760px;margin:0 auto;padding:56px 0 72px}
+.lk h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:0 0 12px;letter-spacing:-.5px}
+.lk-p{color:var(--mute);margin:0 0 26px;max-width:62ch}
+.lk-f{display:flex;gap:10px}
+.lk-f input{flex:1;min-width:0;min-height:52px;padding:0 16px;font:1rem var(--mono);color:var(--text);background:rgba(5,11,23,.85);border:1px solid var(--line);border-radius:8px;outline:0;transition:border-color .2s,box-shadow .2s}
+.lk-f input:focus{border-color:rgba(201,164,92,.7);box-shadow:0 0 0 3px rgba(201,164,92,.15)}
+.lk-f .btn{min-height:52px;flex:none}
+.lk-r{margin-top:22px}
+.lk-msg{color:var(--mute)}
+.lk-card{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:16px 18px;background:rgba(6,15,32,.8)}
+.lk-card p{margin:0 0 10px}
+.lk-card.wait{color:var(--mute)}
+.lk-card.bad{border-color:rgba(255,77,109,.55);border-left-color:#ff4d6d;background:rgba(255,77,109,.06)}
+.lk-card.warn{border-color:rgba(255,184,77,.5);border-left-color:#ffb84d;background:rgba(255,184,77,.05)}
+.lk-card.ok{border-color:rgba(98,211,154,.45);border-left-color:#62d39a}
+.lk-card.none{border-left-color:#5c7695}
+.lk-h b{font-size:1.15rem}
+.lk-card.bad .lk-h b{color:#ff6b78}.lk-card.warn .lk-h b{color:#ffc56b}.lk-card.ok .lk-h b{color:#62d39a}
+.lk-host code{font:.86rem var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.lk-l{font:600 .8rem var(--mono);color:var(--gold);margin:14px 0 6px!important}
+.lk-card ul{margin:0 0 12px;padding:0;list-style:none}
+.lk-card li{position:relative;padding:4px 0 4px 20px;line-height:1.55}
+.lk-card li::before{content:"";position:absolute;left:2px;top:.85em;width:8px;height:8px;border-radius:50%;background:#5c7695}
+.lk-card li.w2::before{background:#ffb84d}.lk-card li.w3::before{background:#ff4d6d}
+.lk-mute{color:var(--mute)}
+.lk-tip{margin:8px 0 0!important;padding-top:10px;border-top:1px solid var(--line);color:var(--text);font-size:.95rem}
+.lk-how{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:var(--mute)}
+.lk-how summary{cursor:pointer;color:var(--text);font-weight:600}
+.lk-how p{margin:10px 0 0;line-height:1.6}
+@media(max-width:600px){
+  .lk{padding:30px 0 50px}
+  .lk-f{flex-direction:column}
+  .lk-f .btn{width:100%;justify-content:center}
+}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

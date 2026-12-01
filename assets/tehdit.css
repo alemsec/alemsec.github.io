@@ -296,6 +296,7 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
 .rd-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rd-f{font:.74rem/1.6 var(--mono);color:var(--mute);margin:12px 0 0}
 .rd-late{margin:10px 0 0;padding:7px 10px;border-left:3px solid #ffb84d;background:rgba(255,184,77,.08);font:.76rem/1.5 var(--mono);color:#ffcf85}
+.rd-ck{display:inline-block;margin-top:10px}
 .radar .src{font:.72rem var(--mono);color:#5c7695;margin-top:8px}
 @media(max-width:900px){.rd-k{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-k .big{grid-column:1/-1}.rd-g{grid-template-columns:1fr;gap:16px}}
 @media(max-width:600px){

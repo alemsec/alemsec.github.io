@@ -205,3 +205,13 @@ Anahtarlar sadece GitHub'da saklanır, site kodunda hiç görünmez. Anahtar yok
 ## 404 oyunu
 
 `404.html` + `assets/oyun.js`: çöp adam örümceği kovalar. Engelleri atlayıp (boşluk / ↑ / dokun) uçan ağ toplarının altından eğilerek (↓ / aşağı kaydır) örümceğe yaklaşırsın; yakalayınca seviye atlar, oyun hızlanır ve yeni engeller gelir. En yüksek skor tarayıcıda saklanır.
+
+## Bu link güvenli mi? (kontrol.html)
+
+Şüpheli bir linki (ya da SMS metninin tamamını) yapıştırınca:
+
+1. **USOM sorgusu:** tarayıcı `siberguvenlik.gov.tr/api/address/index?url=…` adresine alan adını, üst alan adlarını ve tam linki sorar; eşleşme tarayıcıda sıkı kontrol edilir. API yalnızca Türkiye'den açılır; yurt dışında bu adım atlanır ve kullanıcıya söylenir.
+2. **Belirtiler:** taklit edilen marka (resmî alan adı listesi `assets/kontrol.js` içinde `OFFICIAL`), ücretsiz alt alan adı/tünel, harf oyunu, Türkçe karakterli ad, `@` hilesi, IP adresi, kısaltılmış link, ucuz uzantı.
+3. Linke **hiç bağlanılmaz**, sorgu hiçbir yere kaydedilmez.
+
+Resmî alan adı listesine yalnızca emin olunan adresleri ekle: yanlış bir "resmî" kaydı, sahte bir siteyi güvenli gösterir.

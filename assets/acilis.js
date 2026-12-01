@@ -14,12 +14,18 @@
 
   /* ── 2. ASCII başlık ── */
   var A = [" █████╗ ██╗     ███████╗███╗   ███╗", "██╔══██╗██║     ██╔════╝████╗ ████║", "███████║██║     █████╗  ██╔████╔██║", "██╔══██║██║     ██╔══╝  ██║╚██╔╝██║", "██║  ██║███████╗███████╗██║ ╚═╝ ██║", "╚═╝  ╚═╝╚══════╝╚══════╝╚═╝     ╚═╝"];
-  var S = ["┌─┐┌─┐┌─┐┬ ┬┬─┐┬┌┬┐┬ ┬", "└─┐├┤ │  │ │├┬┘│ │ └┬┘", "└─┘└─┘└─┘└─┘┴└─┴ ┴  ┴ "];
+  /* SECURITY: ALEM'le aynı kalın piksel dilinde, yarım bloklarla (▀ ▄) 3×5 piksellik harfler; ALEM'in altında ortalı */
+  var S = (function () {
+    var F = { S: ["█▀▀", "▀▀█", "▀▀▀"], E: ["█▀▀", "█▀▀", "▀▀▀"], C: ["█▀▀", "█  ", "▀▀▀"], U: ["█ █", "█ █", "▀▀▀"],
+      R: ["█▀▄", "█▀▄", "▀ ▀"], I: ["▀█▀", " █ ", "▀▀▀"], T: ["▀█▀", " █ ", " ▀ "], Y: ["█ █", "▀█▀", " ▀ "] };
+    return [0, 1, 2].map(function (r) { return "SECURITY".split("").map(function (ch) { return F[ch][r]; }).join(" "); });
+  })();
   var DIR = { "═": "LR", "║": "UD", "╗": "LD", "╔": "RD", "╝": "LU", "╚": "RU", "─": "LR", "│": "UD", "┌": "RD", "┐": "LD", "└": "RU", "┘": "LU", "├": "UDR", "┤": "UDL", "┬": "LRD", "┴": "LRU", "┼": "LRUD" };
+  var HB = { "▀": 0, "▄": 1 };
   var DBL = "═║╗╔╝╚", SH = { "░": .25, "▒": .5, "▓": .78 }, GL = "0123456789abcdef░▒▓", HEX = "0123456789abcdef";
   var cv, c0, COLS = A[0].length, ROWS = [], cells = [], cw = 12, chh = 24, anim = 0;
   (function () {
-    var pad = A[0].length - S[0].length;
+    var pad = Math.max(0, Math.round((A[0].length - S[0].length) / 2));
     A.forEach(function (l) { ROWS.push({ s: l, k: "a" }); });
     ROWS.push({ s: "", k: "gap" });
     S.forEach(function (l) { ROWS.push({ s: new Array(pad + 1).join(" ") + l, k: "s" }); });
@@ -49,11 +55,19 @@
     if (!c0) return;
     c0.clearRect(0, 0, COLS * cw, ROWS.length * chh);
     var now = performance.now();
+    /* SECURITY'ye koyu altın gölge: ALEM'in mavi çerçevesine denk bir derinlik */
+    var o = Math.max(1, cw * .28); c0.fillStyle = "#5a4214";
+    cells.forEach(function (c) {
+      if (c.k !== "s" || !c.done || c.until > now) return;
+      var X = c.x * cw + o, Y = c.y * chh + o;
+      if (c.show === "█") c0.fillRect(X, Y, cw + .5, chh + .5); else if (HB[c.show] != null) c0.fillRect(X, Y + HB[c.show] * chh / 2, cw + .5, chh / 2 + .5);
+    });
     cells.forEach(function (c) {
       var X = c.x * cw, Y = c.y * chh, gl = c.until > now, s = gl ? c.g : c.show;
-      var base = c.k === "s" ? "#d4ac5b" : (c.ch === "█" ? "#e9f2fb" : "#1f7fd0");
+      var base = c.k === "s" ? "#e3b65e" : (c.ch === "█" ? "#e9f2fb" : "#1f7fd0");
       c0.fillStyle = gl ? (c.red ? "#ff3b4e" : "#8fd0ff") : (c.done ? base : "#8fd0ff");
       if (s === "█") { c0.fillRect(X, Y, cw + .5, chh + .5); return; }
+      if (HB[s] != null) { c0.fillRect(X, Y + HB[s] * chh / 2, cw + .5, chh / 2 + .5); return; }
       if (SH[s] != null) { c0.globalAlpha = SH[s]; c0.fillRect(X, Y, cw + .5, chh + .5); c0.globalAlpha = 1; return; }
       if (box(s, X, Y)) return;
       c0.font = "600 " + Math.round(cw * 1.45) + "px ui-monospace,Menlo,Consolas,monospace"; c0.textAlign = "center"; c0.textBaseline = "middle";

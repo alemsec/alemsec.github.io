@@ -31,6 +31,7 @@ window.SITE_CONFIG = {
     { k: "nav.roadmap", href: "roadmap.html", page: "roadmap", soon: true },
     { k: "nav.gateway", href: "gateway.html", page: "gateway" },
     { k: "nav.threat",  href: "tehdit.html",  page: "threat" },
+    { k: "nav.check",   href: "kontrol.html", page: "check" },
     { k: "nav.contact", href: "index.html#iletisim" }
   ],
 
