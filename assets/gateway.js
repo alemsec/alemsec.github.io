@@ -39,7 +39,8 @@ const COL = {
 const PRI = ["kirmizi", "sari", "mor", "yesil"];  /* satırda soldaki şerit ve simge sırası */
 const LEGO = ["sari", "kirmizi", "mor", "yesil"]; /* filtre şeridindeki sıra */
 const TGI = '<svg class="tgi" aria-hidden="true"><use href="#tg"/></svg>';
-const YTI = '<svg class="yti" aria-hidden="true"><use href="#yt"/></svg>';   /* YouTube adresleri otomatik küçük simge alır */
+const YTI = '<svg class="yti" aria-hidden="true"><use href="#yt"/></svg>';
+const XI = '<svg class="xi" aria-hidden="true"><use href="#xx"/></svg>';     /* x.com / twitter.com adresleri küçük X simgesi alır */   /* YouTube adresleri otomatik küçük simge alır */
 const WARN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 1.8L15 14H1L8 1.8zM7.2 6.4v3.7h1.6V6.4H7.2zm0 4.8v1.5h1.6v-1.5H7.2z"/></svg>';
 
 const ITEMS = [];
@@ -58,10 +59,10 @@ rows(window.GW_LINKS).forEach(s => {
   const cols = co.split(",").map(x => x.trim()).filter(x => x);
   const okcol = cols.filter(x => COL[x]);
   if (okcol.length < cols.length) bad(s, "bilinmeyen renk yok sayıldı (sari, kirmizi, mor, yesil)");
-  const url = /^https?:/.test(u) ? u : "https://" + u, tg = /^https?:\/\/t\.me\//.test(url), yt = /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(url);
+  const url = /^https?:/.test(u) ? u : "https://" + u, tg = /^https?:\/\/t\.me\//.test(url), yt = /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(url), xx = /^https?:\/\/(www\.|mobile\.)?(x\.com|twitter\.com)\//i.test(url);
   const lb = label || (tg || yt ? url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop() : url.replace(/^https?:\/\//, "").replace(/\/$/, ""));
   const it = {
-    raw: [u, label, dtr, den, cs, co], url: url, label: lb, tg: tg, yt: yt, cats: okc, cols: okcol, fav: okcol.indexOf("sari") > -1,
+    raw: [u, label, dtr, den, cs, co], url: url, label: lb, tg: tg, yt: yt, xx: xx, cats: okc, cols: okcol, fav: okcol.indexOf("sari") > -1,
     d: { tr: dtr, en: den || dtr },
     hay: norm([lb, url, dtr, den, okc.map(x => CAT[x.c].name.tr + " " + CAT[x.c].name.en).join(" ")].join(" "))
   };
@@ -94,7 +95,7 @@ function row(i, showCats) {
     ? '<div class="tip ed" id="' + id + '" role="group" aria-label="' + esc(T("gw.edit")) + '"><label>TR<input class="ed-tr" value="' + esc(i.d.tr) + '"></label><label>EN<input class="ed-en" value="' + esc(i.d.en) + '"></label><button type="button" class="ed-cp">' + esc(T("gw.copyrow")) + "</button><small>" + esc(T("gw.edhint")) + "</small></div>"
     : '<span class="tip" role="tooltip" id="' + id + '">' + esc(d) + "</span>";
   return '<div class="it' + (EDIT && !real ? " miss" : "") + '" data-ix="' + ITEMS.indexOf(i) + '"' + (st ? ' style="--c:' + COL[st][1] + '"' : "") + '>' +
-    '<a href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer"><b>' + (i.tg ? TGI : i.yt ? YTI : "") + esc(i.label) + mk + "</b>" +
+    '<a href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer"><b>' + (i.tg ? TGI : i.yt ? YTI : i.xx ? XI : "") + esc(i.label) + mk + "</b>" +
     (showCats ? "<small>" + esc(i.cats.map(x => pick(CAT[x.c].name)).join(" · ")) + "</small>" : "") + "</a>" +
     '<button type="button" class="ib" aria-label="' + esc(T("gw.info")) + '" aria-expanded="false" aria-describedby="' + id + '">!</button>' + tip + "</div>";
 }
@@ -113,6 +114,17 @@ function renderEB() {
 }
 
 let legSig = "";
+/* kategori işaretleri: Türkiye için bayrak, platform kategorileri için kendi logoları (simgeler assets/icons.js'te) */
+const FLAG = (function () {
+  /* Türk Bayrağı Kanunu oranları (G = yükseklik = 20): A=G/2, B=G/2, C=G/16, D=0,4G, E=G/3, F=G/4, boy 1,5G */
+  const G = 20, cx = G / 2, r1 = G / 4, cx2 = cx + G / 16, r2 = 0.2 * G, R = G / 8, sx = cx2 - r2 + G / 3 + R, ri = R * Math.sin(Math.PI / 10) / Math.sin(7 * Math.PI / 10);
+  const pts = []; for (let i = 0; i < 10; i++) { const a = Math.PI + i * Math.PI / 5, rr = i % 2 ? ri : R; pts.push((sx + rr * Math.cos(a)).toFixed(3) + "," + (cx + rr * Math.sin(a)).toFixed(3)); }
+  return '<svg viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#e30a17"/><circle cx="' + cx + '" cy="' + cx + '" r="' + r1 + '" fill="#fff"/><circle cx="' + cx2 + '" cy="' + cx + '" r="' + r2 + '" fill="#e30a17"/><polygon points="' + pts.join(" ") + '" fill="#fff"/></svg>';
+})();
+const MARK = { tr: "flag", x: "xx", telegram: "tg", "tg-malware": "tg", tgk: "tg", youtube: "yt" };
+const markSvg = k => { const m = MARK[k]; return !m ? "" : m === "flag" ? FLAG : '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#' + m + '"/></svg>'; };
+const markCls = k => MARK[k] ? " mk-" + MARK[k] : "";
+
 function render() {
   let h = "", n = 0;
   renderEB();
@@ -128,7 +140,7 @@ function render() {
     h = '<p class="cnt">' + n + " " + esc(T("gw.res")) + "</p>" + (n ? '<div class="rg">' + m.map(i => row(i, 1)).join("") + "</div>" : '<div class="none">' + esc(T("gw.none")) + "</div>");
   } else if (key) {
     const c = CAT[key], m = ITEMS.filter(i => inCat(i, key) && match(i)); n = m.length;
-    h = '<button type="button" class="bk"><span aria-hidden="true">←</span> ' + esc(T("gw.all")) + '</button><h3 class="ct">' + esc(pick(c.name)) + " <i>" + n + "</i></h3><p class=\"cd\">" + esc(pick(c.desc)) + "</p>";
+    h = (MARK[key] ? '<div class="cmk' + markCls(key) + '" aria-hidden="true">' + markSvg(key) + "</div>" : "") + '<button type="button" class="bk"><span aria-hidden="true">←</span> ' + esc(T("gw.all")) + '</button><h3 class="ct">' + esc(pick(c.name)) + " <i>" + n + "</i></h3><p class=\"cd\">" + esc(pick(c.desc)) + "</p>";
     const nt = pick(c.note);
     if (nt) h += '<p class="cw">' + WARN + "<span>" + esc(nt) + "</span></p>";
     if (!n) h += '<div class="none">' + esc(T("gw.none")) + "</div>" + addTile(key, "");
@@ -140,7 +152,7 @@ function render() {
     } else h += grid(favFirst(m, key)) + addTile(key, "");
   } else {
     n = ITEMS.length;
-    h = '<div class="cg">' + CATS.map(c => '<a class="cc" href="?k=' + c.id + '" data-k="' + c.id + '"><h3>' + esc(pick(c.name)) + (EDIT ? '<span class="cid">' + c.id + "</span>" : "") + '</h3><span class="n">' + ITEMS.filter(i => inCat(i, c.id)).length + " " + esc(T("gw.links")) + "</span><p>" + esc(pick(c.desc)) + "</p></a>").join("") + "</div>";
+    h = '<div class="cg">' + CATS.map(c => '<a class="cc' + markCls(c.id) + '" href="?k=' + c.id + '" data-k="' + c.id + '">' + (MARK[c.id] ? '<span class="ccm" aria-hidden="true">' + markSvg(c.id).replace("<svg ", MARK[c.id] === "flag" ? '<svg preserveAspectRatio="xMinYMid slice" ' : "<svg ") + "</span>" : "") + "<h3>" + esc(pick(c.name)) + (EDIT ? '<span class="cid">' + c.id + "</span>" : "") + '</h3><span class="n">' + ITEMS.filter(i => inCat(i, c.id)).length + " " + esc(T("gw.links")) + "</span><p>" + esc(pick(c.desc)) + "</p></a>").join("") + "</div>";
   }
   res.innerHTML = h;
   $("#sV").textContent = n;
@@ -255,7 +267,7 @@ setInterval(tick, 1000);
 
 /* ═══ 6. DİL DEĞİŞİNCE ═══ */
 Site.onLang(() => {
-  tabs.forEach(b => { b.textContent = b._c.id === "all" ? T("gw.cats") : pick(b._c.name); });
+  tabs.forEach(b => { const t = b._c.id === "all" ? T("gw.cats") : pick(b._c.name); b.innerHTML = (MARK[b._c.id] ? '<span class="tbm' + markCls(b._c.id) + '">' + markSvg(b._c.id) + "</span>" : "") + "<span>" + esc(t) + "</span>"; });
   render(); tick(); phSet();
 });
 Site.start();
