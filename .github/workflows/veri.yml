@@ -7,6 +7,10 @@ name: Canlı veri
 on:
   schedule:
     - cron: "23 * * * *"
+  # GitHub zamanlanmış işleri yoğunlukta atlayabiliyor; veri kodu değişince de hemen çalışsın
+  push:
+    branches: [main]
+    paths: ["tools/veri.mjs", ".github/workflows/veri.yml"]
   workflow_dispatch:
 
 permissions:

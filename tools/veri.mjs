@@ -122,23 +122,35 @@ async function askModel(titles) {
   });
   if (gt) for (const model of [process.env.TR_MODEL_GH, "openai/gpt-4.1", "openai/gpt-4o"].filter(Boolean)) tries.push(async () => {
     const r = await fetch("https://models.github.ai/inference/chat/completions", { method: "POST", signal: AbortSignal.timeout(60000),
-      headers: { "content-type": "application/json", authorization: "Bearer " + gt, accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" },
+      headers: { "content-type": "application/json", authorization: "Bearer " + gt, accept: "application/json" },
       body: JSON.stringify({ model, temperature: 0.2, max_tokens: 1500, messages: [{ role: "system", content: TR_SYS }, { role: "user", content: user }] }) });
-    if (!r.ok) throw new Error("GitHub Models " + model + " HTTP " + r.status);
-    const j = await r.json(); return j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    const raw = await r.text();
+    if (!r.ok) throw new Error("GitHub Models " + model + " HTTP " + r.status + " " + raw.slice(0, 120).replace(/\s+/g, " "));
+    let j; try { j = JSON.parse(raw); } catch { throw new Error("GitHub Models " + model + " JSON değil: " + raw.slice(0, 120).replace(/\s+/g, " ")); }
+    return j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
   });
   for (const t of tries) {
     try { const out = parseTrReply(await t(), titles.length); if (out) return out; log("çeviri: yanıt biçimi geçersiz"); } catch (e) { log("çeviri:", String(e.message || e)); }
   }
   /* son çare: anahtarsız makine çevirisi (kalitesi daha düşük ama başlık İngilizce kalmaz) */
-  const mt = await Promise.all(titles.map(machineTr));
-  if (mt.every(Boolean)) { log("çeviri: makine çevirisi kullanıldı"); return mt; }
+  const mt = await machineTr(titles);
+  if (mt) { log("çeviri: makine çevirisi kullanıldı"); return mt; }
   return null;
 }
-async function machineTr(t) {
-  const j = await get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q=" + encodeURIComponent(t), { json: true }, 2);
-  const s = Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(x => (x && x[0]) || "").join("").trim() : "";
-  return s ? s.slice(0, 300) : null;
+/* Tüm başlıklar tek istekte, satır satır: başlık başına istek atınca paylaşılan Actions IP'leri hemen 429 alıyor */
+export function splitMt(j, n) {
+  const s = Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(x => (x && x[0]) || "").join("") : "";
+  const a = s.split("\n").map(x => x.trim()).filter(Boolean);
+  return a.length === n ? a.map(x => x.slice(0, 300)) : null;
+}
+async function machineTr(titles) {
+  const q = titles.map(t => String(t).replace(/\s+/g, " ")).join("\n");
+  for (let n = 0; n < 3; n++) {
+    const j = await get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t", { json: true, headers: { "Content-Type": "application/x-www-form-urlencoded;charset=utf-8" }, body: "q=" + encodeURIComponent(q) }, 1);
+    const out = splitMt(j, titles.length); if (out) return out;
+    await new Promise(r => setTimeout(r, 4000 * (n + 1)));
+  }
+  return null;
 }
 export async function translate(items, old) {
   const cache = new Map(((old && old.items) || []).filter(x => x.tr).map(x => [x.u, x.tr]));
@@ -311,14 +323,17 @@ async function abuse() {
     k ? get("https://threatfox-api.abuse.ch/api/v1/", { json: true, headers: jh, body: JSON.stringify({ query: "get_iocs", days: 2 }) }) : null,
     k ? get("https://mb-api.abuse.ch/api/v1/", { json: true, headers: fh, body: "query=get_recent&selector=time" }) : null
   ]);
+  const uhKey = x => String(x.threat || "").replace(/_/g, " ").slice(0, 30) + (Array.isArray(x.tags) && x.tags[0] ? " · " + String(x.tags[0]).slice(0, 24) : "");
   const arr = (j, key) => j && Array.isArray(j[key]) ? j[key] : null;
   const uhl = arr(uh, "urls"), tfl = arr(tf, "data"), mbl = arr(mb, "data");
-  if (uh && !uhl) log("abuse.ch urlhaus yanıtı:", String(uh.query_status || "").slice(0, 40));
+  if (uh && !uhl) log("abuse.ch urlhaus yanıtı:", String(uh.query_status || "").slice(0, 40), "alanlar:", Object.keys(uh).slice(0, 6).join(","));
+  if (uhl) log("abuse.ch urlhaus:", uhl.length, "kayıt, ilk tarih:", String((uhl[0] || {}).dateadded || "-").slice(0, 30));
   if (tf && !tfl) log("abuse.ch threatfox yanıtı:", String(tf.query_status || "").slice(0, 40));
   if (mb && !mbl) log("abuse.ch bazaar yanıtı:", String(mb.query_status || "").slice(0, 40));
   const out = {
     feodo: fe ? feodoAgg(objList(fe)) : null,
-    urlhaus: uhl ? famAgg(uhl, "dateadded", x => String(x.threat || "").replace(/_/g, " ").slice(0, 30) + (Array.isArray(x.tags) && x.tags[0] ? " · " + String(x.tags[0]).slice(0, 24) : ""), 72) : null,
+    /* uç nokta zaten son 3 günü verir; tarih biçimi değişirse pencere yerine tüm listeyi say */
+    urlhaus: uhl && uhl.length ? (famAgg(uhl, "dateadded", uhKey, 72) || famAgg(uhl.map(x => ({ ...x, dateadded: new Date(NOW).toISOString() })), "dateadded", uhKey, 72)) : null,
     threatfox: tfl ? famAgg(tfl, "first_seen", x => String(x.malware_printable || x.malware || "").slice(0, 30), 48) : null,
     bazaar: mbl ? bazaarAgg(mbl) : null
   };
