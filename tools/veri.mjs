@@ -181,20 +181,32 @@ export function ransomAgg(list) {
     if (cc === "TR") { trg[grp] = (trg[grp] || 0) + 1; const sec = String(v.activity || v.sector || "").slice(0, 40); if (sec && sec !== "Not Found") trd[sec] = (trd[sec] || 0) + 1; }
   }
   const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
-  return n ? { n, from: new Date(from).toISOString(), to: new Date(to).toISOString(), groups: top(g, 10), countries: top(c, 12), me: top(me, 16), tr: { n: c.TR || 0, groups: top(trg, 6), sectors: top(trd, 6) } } : null;
+  return n ? { n, days: Math.max(1, Math.min(31, Math.ceil((NOW - from) / 864e5))), from: new Date(from).toISOString(), to: new Date(to).toISOString(), groups: top(g, 10), countries: top(c, 12), me: top(me, 16), tr: { n: c.TR || 0, groups: top(trg, 6), sectors: top(trd, 6) } } : null;
 }
 async function ransom() {
-  const key = process.env.RANSOMWARE_LIVE_KEY;
-  let list = null;
-  /* PRO (ücretsiz, anahtar my.ransomware.live'dan): X-API-KEY başlığıyla. Yol adı değişirse diğerleri denenir. */
-  if (key) for (const path of ["/victims/recent?order=discovered", "/victims/recent", "/recentvictims"]) {
-    const r = await get("https://api-pro.ransomware.live" + path, { json: true, headers: { "X-API-KEY": key, Accept: "application/json" } }, 1);
-    const l = Array.isArray(r) ? r : r && (r.victims || r.data || r.results);
-    if (Array.isArray(l) && l.length) { list = l; break; }
+  const key = process.env.RANSOMWARE_LIVE_KEY, d = new Date(NOW), prevM = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1));
+  const ym = x => x.getUTCFullYear() + "/" + String(x.getUTCMonth() + 1).padStart(2, "0");
+  const pick = r => { const l = Array.isArray(r) ? r : r && (r.victims || r.data || r.results); return Array.isArray(l) && l.length ? l : null; };
+  const H = { "X-API-KEY": key, Accept: "application/json" };
+  /* "son 100 kurban" yalnızca ~3 günü kapsıyor: son 30 günü görmek için bu ve geçen ayın tam listeleri de alınır.
+     Yol adları değişirse sıradaki denenir; hiçbiri açılmazsa elde kalan liste kullanılır ve sitede gerçek gün sayısı yazar. */
+  const sets = [];
+  const recent = (key && pick(await get("https://api-pro.ransomware.live/victims/recent?order=discovered", { json: true, headers: H }, 1)))
+    || pick(await get("https://api.ransomware.live/v2/recentvictims", { json: true }));
+  if (recent) sets.push(recent);
+  for (const m of [d, prevM]) {
+    const tries = [];
+    if (key) tries.push(["https://api-pro.ransomware.live/victims/" + ym(m), H], ["https://api-pro.ransomware.live/victims/" + m.getUTCFullYear() + "/" + (m.getUTCMonth() + 1), H]);
+    tries.push(["https://api.ransomware.live/v2/victims/" + ym(m), {}], ["https://api.ransomware.live/v2/victims/" + m.getUTCFullYear() + "/" + (m.getUTCMonth() + 1), {}]);
+    for (const [u, h] of tries) { const l = pick(await get(u, { json: true, headers: h }, 1)); if (l) { sets.push(l); log("fidye: aylık liste", ym(m), l.length); break; } }
   }
-  if (!list) list = await get("https://api.ransomware.live/v2/recentvictims", { json: true });
-  if (!Array.isArray(list)) return null;
-  return ransomAgg(list);
+  if (!sets.length) return null;
+  /* aynı kayıt iki listede olabilir: grup + kurum + tarih bileşimiyle tekilleştir (anahtar sonuçta saklanmaz) */
+  const seen = new Set(), list = [];
+  for (const v of sets.flat()) { const k = [v.group || v.group_name, v.victim || v.post_title || v.name, v.discovered || v.attackdate || v.published].join("|"); if (!seen.has(k)) { seen.add(k); list.push(v); } }
+  const a = ransomAgg(list);
+  if (a) log("fidye:", list.length, "kayıt,", a.days, "günü kapsıyor");
+  return a;
 }
 
 /* ── 2b. USOM (TR-CERT) zararlı bağlantılar: SADECE sayılar (adresler kaydedilmez) ── */
