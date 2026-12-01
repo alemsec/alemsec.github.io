@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nvD8jT71A6wBLNW+LUySO7K7/grCM/gTqEvY+AMTAYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nvD8jT71A6wBLNW+LUySO7K7/grCM/gTqEvY+AMTAYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://siberguvenlik.gov.tr; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050b17">
@@ -94,7 +94,7 @@
       <div class="radar" id="radar" hidden>
         <div class="rd-h">
           <div>
-            <h3 data-i18n="tw.rd.t">Oltalama Radarı</h3>
+            <h3><span data-i18n="tw.rd.t">Oltalama Radarı</span> <span class="rd-live" id="rdlive" hidden data-i18n="tw.rd.live">canlı</span></h3>
             <p class="mut" data-i18n="tw.rd.p">USOM'un her gün engellediği yeni zararlı adresler, neyi taklit ettiklerine göre. Adresler gösterilmez, yalnızca sayılar.</p>
           </div>
           <div class="mseg rd-w" role="group" data-i18n-aria="tw.rd.win" aria-label="Zaman aralığı">

@@ -568,9 +568,9 @@ const RD_COL = { banka: "#2ea8ff", market: "#c9a45c", arac: "#7ee0a1", kamu: "#f
 const RD_SKIP = { diger: 1, rastgele: 1 };
 let RD = null, rdWin = "7";
 function rdAgg(days) {
-  const o = { n: 0, th: {}, br: {}, tld: {}, free: 0, trick: 0, puny: 0, tr: 0 };
-  days.forEach(d => { o.n += d.n || 0; ["free", "trick", "puny", "tr"].forEach(k => { o[k] += d[k] || 0; });
-    ["th", "br", "tld"].forEach(k => Object.entries(d[k] || {}).forEach(([a, b]) => { o[k][a] = (o[k][a] || 0) + b; })); });
+  const o = { n: 0, th: {}, br: {}, tld: {}, cat: {}, src: {}, free: 0, trick: 0, puny: 0, tr: 0, ip: 0 };
+  days.forEach(d => { o.n += d.n || 0; ["free", "trick", "puny", "tr", "ip"].forEach(k => { o[k] += d[k] || 0; });
+    ["th", "br", "tld", "cat", "src"].forEach(k => Object.entries(d[k] || {}).forEach(([a, b]) => { o[k][a] = (o[k][a] || 0) + b; })); });
   return o;
 }
 const rdTop = (o, k, skip) => Object.entries(o || {}).filter(([a]) => !(skip && skip[a])).sort((a, b) => b[1] - a[1]).slice(0, k);
@@ -587,14 +587,16 @@ function radarDraw() {
   const D = (RD && RD.days) || [];
   if (!RD || (!D.length && !RD.all)) { sec.hidden = true; return; }
   sec.hidden = false; const trk = sec.closest(".trk"); if (trk) trk.hidden = false;
+  const allBtn = document.querySelector('.rd-w [data-rw="all"]'); if (allBtn) allBtn.hidden = !RD.all;
+  if (rdWin === "all" && !RD.all) rdWin = "7";
   const all = rdWin === "all", w = all ? D.length : +rdWin, cur = D.slice(-w), prv = all ? [] : D.slice(-2 * w, -w);
   const A = all ? { n: RD.total, th: RD.all.th, br: RD.all.br, tld: {}, free: RD.all.free, trick: RD.all.trick, puny: 0, tr: RD.all.tr } : rdAgg(cur);
-  const P = !all && prv.length === w ? rdAgg(prv) : null;
+  const P = !all && prv.length === w && (!RD.live || prv.every(d => d.live)) ? rdAgg(prv) : null;
   const N = cur.length, span = all ? "" : (N < w ? T("tw.rd.lastn").replace("{n}", N) : T("tw.rd.last" + w));
   const topTh = rdTop(A.th, 1, RD_SKIP)[0], topBr = rdTop(A.br, 1)[0], known = Object.entries(A.th || {}).filter(([k]) => !RD_SKIP[k]).reduce((s, x) => s + x[1], 0);
   /* özet kutuları */
   let h = '<div class="rd-k">' +
-    '<div class="big"><b>' + fmt(A.n) + (P ? rdChange(A.n, P.n) : "") + "</b><span>" + esc(all ? T("tw.rd.kall") : T("tw.rd.knew") + " · " + span) + "</span></div>" +
+    '<div class="big"><b>' + fmt(A.n) + (P ? rdChange(A.n, P.n) : "") + "</b><span>" + esc(all ? T("tw.rd.kall") : T("tw.rd.knew") + " · " + span) + (RD.live && RD.d24 != null && !all ? " · " + T("tw.rd.d24").replace("{n}", fmt(RD.d24)) : "") + "</span></div>" +
     (topBr ? "<div><b>" + esc(topBr[0]) + " <small>" + fmt(topBr[1]) + "</small></b><span>" + esc(T("tw.rd.kbrand")) + "</span></div>" : "") +
     (topTh ? '<div><b style="color:' + RD_COL[topTh[0]] + '">' + esc(rdTh(topTh[0])) + " <small>" + fmt(topTh[1]) + "</small></b><span>" + esc(T("tw.rd.ktheme")) + "</span></div>" : "") +
     "<div><b>" + pc(pct(A.free, A.n)) + "</b><span>" + esc(T("tw.rd.kfree")) + "</span></div></div>";
@@ -615,20 +617,90 @@ function radarDraw() {
     '<div class="bar rd-t"><span><i class="dot" style="background:' + RD_COL[k] + '"></i>' + esc(rdTh(k)) + '</span><i style="width:' + (n / mxT * 100) + "%;background:linear-gradient(90deg," + RD_COL[k] + ',transparent)"></i><b>' + fmt(n) + (P ? rdChange(n, (P.th || {})[k] || 0) : "") + "</b></div>").join("") : '<p class="mut">' + esc(T("tw.rd.none")) + "</p>") +
     '<p class="mini">' + esc(T("tw.rd.unk").replace("{n}", fmt(A.n - known)).replace("{p}", pc(pct(A.n - known, A.n)))) + "</p></div>" +
     '<div><p class="rd-l">' + esc(T("tw.rd.brands")) + "</p>" + (rdTop(A.br, 8).length ? barList(rdTop(A.br, 8), null, "#c9a45c") : '<p class="mut">' + esc(T("tw.rd.none")) + "</p>") + "</div></div>";
+  /* USOM'un kendi sınıflandırması (yalnızca canlı veride) */
+  const cats = rdTop(A.cat, 6), srcs = rdTop(A.src, 4);
+  if (cats.length || srcs.length) {
+    const nm = (cat, k) => (RD.names && RD.names[cat] && RD.names[cat][k]) || T("tw.rd." + cat + "." + k) || k;
+    const lab = (cat, k) => { const v = nm(cat, k); return v.indexOf("tw.rd.") === 0 ? k : v; };
+    h += '<div class="rd-g rd-g2">' + (cats.length ? "<div><p class=\"rd-l\">" + esc(T("tw.rd.cats")) + "</p>" + barList(cats, k => lab("desc", k), "#ff4d6d") + "</div>" : "") +
+      (srcs.length ? "<div><p class=\"rd-l\">" + esc(T("tw.rd.srcs")) + "</p>" + barList(srcs, k => lab("source", k), "#2ea8ff") + "</div>" : "") + "</div>";
+  }
   /* hileler ve uzantılar */
   const tl = rdTop(A.tld, 4).map(x => x[0]).join(" ");
   h += '<p class="rd-f">' + [A.trick ? T("tw.rd.trick").replace("{n}", fmt(A.trick)) : "", A.puny ? T("tw.rd.puny").replace("{n}", fmt(A.puny)) : "", A.tr ? T("tw.rd.tr").replace("{n}", fmt(A.tr)) : "", tl ? T("tw.rd.tld") + " " + tl : ""].filter(Boolean).map(esc).join(" · ") + "</p>";
   /* liste tarihi ve gecikme */
-  const age = Math.floor((Date.parse(new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)) - Date.parse(RD.listDate)) / 864e5);
+  let age = Math.floor((Date.parse(new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)) - Date.parse(RD.listDate)) / 864e5);
+  if (RD.live) age = 0;
   h += (age >= 2 ? '<p class="rd-late">' + esc(T("tw.rd.late").replace("{n}", age)) + "</p>" : "") +
-    (D.length < 7 ? '<p class="mini">' + esc(T("tw.rd.young").replace("{n}", D.length)) + "</p>" : "") +
-    '<p class="src">' + esc(T("tw.rd.src").replace("{d}", fdate(RD.listDate)).replace("{t}", fmt(RD.total))) + " · " + esc(RD.src === "resmi" ? T("tw.rd.off") : T("tw.rd.mirror")) + "</p>";
+    (D.length < 7 && !RD.live ? '<p class="mini">' + esc(T("tw.rd.young").replace("{n}", D.length)) + "</p>" : "") +
+    (RD.live ? '<p class="src">' + esc(T("tw.rd.livesrc").replace("{t}", fmt(RD.total)).replace("{s}", RD.newest || "")) + "</p>" :
+    '<p class="src">' + esc(T("tw.rd.src").replace("{d}", fdate(RD.listDate)).replace("{t}", fmt(RD.total))) + " · " + esc(RD.src === "resmi" ? T("tw.rd.off") : T("tw.rd.mirror")) + "</p>");
+  const lb = $("#rdlive"); if (lb) lb.hidden = !RD.live;
   box.innerHTML = h;
 }
 const fdate = d => { const x = new Date(d + "T12:00:00Z"); return isNaN(x) ? d : x.toLocaleDateString(loc(), { day: "numeric", month: "short" }); };
 document.querySelector(".rd-w").addEventListener("click", e => { const b = e.target.closest("[data-rw]"); if (!b) return; rdWin = b.dataset.rw;
-  document.querySelectorAll(".rd-w [data-rw]").forEach(x => x.setAttribute("aria-pressed", x === b)); radarDraw(); });
-Site.data("radar.json").then(d => { RD = d; radarDraw(); }).catch(() => {});
+  document.querySelectorAll(".rd-w [data-rw]").forEach(x => x.setAttribute("aria-pressed", x === b)); radarDraw();
+  if (rdWin === "30" && LV.ok && LV.days < 31) liveRun(31); });
+
+/* Canlı veri: USOM API'si yalnızca Türkiye'den açılıyor ve tarayıcı isteklerine izin veriyor (CORS: *).
+   Türkiye'den girenin tarayıcısı son günlerin kayıtlarını doğrudan USOM'dan çeker ve yalnızca SAYAR; adresler sayfaya hiç yazılmaz.
+   Erişemeyenler (yurt dışı) saklanan radar.json'u görür. Sunucuyu yormamak için sonuç 10 dakika tarayıcıda tutulur. */
+const SGB = "https://siberguvenlik.gov.tr/api/", LV = { ok: false, days: 0, busy: false, stored: null, rec: new Map(), total: null, names: null };
+async function sgb(path, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 9000);
+  try { const r = await fetch(SGB + path, { signal: c.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" }); if (!r.ok) throw new Error(r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+const sgbTime = s => { const t = Date.parse(String(s || "").replace(" ", "T").slice(0, 19) + "+03:00"); return isNaN(t) ? null : t; };
+/* katalog uç noktaları (kategori ve kaynak adları): yapısı belgelenmediği için esnek okunur */
+function catNames(j) {
+  const arr = Array.isArray(j) ? j : j && (j.models || j.data || j.items) || [], o = {};
+  arr.forEach(x => { if (!x || typeof x !== "object") return; const v = Object.values(x).filter(y => typeof y === "string");
+    const code = v.find(y => /^[A-Z]{2,3}$/.test(y)), name = v.filter(y => y !== code).sort((a, b) => b.length - a.length)[0]; if (code && name) o[code] = name; });
+  return o;
+}
+async function liveRun(days) {
+  if (LV.busy) return; LV.busy = true;
+  try {
+    const key = "rdlive", now = Date.now();
+    let cache = null; try { cache = JSON.parse(sessionStorage.getItem(key) || "null"); } catch {}
+    if (!(cache && now - cache.t < 6e5 && cache.days >= days)) {
+      const since = now - days * 864e5;
+      for (let p = 0; p < 16; p++) {
+        const j = await sgb("address/index?page=" + p + "&per-page=2000", p ? 15000 : 7000), m = (j && j.models) || [];
+        if (j && j.totalCount) LV.total = j.totalCount;
+        m.forEach(x => { if (x && x.id != null && !LV.rec.has(x.id)) { LV.rec.set(x.id, { u: x.url, ty: x.type, de: x.desc, so: x.source, d: x.date }); } });
+        const last = m.length ? sgbTime(m[m.length - 1].date) : null;
+        if (m.length < 2000 || (last && last < since)) break;
+      }
+      if (!LV.names) LV.names = { desc: {}, source: {} };
+      await Promise.all([["desc", "address-description/index"], ["source", "address-source/index"]].map(([k, pth]) =>
+        sgb(pth, 6000).then(j => { LV.names[k] = catNames(j); }).catch(() => {})));
+      cache = { t: now, days, total: LV.total, names: LV.names, rec: [...LV.rec.values()] };
+      try { sessionStorage.setItem(key, JSON.stringify(cache)); } catch {}
+    } else { LV.total = cache.total; LV.names = cache.names; }
+    const R = await import("./radar-sinif.mjs"), since = now - days * 864e5, by = {};
+    let newest = 0, d24 = 0;
+    cache.rec.forEach(x => {
+      const t = sgbTime(x.d); if (!t || t < since) return; if (t > newest) newest = t; if (now - t < 864e5) d24++;
+      const day = String(x.d).slice(0, 10), g = by[day] || (by[day] = { hosts: [], n: 0, ip: 0, cat: {}, src: {} });
+      g.n++; if (x.de) g.cat[x.de] = (g.cat[x.de] || 0) + 1; if (x.so) g.src[x.so] = (g.src[x.so] || 0) + 1;
+      const h = /ip/.test(x.ty || "") ? "" : R.host(x.u); if (h) g.hosts.push(h); else g.ip++;
+    });
+    /* en eski gün yarım kalır (kesim gün ortasına denk gelir): grafikte yanıltmasın diye atılır */
+    const cut = new Date(since + 3 * 36e5).toISOString().slice(0, 10);
+    const live = Object.keys(by).filter(d => d > cut).sort().map(d => { const g = by[d], s = R.stats(g.hosts); return { ...s, d, n: g.n, ip: g.ip, cat: g.cat, src: g.src, live: 1 }; });
+    if (!live.length) throw new Error("boş");
+    const st = LV.stored || {}, first = live[0].d;
+    RD = { ...st, live: true, days: [...(st.days || []).filter(x => x.d < first), ...live], total: LV.total || st.total, d24, names: LV.names,
+      newest: new Date(newest + 3 * 36e5).toISOString().slice(0, 16).replace("T", " "), all: st.all };
+    LV.ok = true; LV.days = days; radarDraw();
+  } catch (e) { /* yurt dışı ya da USOM kapalı: saklanan veri kalır */ }
+  finally { LV.busy = false; }
+}
+Site.data("radar.json").then(d => { LV.stored = d; if (!LV.ok) { RD = d; radarDraw(); } else { RD = { ...d, ...RD, all: d.all }; radarDraw(); } }).catch(() => {});
+liveRun(15);
 let liveTried = false;
 const drawLive = () => { kevDraw(); if (!liveTried) return; ransomDraw(); usomDraw(); abDraw(); epDraw(); trrDraw(); };
 Site.data("canli.json").then(d => { LIVE = d; liveTried = true; drawLive(); if (view === "map") renderMap(); });
