@@ -59,7 +59,6 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
 .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);font:.76rem var(--mono)}
 .glist .fbar button.ftag{display:inline-flex;width:auto;grid-template-columns:none;padding:3px 8px;border:1px solid rgba(201,164,92,.5);border-radius:5px;background:rgba(201,164,92,.08);color:var(--gold);font:.74rem var(--mono);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .glist .fbar button.lnk{display:inline;width:auto;padding:0 2px;color:var(--mute)}
-#map text.ml{font:600 11px var(--mono);fill:#c9d8ea;paint-order:stroke;stroke:#061226;stroke-width:3px;pointer-events:none}
 
 /* ── 4. Sahne ── */
 .stage{position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;border-radius:0 0 10px 0;background:#050d1c}
@@ -81,16 +80,24 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
 .cmpbar button{font:inherit;background:none;color:var(--mute);border:1px solid var(--line);border-radius:5px;min-height:30px;padding:0 8px;cursor:pointer;white-space:nowrap}
 
 /* ── 5. Harita ── */
-#map{position:absolute;inset:0;width:100%;height:100%}
-#map path.c{stroke:#0a1d36;stroke-width:.5;cursor:pointer;transition:fill .3s}
-#map path.c:hover{stroke:var(--gold);stroke-width:1}
-#map path.c.sel{stroke:var(--gold);stroke-width:1.4}
-.mseg{position:absolute;left:12px;top:12px;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(5,11,23,.85)}
+#v-map{background:radial-gradient(ellipse at 45% 45%,#0a1a33 0,#050b17 70%)}
+#mapc{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.mtop{position:absolute;left:12px;top:12px;right:300px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.mtop .mseg{pointer-events:auto}
+.mseg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:rgba(5,11,23,.85)}
 .mseg button{font:.8rem var(--mono);background:none;border:0;color:var(--mute);padding:0 12px;min-height:34px;cursor:pointer}
 .mseg button[aria-pressed=true]{background:rgba(201,164,92,.14);color:var(--gold)}
 .mside{position:absolute;right:12px;top:12px;width:min(270px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(5,11,23,.9);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.84rem;color:var(--mute)}
 .mside h4{margin:0 0 6px;font:700 .82rem var(--mono);color:var(--gold)}
 .mside p{margin:0 0 10px}
+.mside .mb{display:grid;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:3px 0;border-radius:4px}
+.mside .mb:hover span,.mside .mb.on span{color:var(--gold)}
+.mside .mb:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mleg{display:grid;grid-template-columns:1fr 1fr;margin:0 0 12px;font:.72rem var(--mono);color:var(--mute)}
+.mleg i{grid-column:1/-1;height:6px;border-radius:3px;margin-bottom:4px;background:linear-gradient(90deg,#5a2a3c,#ff4d6d)}
+.mside.t .bar i{background:linear-gradient(90deg,#f0c46a,transparent)}
+.mleg.t i{background:linear-gradient(90deg,#4d3f22,#f0c46a)}
+.mleg span+span{text-align:right}
 .bar{display:grid;grid-template-columns:96px minmax(0,1fr) 28px;gap:8px;align-items:center;font:.76rem var(--mono);color:var(--mute);margin-bottom:5px}
 .bar i{display:block;height:8px;border-radius:2px;background:linear-gradient(90deg,var(--c,#ff4d6d),rgba(255,77,109,.25))}
 .bar b{color:var(--text);text-align:right;font-weight:500}
@@ -170,6 +177,8 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
 .kn{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 12px}
 .kn div{border:1px solid var(--line);border-radius:6px;padding:9px 11px}
 .kn b{display:block;font:700 1.45rem var(--mono);color:var(--text)}
+.kn.ab3{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.kn.ab3 b{font-size:1.15rem}
 .kn .r b{color:#ff4d6d}
 .kn span{font:.72rem var(--mono);color:var(--mute)}
 .kev .src{font:.72rem var(--mono);color:#5c7695;margin-top:8px}
@@ -199,7 +208,9 @@ body[data-page=threat] .backpill{display:none}                 /* menü zaten ü
   .pre button,.cats button{flex:none}
   .drw{top:auto;left:0;right:0;bottom:0;width:100%;height:88%;border-left:0;border-top:1px solid rgba(201,164,92,.45);border-radius:14px 14px 0 0;transform:translateY(104%)}
   .drw.on{transform:none}
-  .mside{top:auto;bottom:12px;max-height:38%}
+  .mside{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:40%}
+  .mtop{right:12px}
+  .mseg button{padding:0 9px;font-size:.74rem}
   .hint{display:none}
   .stage{height:min(calc(100svh - var(--hh) - 40px),135vw);min-height:400px}
 }

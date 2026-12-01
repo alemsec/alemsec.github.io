@@ -1,0 +1,7 @@
+# alemSecurity güvenlik bildirimi / security contact
+# Sitede bir güvenlik açığı bulursan lütfen iletişim sayfasındaki kanallardan haber ver.
+# If you find a security issue on this site, please report it through the contact page.
+Contact: https://alemsec.github.io/index.html#iletisim
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://alemsec.github.io/.well-known/security.txt

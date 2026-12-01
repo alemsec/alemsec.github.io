@@ -2,41 +2,38 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nvD8jT71A6wBLNW+LUySO7K7/grCM/gTqEvY+AMTAYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>404 · alemSecurity</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='40 36 120 128'%3E%3Cpath d='M100 42L150.23 71L150.23 129L100 158L49.77 129L49.77 71Z' fill='%232ea8ff' stroke='%23d4ac5b' stroke-width='14' stroke-linejoin='round'/%3E%3Cpath d='M89 108.66A27 27 0 1 1 111 108.66L121 150H79Z' fill='%2304070c'/%3E%3Ccircle cx='100' cy='84' r='13' fill='%23ff3b4e'/%3E%3C/svg%3E">
 <style>
-/* Bu sayfa kasıtlı olarak tek dosya: GitHub Pages 404'ü her adreste gösterir, göreli yollar bozulabilir */
+/* Bu sayfa kasıtlı olarak tek dosya (+ /assets/oyun.js): GitHub Pages 404'ü her adreste gösterir, göreli yollar bozulabilir */
 html{color-scheme:dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#050b17 radial-gradient(60% 40% at 80% 0%,rgba(46,168,255,.14),transparent 70%);color:#d6e4f5;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;text-align:center}
-.c{max-width:420px}
-.n{margin:0;font:700 clamp(4rem,18vw,7rem)/1 ui-monospace,Menlo,Consolas,monospace;color:#c9a45c;text-shadow:0 0 30px rgba(201,164,92,.35)}
-p{color:#7f97b5;line-height:1.6}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;box-sizing:border-box;background:#050b17 radial-gradient(60% 40% at 80% 0%,rgba(46,168,255,.14),transparent 70%);color:#d6e4f5;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;text-align:center}
+.c{width:100%;max-width:680px}
+.n{margin:0;font:700 clamp(3.4rem,14vw,6rem)/1 ui-monospace,Menlo,Consolas,monospace;color:#c9a45c;text-shadow:0 0 30px rgba(201,164,92,.35)}
+p{color:#7f97b5;line-height:1.6;max-width:460px;margin:12px auto}
+.game{margin:22px 0 6px;border:1px solid rgba(201,164,92,.25);border-radius:10px;background:rgba(3,8,18,.6);overflow:hidden}
+#g{display:block;margin:0 auto;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#g:focus-visible{outline:2px solid #c9a45c;outline-offset:-2px}
+.h{font:.76rem ui-monospace,Menlo,Consolas,monospace;color:#5d7594;margin:8px auto 22px}
 a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:1px solid #2ea8ff;border-radius:6px;background:#2ea8ff;color:#02101f;font-weight:600;text-decoration:none}
 a:hover{box-shadow:0 0 22px rgba(46,168,255,.6)}
-.ln{height:0;margin:46px -40px 34px;border-top:1px solid rgba(201,164,92,.45)}
-.n{cursor:pointer}
+a:focus-visible{outline:2px solid #c9a45c;outline-offset:3px}
 </style>
 </head>
 <body>
-<div class="c">
-  <h1 class="n" id="n">404</h1>
-  <div class="ln" id="ln"></div>
-  <p id="m">Aradığın sayfa bulunamadı. Taşınmış ya da henüz yayınlanmamış olabilir.</p>
+<main class="c">
+  <h1 class="n">404</h1>
+  <p id="m">Aradığın sayfa bulunamadı. Taşınmış ya da henüz yayınlanmamış olabilir. Beklerken örümceği yakalamayı dene.</p>
+  <div class="game"><canvas id="g" role="img" tabindex="0" aria-label="Örümcek kovalama oyunu"></canvas></div>
+  <p class="h" id="hint">Boşluk / ↑ zıpla · ↓ eğil</p>
   <!-- Proje sayfasıysa (kullaniciadi.github.io/repo-adi) href="/repo-adi/" yaz; kullaniciadi.github.io ise "/" kalsın -->
-  <a href="/">alemSecurity</a>
-</div>
-<!-- küçük sahne: kapı, göz, örümcek, çöp adam (assets/sahne.js). Proje sayfasıysa yolu /repo-adi/assets/sahne.js yap -->
-<script src="/assets/sahne.js"></script>
-<script>
-(function(){
-/* dil: sitenin seçimi (lg) ya da tarayıcı dili; İngilizceyse metni değiştir */
-var l=null;try{l=localStorage.getItem("lg")}catch(e){}
-if(l!=="tr"&&l!=="en")l=/^tr/i.test(navigator.language)?"tr":"en";
-if(l==="en"){document.documentElement.lang="en";document.getElementById("m").textContent="Page not found. It may have moved or isn\u2019t published yet."}
-var ln=document.getElementById("ln"),go=function(){window.Sahne&&Sahne.play(ln,{edge:"top"})};
-setTimeout(go,900);document.getElementById("n").addEventListener("click",go)})();
-</script>
+  <a href="/" id="home">Ana sayfaya dön</a>
+</main>
+<!-- Proje sayfasıysa yolu /repo-adi/assets/oyun.js yap -->
+<script src="/assets/oyun.js"></script>
 </body>
 </html>

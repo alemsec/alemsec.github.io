@@ -94,7 +94,7 @@ function row(i, showCats) {
     ? '<div class="tip ed" id="' + id + '" role="group" aria-label="' + esc(T("gw.edit")) + '"><label>TR<input class="ed-tr" value="' + esc(i.d.tr) + '"></label><label>EN<input class="ed-en" value="' + esc(i.d.en) + '"></label><button type="button" class="ed-cp">' + esc(T("gw.copyrow")) + "</button><small>" + esc(T("gw.edhint")) + "</small></div>"
     : '<span class="tip" role="tooltip" id="' + id + '">' + esc(d) + "</span>";
   return '<div class="it' + (EDIT && !real ? " miss" : "") + '" data-ix="' + ITEMS.indexOf(i) + '"' + (st ? ' style="--c:' + COL[st][1] + '"' : "") + '>' +
-    '<a href="' + esc(i.url) + '" target="_blank" rel="noopener"><b>' + (i.tg ? TGI : i.yt ? YTI : "") + esc(i.label) + mk + "</b>" +
+    '<a href="' + esc(i.url) + '" target="_blank" rel="noopener noreferrer"><b>' + (i.tg ? TGI : i.yt ? YTI : "") + esc(i.label) + mk + "</b>" +
     (showCats ? "<small>" + esc(i.cats.map(x => pick(CAT[x.c].name)).join(" · ")) + "</small>" : "") + "</a>" +
     '<button type="button" class="ib" aria-label="' + esc(T("gw.info")) + '" aria-expanded="false" aria-describedby="' + id + '">!</button>' + tip + "</div>";
 }

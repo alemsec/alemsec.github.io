@@ -358,7 +358,7 @@ function renderMd(el, text, baseDir) {
     }
   });
 
-  $$("a[href^=http]", el).forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  $$("a[href^=http]", el).forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
 
   $$("p", el).forEach(p => {
     const kids = Array.from(p.childNodes).filter(n => !(n.nodeType === 3 && !n.textContent.trim()));

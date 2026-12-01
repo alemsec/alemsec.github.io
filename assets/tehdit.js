@@ -15,13 +15,16 @@ const ORDER = ["ru", "cr", "na", "cn", "kp", "xx", "ir"];
 const PRE = ["all", "me", "st", "cr"];
 const ME_CC = [376, 422, 275, 784, 760, 792];
 const ME_MAP = [792, 364, 368, 760, 422, 376, 275, 400, 682, 784, 634, 414, 48, 512, 887, 818];
-const CCN = { 643: ["Rusya", "Russia"], 156: ["Çin", "China"], 408: ["Kuzey Kore", "North Korea"], 364: ["İran", "Iran"], 704: ["Vietnam", "Vietnam"], 586: ["Pakistan", "Pakistan"], 356: ["Hindistan", "India"], 422: ["Lübnan", "Lebanon"], 112: ["Belarus", "Belarus"], 792: ["Türkiye", "Türkiye"], 376: ["İsrail", "Israel"], 275: ["Filistin", "Palestine"], 784: ["BAE", "UAE"], 760: ["Suriye", "Syria"], 410: ["Güney Kore", "South Korea"], 398: ["Kazakistan", "Kazakhstan"] };
+const CCN = { 643: ["Rusya", "Russia"], 156: ["Çin", "China"], 408: ["Kuzey Kore", "North Korea"], 364: ["İran", "Iran"], 704: ["Vietnam", "Vietnam"], 586: ["Pakistan", "Pakistan"], 356: ["Hindistan", "India"], 422: ["Lübnan", "Lebanon"], 112: ["Belarus", "Belarus"], 792: ["Türkiye", "Türkiye"], 376: ["İsrail", "Israel"], 275: ["Filistin", "Palestine"], 784: ["BAE", "UAE"], 760: ["Suriye", "Syria"], 410: ["Güney Kore", "South Korea"], 840: ["ABD", "USA"], 826: ["Birleşik Krallık", "UK"], 682: ["S. Arabistan", "Saudi Arabia"], 276: ["Almanya", "Germany"], 398: ["Kazakistan", "Kazakhstan"] };
 const TAC = { "reconnaissance": ["Keşif", "Reconnaissance"], "resource-development": ["Kaynak geliştirme", "Resource development"], "initial-access": ["İlk erişim", "Initial access"], "execution": ["Çalıştırma", "Execution"], "persistence": ["Kalıcılık", "Persistence"], "privilege-escalation": ["Yetki yükseltme", "Privilege escalation"], "stealth": ["Gizlenme", "Stealth"], "defense-impairment": ["Savunmayı bozma", "Defense impairment"], "defense-evasion": ["Savunma atlatma", "Defense evasion"], "credential-access": ["Kimlik bilgisi", "Credential access"], "discovery": ["İç keşif", "Discovery"], "lateral-movement": ["Yanal hareket", "Lateral movement"], "collection": ["Toplama", "Collection"], "command-and-control": ["Komuta-kontrol", "Command and control"], "exfiltration": ["Dışarı sızdırma", "Exfiltration"], "impact": ["Etki", "Impact"] };
 const SEC = { "Devlet": "Government", "Savunma": "Defense", "Enerji": "Energy", "Finans": "Finance", "Sağlık": "Health", "Telekom": "Telecom", "Eğitim": "Education", "Teknoloji": "Technology", "Üretim": "Manufacturing", "Medya": "Media", "STK / aktivist": "NGO / activists", "Havacılık": "Aviation", "Kripto": "Crypto", "Perakende": "Retail" };
 const tr = () => Site.L !== "en";
 const two = a => a ? (tr() ? a[0] : a[1]) : "";
 const cName = k => T("tw.c." + k);
-const ccName = c => two(CCN[c]) || "#" + c;
+/* ISO ülke kodları: sayısal (harita) ↔ iki harfli (fidye verisi). Ad, tarayıcının kendi ülke adlarından gelir. */
+const N2A = {}, A2N = {}; "AW533AF4AO24AI660AX248AL8AD20AE784AR32AM51AS16AQ10TF260AG28AU36AT40AZ31BI108BE56BJ204BQ535BF854BD50BG100BH48BS44BA70BL652BY112BZ84BM60BO68BR76BB52BN96BT64BV74BW72CF140CA124CC166CH756CL152CN156CI384CM120CD180CG178CK184CO170KM174CV132CR188CU192CW531CX162KY136CY196CZ203DE276DJ262DM212DK208DO214DZ12EC218EG818ER232EH732ES724EE233ET231FI246FJ242FK238FR250FO234FM583GA266GB826GE268GG831GH288GI292GN324GP312GM270GW624GQ226GR300GD308GL304GT320GF254GU316GY328HK344HM334HN340HR191HT332HU348ID360IM833IN356IO86IE372IR364IQ368IS352IL376IT380JM388JE832JO400JP392KZ398KE404KG417KH116KI296KN659KR410KW414LA418LB422LR430LY434LC662LI438LK144LS426LT440LU442LV428MO446MF663MA504MC492MD498MG450MV462MX484MH584MK807ML466MT470MM104ME499MN496MP580MZ508MR478MS500MQ474MU480MW454MY458YT175NA516NC540NE562NF574NG566NI558NU570NL528NO578NP524NR520NZ554OM512PK586PA591PN612PE604PH608PW585PG598PL616PR630KP408PT620PY600PS275PF258QA634RE638RO642RU643RW646SA682SD729SN686SG702GS239SH654SJ744SB90SL694SV222SM674SO706PM666RS688SS728ST678SR740SK703SI705SE752SZ748SX534SC690SY760TC796TD148TG768TH764TJ762TK772TM795TL626TO776TT780TN788TR792TV798TW158TZ834UG800UA804UM581UY858US840UZ860VA336VC670VE862VG92VI850VN704VU548WF876WS882YE887ZA710ZM894ZW716".replace(/([A-Z]{2})(\d+)/g, (_, a, n) => { N2A[+n] = a; A2N[a] = +n; return ""; });
+const regionName = a => { try { return new Intl.DisplayNames([tr() ? "tr" : "en"], { type: "region" }).of(a) || a; } catch (e) { return a; } };
+const ccName = c => two(CCN[c]) || (N2A[c] ? regionName(N2A[c]) : "#" + c);
 const tacName = s => two(TAC[s]) || s;
 const secName = s => tr() ? s : (SEC[s] || s);
 /* MITRE metinlerinin Türkçesi: data/mitre-tr.json. Çeviri yoksa İngilizce asıl metin gösterilir. */
@@ -272,14 +275,14 @@ function detail(n) {
     h += "<h4>" + esc(T("tw.p.tac")) + "</h4>" + bars(o, c);
     if (o.s.length) h += "<h4>" + esc(T("tw.p.sw")) + '</h4><div class="chips">' + o.s.map(sid => { const s = byId[sid]; return s ? '<button type="button" data-go="' + sid + '" class="' + (s.o.y === "m" ? "m" : "") + '">' + esc(s.o.n) + "</button>" : ""; }).join("") + "</div>";
     if (o.k.length) h += "<h4>" + esc(T("tw.camp")) + '</h4><div class="chips">' + o.k.map(k => "<span>" + esc(k) + "</span>").join("") + "</div>";
-    if (o.t.length) h += "<details><summary>" + esc(T("tw.p.techs")) + " (" + o.t.length + ')</summary><ul class="tl2">' + o.t.map(t => '<li><a href="https://attack.mitre.org/techniques/' + t[0].replace(".", "/") + '/" target="_blank" rel="noopener"><span>' + t[0] + "</span>" + esc(tN(t[0], t[1])) + "</a></li>").join("") + "</ul></details>";
+    if (o.t.length) h += "<details><summary>" + esc(T("tw.p.techs")) + " (" + o.t.length + ')</summary><ul class="tl2">' + o.t.map(t => '<li><a href="https://attack.mitre.org/techniques/' + t[0].replace(".", "/") + '/" target="_blank" rel="noopener noreferrer"><span>' + t[0] + "</span>" + esc(tN(t[0], t[1])) + "</a></li>").join("") + "</ul></details>";
   } else {
     top = '<div class="id">' + esc(o.id) + " · " + esc(T(o.y === "m" ? "tw.s.mal" : "tw.s.tool")) + "</div><h3>" + esc(o.n) + '</h3><span class="tag" style="--c:' + c + '"><i></i>' + o.g + " " + esc(T("tw.groups")) + '</span><div class="acts"><button type="button" data-a="link">' + esc(T("tw.p.link")) + "</button></div>";
     h += "<h4>" + esc(T("tw.p.desc")) + "</h4>" + descHtml(o);
     if (o.p.length) h += "<h4>" + esc(T("tw.p.plat")) + '</h4><div class="chips">' + o.p.map(p => "<span>" + esc(p) + "</span>").join("") + "</div>";
     h += "<h4>" + esc(T("tw.p.users")) + '</h4><div class="chips">' + [...n.nb].sort((a, b) => a.o.n.localeCompare(b.o.n)).map(g => '<button type="button" data-go="' + g.id + '">' + esc(g.o.n) + "</button>").join("") + "</div>";
   }
-  h += '<a class="out" href="' + esc(o.u) + '" target="_blank" rel="noopener">' + esc(T("tw.p.open")) + "</a>";
+  h += '<a class="out" href="' + esc(o.u) + '" target="_blank" rel="noopener noreferrer">' + esc(T("tw.p.open")) + "</a>";
   $("#dh").innerHTML = top; $("#db").innerHTML = h; $("#db").scrollTop = 0; dw.classList.add("on");
 }
 $("#dh").addEventListener("click", e => {
@@ -306,38 +309,92 @@ function compare() {
   if (view === "web") { const mx = (cmpA.fx + cmpB.fx) / 2, my = (cmpA.fy + cmpB.fy) / 2, d = Math.hypot(cmpA.fx - cmpB.fx, cmpA.fy - cmpB.fy), dwid = innerWidth > 600 ? Math.min(370, W) : 0, k = Math.min(2.2, (W - dwid) * .6 / Math.max(d, 60)); d3.select(cv).transition().duration(RM ? 0 : 1100).call(zoom.transform, d3.zoomIdentity.translate((W - dwid) / 2 - mx * k, H / 2 - my * k).scale(k)); }
 }
 
-/* ── 8. Harita ── */
-let mapG = null, reg = "w";
-function renderMap() {
-  if (!WORLD) return; const svg = d3.select("#map"), r = $("#v-map").getBoundingClientRect(); if (!r.width) return;
-  svg.attr("viewBox", "0 0 " + r.width + " " + r.height).attr("aria-label", T("tw.map.help"));
-  const feats = topojson.feature(WORLD, WORLD.objects.countries).features, counts = {};
-  G.forEach(g => { if (vis.has(g.id) && g.cc) counts[g.cc] = (counts[g.cc] || 0) + 1; });
-  const mx = d3.max(Object.values(counts)) || 1, mob = innerWidth <= 600;
-  const proj = d3.geoNaturalEarth1().fitExtent([[16, 52], [r.width - (mob ? 16 : 290), r.height - (mob ? 150 : 16)]], { type: "FeatureCollection", features: reg === "me" ? feats.filter(f => ME_MAP.indexOf(+f.id) >= 0) : feats });
-  const path = d3.geoPath(proj), col = d3.scaleSequentialSqrt([0, mx], t => d3.interpolateRgb("#123459", "#ff4d6d")(t));
-  if (!mapG) { svg.append("path").attr("class", "sph"); mapG = svg.append("g"); }
-  svg.select(".sph").datum({ type: "Sphere" }).attr("d", path).attr("fill", "#061226").attr("stroke", "#12305a");
-  mapG.selectAll("path.c").data(feats, d => d.id).join(enter => enter.append("path").attr("class", "c")
-    .on("pointermove", (e, d) => { const n = counts[+d.id] || 0, gs = G.filter(g => vis.has(g.id) && g.cc === +d.id).map(g => g.n); showTip(e, esc(d.properties.name) + "<small>" + (n ? n + " " + esc(T("tw.groups")) + ": " + esc(gs.slice(0, 5).join(", ")) + (gs.length > 5 ? "…" : "") : esc(T("tw.map.nogroup"))) + "</small>", n ? "#ff4d6d" : "#2ea8ff"); })
-    .on("pointerleave", hideTip)
-    .on("click", (e, d) => { const id = +d.id; if (!counts[id]) { toast(T("tw.map.nogroup")); return; } F.cc = F.cc === id ? null : id; apply(); }))
-    .classed("sel", d => +d.id === F.cc).transition().duration(RM ? 0 : 600).attr("d", path)
-    .attr("fill", d => counts[+d.id] ? col(counts[+d.id]) : (reg === "me" && ME_MAP.indexOf(+d.id) >= 0 ? "#163a63" : "#0a1a33"))
-    .attr("stroke", d => reg === "me" && ME_MAP.indexOf(+d.id) >= 0 ? "#3d6797" : null);
-  /* Orta Doğu görünümünde ülke adları */
-  const lab = svg.selectAll("text.ml").data(reg === "me" ? feats.filter(f => ME_MAP.indexOf(+f.id) >= 0 && path.area(f) > 260) : [], d => d.id);
-  lab.join("text").attr("class", "ml").attr("text-anchor", "middle").attr("x", d => path.centroid(d)[0]).attr("y", d => path.centroid(d)[1]).text(d => CCN[+d.id] ? ccName(+d.id) : d.properties.name);
-  const meG = G.filter(g => vis.has(g.id) && (g.me || g.c === "ir")), top = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 6);
-  let h = "<h4>" + esc(T(reg === "me" ? "tw.map.me" : "tw.map.world")) + "</h4><p>" + esc(T("tw.map.help")) + "</p>";
-  if (reg === "me" && LIVE && LIVE.ransom && LIVE.ransom.me.length) h += "<h4>" + esc(T("tw.rw.mec")) + "</h4>" + LIVE.ransom.me.slice(0, 8).map(([c, n]) => '<div class="bar"><span>' + esc((() => { try { return new Intl.DisplayNames([Site.L === "tr" ? "tr" : "en"], { type: "region" }).of(c); } catch (e) { return c; } })()) + '</span><i style="width:' + (n / LIVE.ransom.me[0][1] * 100) + '%"></i><b>' + n + "</b></div>").join("");
-  if (reg === "me") h += "<h4>" + esc(T("tw.map.megroups")) + " (" + meG.length + ')</h4><div class="chips">' + meG.slice(0, 40).map(g => '<button type="button" data-go="' + g.id + '">' + esc(g.n) + "</button>").join("") + "</div>";
-  else h += "<h4>" + esc(T("tw.map.top")) + "</h4>" + top.map(c => '<div class="bar"><span>' + esc(ccName(+c)) + '</span><i style="width:' + (counts[c] / counts[top[0]] * 100) + '%"></i><b>' + counts[c] + "</b></div>").join("");
-  $("#mside").innerHTML = h;
+/* ── 8. Harita: noktalı dünya. İki katman: grupların atfedildiği ülkeler (MITRE) ve fidye saldırısı ilan edilen ülkeler (son 30 gün) ── */
+let reg = "w", lay = "o", MP = null, mapHover = -1, mapRaf = 0;
+const mcv = $("#mapc"), mctx = mcv.getContext("2d");
+function mapValues() {
+  const v = {};
+  if (lay === "o") G.forEach(g => { if (vis.has(g.id) && g.cc) v[g.cc] = (v[g.cc] || 0) + 1; });
+  else if (LIVE && LIVE.ransom) (LIVE.ransom.countries || []).concat(LIVE.ransom.me || []).forEach(([a, n]) => { const id = A2N[a]; if (id) v[id] = Math.max(v[id] || 0, n); });
+  return v;
 }
-$("#mside").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { setView("web"); select(byId[b.dataset.go]); } });
+function renderMap() {
+  if (!WORLD) return; const r = $("#v-map").getBoundingClientRect(); if (!r.width) return;
+  const mob = innerWidth <= 600, W2 = r.width, H2 = r.height, dpr = Math.min(2, devicePixelRatio || 1);
+  mcv.width = W2 * dpr; mcv.height = H2 * dpr; mcv.style.width = W2 + "px"; mcv.style.height = H2 + "px";
+  const all = topojson.feature(WORLD, WORLD.objects.countries).features.filter(f => f.id !== "010");
+  const feats = reg === "me" ? all.filter(f => ME_MAP.indexOf(+f.id) >= 0) : all;
+  const pad = mob ? [[10, 58], [W2 - 10, H2 - Math.min(230, H2 * .42)]] : [[18, 60], [W2 - 300, H2 - 18]];
+  const proj = d3.geoNaturalEarth1().fitExtent(pad, { type: "FeatureCollection", features: feats });
+  /* ülkeleri renk koduyla gizli bir tuvale çiz: her noktanın hangi ülkeye düştüğü buradan okunur */
+  const hit = document.createElement("canvas"); hit.width = Math.ceil(W2); hit.height = Math.ceil(H2);
+  const hx = hit.getContext("2d", { willReadFrequently: true }), hp = d3.geoPath(proj, hx);
+  all.forEach((f, i) => { hx.beginPath(); hp(f); hx.fillStyle = "rgb(" + ((i + 1) >> 8) + "," + ((i + 1) & 255) + ",0)"; hx.fill(); });
+  const px = hx.getImageData(0, 0, hit.width, hit.height).data;
+  const at = (x, y) => { x = x | 0; y = y | 0; if (x < 0 || y < 0 || x >= hit.width || y >= hit.height) return -1; const o = (y * hit.width + x) * 4; return px[o + 3] > 200 ? (px[o] << 8 | px[o + 1]) - 1 : -1; };
+  const sp = reg === "me" ? (mob ? 7 : 9) : (mob ? 4.6 : W2 > 1300 ? 6 : 5.4), dots = [];
+  for (let y = sp / 2; y < H2; y += sp) for (let x = sp / 2 + ((y / sp | 0) % 2 ? sp / 2 : 0); x < W2; x += sp) { const i = at(x, y); if (i >= 0) dots.push(x, y, i); }
+  const path = d3.geoPath(proj), cen = all.map(f => { const c = path.centroid(f); return isFinite(c[0]) ? c : null; });
+  /* büyük ülkelerde ağırlık merkezi denize düşebilir: en büyük parçanın merkezi kullanılır */
+  all.forEach((f, i) => { if (f.geometry && f.geometry.type === "MultiPolygon") { let best = null, ba = 0; f.geometry.coordinates.forEach(pc => { const g = { type: "Polygon", coordinates: pc }, a = path.area(g); if (a > ba) { ba = a; best = g; } }); if (best) cen[i] = path.centroid(best); } });
+  MP = { W: W2, H: H2, dpr, sp, dots, at, all, cen, mob };
+  mapPaint(); mapSide();
+  cancelAnimationFrame(mapRaf); if (!RM) mapRaf = requestAnimationFrame(mapPulse);
+}
+function mapPaint(now) {
+  if (!MP) return; const { W, H, dpr, sp, dots, all, cen } = MP, v = mapValues(), mx = d3.max(Object.values(v)) || 1;
+  const hot = lay === "o" ? ["#5a2a3c", "#ff4d6d"] : ["#4d3f22", "#f0c46a"], ramp = d3.interpolateRgb(hot[0], hot[1]);
+  const g = mctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const rr = sp * .3, meSet = reg === "me";
+  for (let k = 0; k < dots.length; k += 3) {
+    const i = dots[k + 2], id = +all[i].id, n = v[id] || 0, on = i === mapHover, sel = id === F.cc;
+    g.fillStyle = on || sel ? "#c9a45c" : n ? ramp(Math.sqrt(n / mx)) : (meSet && ME_MAP.indexOf(id) >= 0 ? "#24507f" : "#173658");
+    const r = n || on || sel ? rr * (1.15 + (on ? .25 : 0)) : rr;
+    g.fillRect(dots[k] - r, dots[k + 1] - r, r * 2, r * 2);
+  }
+  /* işaretler: en yüksek değerli ülkeler halka + ad + sayı */
+  const top = Object.keys(v).map(Number).filter(id => v[id]).sort((a, b) => v[b] - v[a]).slice(0, meSet ? 16 : MP.mob ? 5 : 8), boxes = [];
+  const t = now ? (now / 1000) % 2.4 / 2.4 : 0;
+  g.font = "600 " + (MP.mob ? 10.5 : 11.5) + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
+  top.forEach((id, j) => {
+    const i = all.findIndex(f => +f.id === id), c = cen[i]; if (!c) return;
+    const n = v[id], R = (MP.mob ? 3 : 4) + Math.sqrt(n / mx) * (MP.mob ? 8 : meSet ? 16 : 14);
+    g.beginPath(); g.arc(c[0], c[1], R, 0, 7); g.strokeStyle = hot[1]; g.globalAlpha = .9; g.lineWidth = 1.4; g.stroke();
+    if (now && j < 3) { g.beginPath(); g.arc(c[0], c[1], R + t * 18, 0, 7); g.globalAlpha = (1 - t) * .55; g.stroke(); }
+    g.globalAlpha = 1; g.beginPath(); g.arc(c[0], c[1], 2, 0, 7); g.fillStyle = "#fff"; g.fill();
+    const lab = ccName(id) + "  " + n, w = g.measureText(lab).width + 12, lx = Math.min(W - w - 4, c[0] + R + 6), ly = c[1] - 9, b = [lx, ly, w, 18];
+    if (boxes.some(o => lx < o[0] + o[2] && lx + w > o[0] && ly < o[1] + o[3] && ly + 18 > o[1])) return; boxes.push(b);
+    g.fillStyle = "rgba(4,10,22,.86)"; g.fillRect(lx, ly, w, 18); g.fillStyle = hot[1]; g.fillRect(lx, ly, 2, 18);
+    g.fillStyle = "#dfe8f3"; g.fillText(ccName(id), lx + 7, ly + 13); g.fillStyle = hot[1]; g.fillText(String(n), lx + 7 + g.measureText(ccName(id) + "  ").width, ly + 13);
+  });
+}
+function mapPulse(now) { if (view !== "map" || !MP) { mapRaf = 0; return; } mapPaint(now); mapRaf = requestAnimationFrame(mapPulse); }
+function mapSide() {
+  const v = mapValues(), ids = Object.keys(v).map(Number).sort((a, b) => v[b] - v[a]), mx = v[ids[0]] || 1, R = LIVE && LIVE.ransom;
+  let h = "<h4>" + esc(T(lay === "o" ? "tw.map.lo" : "tw.map.lt")) + "</h4><p>" + esc(T(lay === "o" ? "tw.map.help" : "tw.map.thelp")) + "</p>";
+  if (lay === "t" && !R) { $("#mside").innerHTML = h + '<p class="mut">' + esc(T("tw.rw.none")) + "</p>"; return; }
+  h += '<div class="mleg ' + lay + '"><i></i><span>1</span><span>' + mx + "</span></div>";
+  if (lay === "t") h += '<p class="mini">' + esc(T("tw.map.tot")) + ": <b>" + fmt(R.n) + "</b></p>";
+  const list = reg === "me" ? ids.filter(id => ME_MAP.indexOf(id) >= 0) : ids;
+  h += "<h4>" + esc(T(lay === "o" ? "tw.map.top" : "tw.map.ttop")) + "</h4>" + (list.length ? list.slice(0, 10).map(id => '<button type="button" class="bar mb' + (id === F.cc ? " on" : "") + '" data-cc="' + id + '"><span>' + esc(ccName(id)) + '</span><i style="width:' + (v[id] / mx * 100) + '%"></i><b>' + v[id] + "</b></button>").join("") : '<p class="mut">' + esc(T("tw.map.empty")) + "</p>");
+  if (reg === "me" && lay === "o") { const meG = G.filter(g => vis.has(g.id) && (g.me || g.c === "ir")); h += "<h4>" + esc(T("tw.map.megroups")) + " (" + meG.length + ')</h4><div class="chips">' + meG.slice(0, 40).map(g => '<button type="button" data-go="' + g.id + '">' + esc(g.n) + "</button>").join("") + "</div>"; }
+  $("#mside").innerHTML = h; $("#mside").className = "mside " + lay;
+}
+function mapPick(id) { if (lay !== "o") return; const v = mapValues(); if (!v[id]) { toast(T("tw.map.nogroup")); return; } F.cc = F.cc === id ? null : id; apply(); }
+$("#mside").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { setView("web"); select(byId[b.dataset.go]); return; } const c = e.target.closest("[data-cc]"); if (c) mapPick(+c.dataset.cc); });
+mcv.addEventListener("pointermove", e => {
+  if (!MP) return; const r = mcv.getBoundingClientRect(), i = MP.at(e.clientX - r.left, e.clientY - r.top);
+  if (i !== mapHover) { mapHover = i; mcv.style.cursor = i >= 0 ? "pointer" : ""; if (RM || !mapRaf) mapPaint(); }
+  if (i < 0) { hideTip(); return; }
+  const id = +MP.all[i].id, n = mapValues()[id] || 0, nm = ccName(id).charAt(0) === "#" ? MP.all[i].properties.name : ccName(id);
+  if (lay === "o") { const gs = G.filter(g => vis.has(g.id) && g.cc === id).map(g => g.n); showTip(e, esc(nm) + "<small>" + (n ? n + " " + esc(T("tw.groups")) + ": " + esc(gs.slice(0, 5).join(", ")) + (gs.length > 5 ? "…" : "") : esc(T("tw.map.nogroup"))) + "</small>", n ? "#ff4d6d" : "#2ea8ff"); }
+  else showTip(e, esc(nm) + "<small>" + (n ? n + " " + esc(T("tw.map.claims")) : esc(T("tw.map.noclaim"))) + "</small>", n ? "#f0c46a" : "#2ea8ff");
+});
+mcv.addEventListener("pointerleave", () => { mapHover = -1; hideTip(); if (RM || !mapRaf) mapPaint(); });
+mcv.addEventListener("click", e => { if (!MP) return; const r = mcv.getBoundingClientRect(), i = MP.at(e.clientX - r.left, e.clientY - r.top); if (i >= 0) mapPick(+MP.all[i].id); });
 function region(r) { reg = r; document.querySelectorAll(".mseg [data-r]").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === r)); renderMap(); }
 document.querySelectorAll(".mseg [data-r]").forEach(b => b.addEventListener("click", () => region(b.dataset.r)));
+document.querySelectorAll(".mseg [data-l]").forEach(b => b.addEventListener("click", () => { lay = b.dataset.l; document.querySelectorAll(".mseg [data-l]").forEach(x => x.setAttribute("aria-pressed", x === b)); mapPaint(); mapSide(); }));
 new ResizeObserver(() => { if (view === "map") renderMap(); }).observe($("#stage"));
 
 /* ── 9. Matris ── */
@@ -377,7 +434,7 @@ function kevDraw() {
   const second = S.rw != null ? [S.rw, T("tw.kev.rw")] : [S.r30, T("tw.kev.r30")];
   $("#kevb").innerHTML = tabs + '<div class="kn"><div><b>' + S.total + "</b><span>" + esc(T("tw.kev.total")) + '</span></div><div class="r"><b>' + (second[0] != null ? second[0] : "–") + "</b><span>" + esc(second[1]) + "</span></div></div>" +
     '<p class="mut" style="margin-bottom:6px">' + esc(T(S.rw != null ? "tw.kev.vend" : "tw.kev.vend2")) + "</p>" + (S.vendors || []).map(([v, n]) => '<div class="bar"><span>' + esc(v) + '</span><i style="width:' + (n / top * 100) + '%"></i><b>' + n + "</b></div>").join("") +
-    '<a class="out" href="' + S.url + '" target="_blank" rel="noopener">' + esc(T("tw.kev.open")) + '</a><p class="src">' + esc(S.src) + "</p>";
+    '<a class="out" href="' + S.url + '" target="_blank" rel="noopener noreferrer">' + esc(T("tw.kev.open")) + '</a><p class="src">' + esc(S.src) + "</p>";
 }
 $("#kevb").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { ksel = b.dataset.k; kevDraw(); } });
 /* fidye iddiaları: son 30 gün, sadece sayılar (kurban adı yok) */
@@ -390,7 +447,7 @@ function ransomDraw() {
   box.innerHTML = '<div class="kn"><div><b>' + R.n + "</b><span>" + esc(T("tw.rw.n")) + '</span></div><div class="r"><b>' + R.me.reduce((a, x) => a + x[1], 0) + "</b><span>" + esc(T("tw.rw.me")) + "</span></div></div>" +
     '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.rw.groups")) + "</p>" + bars(R.groups.slice(0, 6), k => k) +
     (R.me.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.rw.mec")) + "</p>" + bars(R.me, cn) : "") +
-    '<p class="src">' + esc(R.src || "") + " · " + esc(new Date(R.to).toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US")) + "</p>";
+    '<p class="src">' + esc(T("tw.rw.src")) + " · " + esc(new Date(R.to).toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US")) + "</p>";
 }
 /* ortak yardımcılar: sayı biçimi, çubuk listesi, ülke adı */
 const loc = () => Site.L === "tr" ? "tr-TR" : "en-US";
@@ -411,7 +468,7 @@ function usomDraw() {
     (Ls && Ls.themes && Ls.themes.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.us.themes")) + "</p>" + barList(Ls.themes, th, "#c9a45c") : "") +
     (U.cats && U.cats.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.us.cats")) + "</p>" + barList(U.cats, null, "#2ea8ff") : "") +
     (Ls ? '<p class="mini">' + fmt(Ls.trDomains) + " " + esc(T("tw.us.tr")) + " · " + fmt(Ls.ips) + " " + esc(T("tw.us.ips")) + "</p>" : "") +
-    '<a class="out" href="https://www.usom.gov.tr/zararli-baglantilar/1.html" target="_blank" rel="noopener">' + esc(T("tw.us.open")) + '</a><p class="src">' + esc(U.src || "USOM") + " · " + when(LIVE.updated) + "</p>";
+    '<a class="out" href="https://www.usom.gov.tr/zararli-baglantilar/1.html" target="_blank" rel="noopener noreferrer">' + esc(T("tw.us.open")) + '</a><p class="src">' + esc(U.src || "USOM") + " · " + when(LIVE.updated) + "</p>";
 }
 /* küçük çizgi grafik: günlük toplam */
 function spark(h) {
@@ -424,19 +481,21 @@ function abDraw() {
   const A = LIVE && LIVE.abuse, box = $("#abb");
   if (!box) return;
   if (!A) return none(box, "tw.ab.none");
-  const F = A.feodo;
-  box.innerHTML = (F ? '<div class="kn"><div><b>' + fmt(F.n) + "</b><span>" + esc(T("tw.ab.c2")) + '</span></div><div class="r"><b>' + fmt(F.online) + "</b><span>" + esc(T("tw.ab.on")) + "</span></div></div>" +
-      '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.ab.fam")) + "</p>" + barList(F.malware.slice(0, 4), null, "#ff4d6d") : "") +
-    (A.threatfox ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.ab.tf")) + "</p>" + barList(A.threatfox.top.slice(0, 5), null, "#b58cff") : "") +
-    (A.urlhaus && !A.threatfox ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.ab.uh")) + "</p>" + barList(A.urlhaus.top.slice(0, 5), null, "#b58cff") : "") +
-    '<a class="out" href="https://abuse.ch/" target="_blank" rel="noopener">abuse.ch</a><p class="src">Feodo Tracker · ThreatFox · URLhaus · ' + when(LIVE.updated) + "</p>";
+  const F = A.feodo, U = A.urlhaus, X = A.threatfox, B = A.bazaar, sec = (k, html) => '<p class="mut" style="margin:12px 0 6px">' + esc(T(k)) + "</p>" + html;
+  const stats = [U && [U.n, "tw.ab.urls"], B && [B.n, "tw.ab.smp"], F && [F.online + "/" + F.n, "tw.ab.c2on"]].filter(Boolean);
+  box.innerHTML = (stats.length ? '<div class="kn ab3">' + stats.map(([n, k], i) => "<div" + (i === 0 ? ' class="r"' : "") + "><b>" + (typeof n === "number" ? fmt(n) : esc(n)) + "</b><span>" + esc(T(k)) + "</span></div>").join("") + "</div>" : "") +
+    (X ? sec("tw.ab.tf", barList(X.top.slice(0, 5), null, "#b58cff")) : "") +
+    (B && B.fam.length ? sec("tw.ab.mb", barList(B.fam.slice(0, 4), null, "#ff4d6d")) : "") +
+    (U && !X ? sec("tw.ab.uh", barList(U.top.slice(0, 5), null, "#b58cff")) : "") +
+    (F && !X && !B ? sec("tw.ab.fam", barList(F.malware.slice(0, 4), null, "#ff4d6d")) : "") +
+    '<a class="out" href="https://abuse.ch/" target="_blank" rel="noopener noreferrer">abuse.ch</a><p class="src">' + ["ThreatFox", B && "MalwareBazaar", U && "URLhaus", F && "Feodo Tracker"].filter(Boolean).join(" · ") + " · " + when(LIVE.updated) + "</p>";
 }
 /* EPSS: en riskli açıklar */
 function epDraw() {
   const E = LIVE && LIVE.epss, box = $("#epb");
   if (!box) return;
   if (!E) return none(box, "tw.ep.none");
-  box.innerHTML = '<ol class="eps">' + E.top.slice(0, 6).map(x => '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(x.cve) + '" target="_blank" rel="noopener"><b>' + esc(x.cve) + "</b><span>" + esc(x.v + " " + x.p) + "</span>" + (x.rw ? '<i class="rw">' + esc(T("tw.ep.rw")) + "</i>" : "") +
+  box.innerHTML = '<ol class="eps">' + E.top.slice(0, 6).map(x => '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(x.cve) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(x.cve) + "</b><span>" + esc(x.v + " " + x.p) + "</span>" + (x.rw ? '<i class="rw">' + esc(T("tw.ep.rw")) + "</i>" : "") +
     '<em style="--p:' + (x.e * 100).toFixed(1) + '%"><u></u>' + (x.e * 100).toFixed(x.e < .1 ? 1 : 0) + "%</em></a></li>").join("") + "</ol>" +
     '<p class="src">' + esc(E.src) + " · " + esc(T("tw.ep.prob")) + " = EPSS · " + when(LIVE.updated) + "</p>";
 }
@@ -453,7 +512,7 @@ function trrDraw() {
     (tr.groups && tr.groups.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.trr.groups")) + "</p>" + barList(tr.groups, null, "#ff4d6d") : "") +
     (tr.sectors && tr.sectors.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.trr.sec")) + "</p>" + barList(tr.sectors) : "") +
     (rank && c2 != null ? '<p class="mini">' + fmt(c2) + " " + esc(T("tw.trr.c2")) + "</p>" : "") +
-    '<p class="src">' + esc(R.src || "") + (c2 != null ? " · Feodo Tracker" : "") + " · " + when(LIVE.updated) + "</p>";
+    '<p class="src">' + esc(T("tw.rw.src")) + (c2 != null ? " · Feodo Tracker" : "") + " · " + when(LIVE.updated) + "</p>";
 }
 /* Türkiye gündemi: haber.json içindeki "tr" listesi (başlıklar Türkçeye çevrilmiş olabilir) */
 let HB = null;
@@ -463,7 +522,7 @@ function trnDraw() {
   const it = (HB.tr || []).filter(x => /^https:\/\//.test(x.u));
   if (!it.length) return none(box, "tw.trn.none");
   const tr = Site.L === "tr";
-  box.innerHTML = '<ul class="tnews">' + it.slice(0, 6).map(x => { const own = tr && x.tr; return '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener"><span' + (tr && !own ? ' lang="en"' : "") + ">" + esc(own ? x.tr : x.t) + "</span><small>" + esc(x.src) + " · " + esc(new Date(x.d).toLocaleDateString(loc(), { day: "numeric", month: "short" })) + "</small></a></li>"; }).join("") + "</ul>";
+  box.innerHTML = '<ul class="tnews">' + it.slice(0, 6).map(x => { const own = tr && x.tr; return '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer"><span' + (tr && !own ? ' lang="en"' : "") + ">" + esc(own ? x.tr : x.t) + "</span><small>" + esc(x.src) + " · " + esc(new Date(x.d).toLocaleDateString(loc(), { day: "numeric", month: "short" })) + "</small></a></li>"; }).join("") + "</ul>";
 }
 /* MITRE: açıklamasında Türkiye geçen gruplar */
 function trgDraw() {

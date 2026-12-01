@@ -55,6 +55,31 @@ h1 span{color:var(--blue);text-shadow:0 0 22px rgba(46,168,255,.55)}
 .tx .ttl{flex:1;text-align:center;font-size:.78rem;color:var(--mute)}
 .tx .twc{width:58px;display:flex;justify-content:flex-end;gap:12px;color:var(--mute);font-size:.72rem;opacity:.75}
 .tx .twc b{font-weight:400}
+.tx .twc button{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;min-width:22px;min-height:22px;border-radius:4px;line-height:1}
+.tx .twc button:hover{color:var(--text)}
+.tx .twc button[data-tw=x]:hover{color:#ff4d6d;text-shadow:0 0 8px rgba(255,77,109,.6)}
+.tx .twc button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* terminal kapanışı: eski tüplü ekran gibi önce yatay çizgiye iner, sonra noktaya söner */
+.hero .term.off{animation:crtOff .45s cubic-bezier(.7,0,.3,1) forwards;pointer-events:none}
+.hero .term.on{animation:crtOn .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes crtOff{0%{transform:none;filter:none;opacity:1}55%{transform:scale(1,.012);filter:brightness(3);opacity:1}100%{transform:scale(0,.012);filter:brightness(5);opacity:0}}
+@keyframes crtOn{0%{transform:scale(0,.012);filter:brightness(5);opacity:0}45%{transform:scale(1,.012);filter:brightness(3);opacity:1}100%{transform:none;filter:none}}
+/* terminalsiz giriş: her şey ortada, başlık büyük, logo üstte */
+.hero.solo{grid-template-columns:1fr;justify-items:center;text-align:center}
+.hero.solo .hero-r{display:none}
+.hero.solo .hero-l{align-items:center}
+.hero.solo h1.ban{max-width:760px}
+.hero.solo h1.ban canvas{margin:0 auto}
+.hero.solo .lead{margin-inline:auto}
+.hero.solo .cta{justify-content:center}
+.solo-lg{width:84px;margin-bottom:-6px;animation:soloIn .7s cubic-bezier(.2,.9,.3,1.3) both;filter:drop-shadow(0 0 22px rgba(46,168,255,.35))}
+.solo-lg svg{display:block;width:100%;height:auto}
+@keyframes soloIn{0%{transform:scale(.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}
+.reopen{order:7;margin:4px 0 0;font:.8rem var(--mono);color:var(--mute);animation:soloIn .5s .2s both}
+.reopen .kd{color:var(--blue);font-weight:700}
+.reopen button{background:none;border:0;padding:4px 2px;font:inherit;color:var(--gold);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.reopen button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:3px}
+@media(prefers-reduced-motion:reduce){.hero .term.off,.hero .term.on,.solo-lg,.reopen{animation:none}.hero .term.off{opacity:0}}
 .tx pre{padding:16px 18px 14px;line-height:1.75;min-height:290px;font-size:.82rem}
 .tx .kf{color:#3f8fd8}.tx .ku{color:var(--glow);font-weight:700}.tx .kp{color:var(--gold);font-weight:700}.tx .kd{color:#3f8fd8;font-weight:700}
 .tx .lk{font-weight:700;transition:text-shadow .2s}
