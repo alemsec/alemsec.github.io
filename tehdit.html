@@ -91,6 +91,20 @@
         <h2 id="trk-h" data-i18n="tw.tr.t">Türkiye</h2>
         <p class="mut" data-i18n="tw.tr.p">Türkiye'yi ilgilendiren her şey tek yerde: engellenen zararlı adresler, Türk kurumlarına yönelik fidye iddiaları, Türkiye'deki botnet sunucuları, haberler ve Türkiye'yi hedef almış gruplar.</p>
       </div>
+      <div class="radar" id="radar" hidden>
+        <div class="rd-h">
+          <div>
+            <h3 data-i18n="tw.rd.t">Oltalama Radarı</h3>
+            <p class="mut" data-i18n="tw.rd.p">USOM'un her gün engellediği yeni zararlı adresler, neyi taklit ettiklerine göre. Adresler gösterilmez, yalnızca sayılar.</p>
+          </div>
+          <div class="mseg rd-w" role="group" data-i18n-aria="tw.rd.win" aria-label="Zaman aralığı">
+            <button type="button" data-rw="7" aria-pressed="true" data-i18n="tw.rd.w7">7 gün</button>
+            <button type="button" data-rw="30" aria-pressed="false" data-i18n="tw.rd.w30">30 gün</button>
+            <button type="button" data-rw="all" aria-pressed="false" data-i18n="tw.rd.wall">Tüm liste</button>
+          </div>
+        </div>
+        <div id="rdb"></div>
+      </div>
       <div class="trk-g">
         <div class="card us">
           <h3 data-i18n="tw.us.t">Engellenen zararlı adresler</h3>

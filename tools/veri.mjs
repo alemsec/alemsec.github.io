@@ -10,6 +10,7 @@
 // İsteğe bağlı GitHub "secrets": RANSOMWARE_LIVE_KEY, VULNCHECK_KEY, ABUSECH_KEY, ANTHROPIC_API_KEY
 // ═══════════════════════════════════════════════════════════════════
 import { writeFile, readFile, mkdir } from "node:fs/promises";
+import * as R from "./radar.mjs";
 import { join } from "node:path";
 
 const OUT = process.argv[2] || "out", PREV = process.argv[3] || "";
@@ -264,6 +265,34 @@ export function usomList(urls, ips) {
   const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
   return { domains: urls.length, ips: ips, tlds: top(tld, 6), trDomains: trn, themes: top(th, 8) };
 }
+let USOM_RAW = null;
+/* GitHub kopyasının son birkaç günlük sürümleri: listenin gerçek tarihi ve radarın ilk geçmişi için */
+async function mirrorCommits() {
+  const h = process.env.GITHUB_TOKEN ? { Authorization: "Bearer " + process.env.GITHUB_TOKEN } : {};
+  const j = await get("https://api.github.com/repos/elliotwutingfeng/USOM-Blocklists/commits?path=urls.txt&per_page=6", { json: true, headers: { Accept: "application/vnd.github+json", ...h } }, 2);
+  return Array.isArray(j) ? j.map(c => ({ sha: c.sha, date: String((c.commit && c.commit.committer && c.commit.committer.date) || "").slice(0, 10) })).filter(c => c.sha && c.date) : [];
+}
+const trDay = t => new Date(t + 3 * 36e5).toISOString().slice(0, 10);
+async function usomRadar() {
+  if (!USOM_RAW) return null;
+  const hosts = R.parseList(USOM_RAW.text);
+  if (hosts.length < 100000) { log("radar: liste çok kısa (" + hosts.length + "), atlandı"); return null; }
+  const old = await prev("radar.json");
+  let oldIdx = null; try { oldIdx = PREV ? R.unpackIdx(await readFile(join(PREV, "usom-iz.bin"))) : null; } catch {}
+  if (oldIdx && (!old || !old.fp)) oldIdx = null;
+  let date = trDay(NOW), backfill = [];
+  if (USOM_RAW.src === "kopya") {
+    const cs = await mirrorCommits();
+    if (cs[0]) date = cs[0].date;
+    if (!oldIdx && cs.length > 1) {
+      const olds = cs.slice(1).reverse();
+      const texts = await Promise.all(olds.map(c => get("https://raw.githubusercontent.com/elliotwutingfeng/USOM-Blocklists/" + c.sha + "/urls.txt")));
+      backfill = olds.map((c, i) => texts[i] ? { date: c.date, hosts: R.parseList(texts[i]) } : null).filter(Boolean);
+      backfill.push({ date, hosts });
+    }
+  }
+  return R.buildRadar({ hosts, date, src: USOM_RAW.src, old, oldIdx, backfill, log });
+}
 async function usom(prevTotal, prevU) {
   const models = []; let total = 0;
   /* USOM'un listesi artık Siber Güvenlik Başkanlığı'nda (siberguvenlik.gov.tr); eski adres de denenir */
@@ -282,7 +311,11 @@ async function usom(prevTotal, prevU) {
   let out = models.length ? usomAgg(models, total, prevTotal) : null;
   /* Türkiye dışından erişim kapalıysa: GitHub'daki günlük kopya (elliotwutingfeng/USOM-Blocklists) */
   const M = "https://raw.githubusercontent.com/elliotwutingfeng/USOM-Blocklists/main/";
-  const [ut, it] = await Promise.all([get(M + "urls.txt"), get(M + "ips.txt")]);
+  /* önce resmî metin listesi (Türkiye dışından kapalı olabilir), sonra GitHub kopyası */
+  const off = await get("https://www.usom.gov.tr/url-list.txt", {}, 1);
+  const offOk = off && off.split("\n").length > 100000;
+  const [ut, it] = await Promise.all([offOk ? off : get(M + "urls.txt"), get(M + "ips.txt")]);
+  if (ut) USOM_RAW = { text: ut, src: offOk ? "resmi" : "kopya" };
   if (ut) {
     const urls = ut.split(/\r?\n/).filter(l => l.trim()), ipn = it ? it.split(/\r?\n/).filter(l => l.trim()).length : null;
     const L = usomList(urls, ipn), n = urls.length + (ipn || 0);
@@ -394,7 +427,14 @@ if (import.meta.url === "file://" + process.argv[1]) {
   const [h, rw, en, vc, us, ab, ep] = await Promise.all([news(ph), ransom(), enisa(), vulncheck(), usom(pc.usom && pc.usom.total, pc.usom), abuse(), epss()]);
   const haber = h && h.items.length ? h : ph || { updated: null, items: [] };
   const canli = { updated: new Date(NOW).toISOString(), ransom: rw || pc.ransom || null, enisa: en || pc.enisa || null, vulncheck: vc || pc.vulncheck || null, usom: us || pc.usom || null, abuse: ab || pc.abuse || null, epss: ep || pc.epss || null };
+  const rd = await usomRadar().catch(e => { log("radar hata:", String(e.message || e)); return null; });
+  const pr = await prev("radar.json");
+  if (rd) { await writeFile(join(OUT, "radar.json"), JSON.stringify(rd.radar)); await writeFile(join(OUT, "usom-iz.bin"), R.packIdx(rd.idx)); }
+  else if (pr && PREV) { /* liste alınamadıysa öncekiler korunur */
+    await writeFile(join(OUT, "radar.json"), JSON.stringify(pr));
+    try { await writeFile(join(OUT, "usom-iz.bin"), await readFile(join(PREV, "usom-iz.bin"))); } catch {}
+  }
   await writeFile(join(OUT, "haber.json"), JSON.stringify(haber));
   await writeFile(join(OUT, "canli.json"), JSON.stringify(canli));
-  log("yazıldı:", haber.items.length, "haber,", (haber.tr || []).length, "Türkiye haberi;", "fidye", !!canli.ransom, "enisa", !!canli.enisa, "vulncheck", !!canli.vulncheck, "usom", !!canli.usom, "abuse.ch", !!canli.abuse, "epss", !!canli.epss);
+  log("yazıldı:", haber.items.length, "haber,", (haber.tr || []).length, "Türkiye haberi;", "fidye", !!canli.ransom, "enisa", !!canli.enisa, "vulncheck", !!canli.vulncheck, "usom", !!canli.usom, "abuse.ch", !!canli.abuse, "epss", !!canli.epss, "radar", rd ? (rd.radar.days.length + " gün, liste " + rd.radar.listDate) : "yok");
 }
