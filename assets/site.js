@@ -235,30 +235,28 @@ function hscroll(el) {
    Hafif tutuldu: saniyede ~30 kare, çizgiler tek seferde (kalınlık/renk grupları), parçacık sayısı
    ekrana göre ve bilgisayar yavaşsa kendiliğinden azalır. Hareketi azalt ayarı açıksa hiç çalışmaz. */
 function background() {
-  /* arka plan: köşelerde birkaç büyük, soluk örümcek ağı. İmleç bir ipe yaklaşınca ağ titrer,
-     arada bir ipin üstünden bir çiy damlası kayar, büyük ağın ortasındaki örümcek titreşime döner.
-     Ağ geometrisi bir kez hesaplanır; sadece titreşim varken her kare yeniden çizilir. */
+  /* arka plan: köşelerde birkaç büyük, soluk örümcek ağı.
+     - ağlarda küçük örümcekler gezer: iplerin üstünden bir kesişimden ötekine yürür, durur, etrafı kollar;
+       imleç yaklaşınca hızlanıp kaçar
+     - büyük ağın ortasındaki örümcek, ağa tıklanınca/dokunulunca oraya koşar, sonra merkezine döner
+     - arada bir ekranın kenarından bir örümcek ipiyle sarkar, sallanır, geri tırmanır
+     - imleç bir ipe yaklaşınca ağ titrer; ipin üstünden çiy damlası kayar
+     Ağın kendisi bir kez çizilip saklanır (titreşim yokken her karede yeniden hesaplanmaz). */
   const cv = document.createElement("canvas");
   cv.id = "net"; cv.setAttribute("aria-hidden", "true");
   const sp = document.createElement("div");
   sp.className = "spot"; sp.setAttribute("aria-hidden", "true");
   document.body.prepend(cv, sp);
   const cx = cv.getContext("2d"), RMo = reduceMotion();
-  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), webs = [], rip = [], dew = [], m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y };
-  const rnd = (a, b) => a + Math.random() * (b - a);
+  const bc = document.createElement("canvas"), bx = bc.getContext("2d");   /* ağın saklanan hali */
+  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), webs = [], rip = [], dew = [], crawl = [], hang = [], m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y };
+  const rnd = (a, b) => a + Math.random() * (b - a), TAU = 6.283;
   function make(x, y, R, n) {
-    const A = [], a0 = rnd(0, 6.283);
-    for (let i = 0; i < n; i++) A.push(a0 + i / n * 6.283 + rnd(-.12, .12));
+    const A = [], a0 = rnd(0, TAU);
+    for (let i = 0; i < n; i++) A.push(a0 + i / n * TAU + rnd(-.12, .12));
     const rings = []; let r = R * .06;
     while (r < R) { rings.push(r); r *= rnd(1.13, 1.2); r += R * .018; }
-    return { x, y, R, A, rings, hub: { a: 0 } };
-  }
-  function size() {
-    W = innerWidth; H = innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); cx.setTransform(D, 0, 0, D, 0, 0);
-    const S = Math.max(W, H), mob = W < 700;
-    webs = [make(W * (mob ? .92 : .9), H * .1, S * (mob ? .5 : .42), mob ? 14 : 18), make(W * .04, H * .96, S * (mob ? .34 : .3), mob ? 12 : 15)];
-    if (!mob) webs.push(make(W * .02, H * .3, S * .16, 11));
-    draw(performance.now());
+    return { x, y, R, A, rings };
   }
   /* titreşim: noktayı merkezden dışa doğru iter (sönen sinüs dalgası) */
   function off(x, y, now) {
@@ -266,67 +264,153 @@ function background() {
     for (const r of rip) { const dt = (now - r.t) / 1000; if (dt > 1.8) continue; const d = Math.hypot(x - r.x, y - r.y), ph = d / 140 - dt * 5; if (ph > 0 || ph < -3.5) continue; o += Math.sin(ph * 3.14) * 6 * r.s * Math.exp(-dt * 2) * Math.exp(-d / 420); }
     return o;
   }
-  function P(w, a, R, now) { const x = w.x + Math.cos(a) * R, y = w.y + Math.sin(a) * R, o = rip.length ? off(x, y, now) : 0; return [x + Math.cos(a) * o, y + Math.sin(a) * o]; }
-  function draw(now) {
-    cx.clearRect(0, 0, W, H);
-    cx.lineWidth = 1;
+  function P(w, a, R, now) { const x = w.x + Math.cos(a) * R, y = w.y + Math.sin(a) * R, o = rip.length && now ? off(x, y, now) : 0; return [x + Math.cos(a) * o, y + Math.sin(a) * o]; }
+  function webs2(g, now) {
+    g.lineWidth = 1;
     webs.forEach(w => {
-      cx.strokeStyle = "rgba(150,186,224,.13)"; cx.beginPath();
-      w.A.forEach(a => { const p0 = P(w, a, 0, now), p1 = P(w, a, w.R, now); cx.moveTo(p0[0], p0[1]); cx.lineTo(p1[0], p1[1]); });
-      cx.stroke();
+      g.strokeStyle = "rgba(150,186,224,.13)"; g.beginPath();
+      w.A.forEach(a => { const p0 = P(w, a, 0, now), p1 = P(w, a, w.R, now); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); });
+      g.stroke();
       w.rings.forEach((r, k) => {
-        cx.strokeStyle = k % 4 === 2 ? "rgba(201,164,92,.15)" : "rgba(150,186,224,.11)"; cx.beginPath();
+        g.strokeStyle = k % 4 === 2 ? "rgba(201,164,92,.15)" : "rgba(150,186,224,.11)"; g.beginPath();
         for (let i = 0; i <= w.A.length; i++) {
-          const a1 = w.A[i % w.A.length], a2 = w.A[(i + 1) % w.A.length] + (i + 1 >= w.A.length ? 6.283 : 0), p1 = P(w, a1, r, now);
-          if (i === 0) cx.moveTo(p1[0], p1[1]);
+          const a1 = w.A[i % w.A.length], a2 = w.A[(i + 1) % w.A.length] + (i + 1 >= w.A.length ? TAU : 0), p1 = P(w, a1, r, now);
+          if (i === 0) g.moveTo(p1[0], p1[1]);
           if (i === w.A.length) break;
           const p2 = P(w, a2, r, now), mid = (a1 + a2) / 2, q = P(w, mid, r * .9, now);
-          cx.quadraticCurveTo(q[0], q[1], p2[0], p2[1]);
+          g.quadraticCurveTo(q[0], q[1], p2[0], p2[1]);
         }
-        cx.stroke();
+        g.stroke();
       });
     });
+  }
+  function size() {
+    W = innerWidth; H = innerHeight;
+    for (const k of [cv, bc]) { k.width = Math.round(W * D); k.height = Math.round(H * D); }
+    cx.setTransform(D, 0, 0, D, 0, 0); bx.setTransform(D, 0, 0, D, 0, 0);
+    const S = Math.max(W, H), mob = W < 700;
+    webs = [make(W * (mob ? .92 : .9), H * .1, S * (mob ? .5 : .42), mob ? 14 : 18), make(W * .04, H * .96, S * (mob ? .34 : .3), mob ? 12 : 15)];
+    if (!mob) webs.push(make(W * .02, H * .3, S * .16, 11));
+    bx.clearRect(0, 0, W, H); webs2(bx, 0);
+    /* örümcekler: 0 = büyük ağın merkezindeki (ev sahibi), diğerleri gezgin */
+    crawl = [{ w: 0, j: 0, k: 0, home: true, s: mob ? .8 : 1 }];
+    const n = RMo ? 0 : mob ? 1 : 3;
+    for (let i = 0; i < n; i++) { const wi = i % webs.length, w = webs[wi]; crawl.push({ w: wi, j: Math.random() * w.A.length | 0, k: (w.rings.length * rnd(.35, .8)) | 0, s: rnd(.42, .6) }); }
+    crawl.forEach(q => { q.mode = "wait"; q.until = performance.now() + rnd(400, 2600); q.ph = rnd(0, TAU); q.ang = 0; const p = jpos(q, 0); q.x = p[0]; q.y = p[1]; });
+    hang = [];
+    draw(performance.now());
+  }
+  /* bir örümceğin ağ üstündeki yeri: radyal ipte (j) ve halkada (k) bir kesişim; yürürken ikisi arasında */
+  const ringR = (w, k) => k <= 0 ? 0 : w.rings[Math.min(k, w.rings.length) - 1];
+  function jpos(q, now) {
+    const w = webs[q.w];
+    if (q.mode !== "walk") return P(w, w.A[q.j], ringR(w, q.k), now);
+    const e = Math.min(1, (now - q.t0) / q.dur), f = e < .5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+    if (q.j === q.j2) return P(w, w.A[q.j], ringR(w, q.k) + (ringR(w, q.k2) - ringR(w, q.k)) * f, now);
+    let a1 = w.A[q.j], a2 = w.A[q.j2], d = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
+    return P(w, a1 + d * f, ringR(w, q.k) * (1 - Math.sin(f * 3.14) * .05), now);
+  }
+  function step(q, now, scared) {
+    const w = webs[q.w], n = w.A.length, K = w.rings.length;
+    let j2 = q.j, k2 = q.k;
+    if (q.goal) {                                          /* ev sahibi: hedefe; önce merkeze yakın halkada dön, sonra dışa yürü */
+      const g = q.goal; if (q.j !== g.j && q.k > 1) k2 = q.k - 1; else if (q.j !== g.j) { const d = (g.j - q.j + n) % n; j2 = q.k === 0 ? g.j : (q.j + (d <= n / 2 ? 1 : -1) + n) % n; } else if (q.k !== g.k) k2 = q.k + Math.sign(g.k - q.k); else { q.goal = null; q.back = now + rnd(1400, 2600); return false; }
+    } else if (q.home && q.back && now > q.back) { q.goal = { j: q.j, k: 0 }; q.back = 0; return step(q, now, scared); }
+    else if (q.home) return false;
+    else if (scared) { k2 = Math.min(K, q.k + 1); if (k2 === q.k) j2 = (q.j + 1) % n; }
+    else if (Math.random() < .55) j2 = (q.j + (Math.random() < .5 ? 1 : -1) + n) % n;
+    else k2 = Math.max(2, Math.min(K - 1, q.k + (Math.random() < .5 ? 1 : -1)));
+    if (j2 === q.j && k2 === q.k) return false;
+    const a = jpos(q, now); q.j2 = j2; q.k2 = k2; q.mode = "walk"; q.t0 = now;
+    const b = P(w, w.A[j2], ringR(w, k2), 0), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    q.dur = Math.max(260, len / ((scared ? 120 : q.home ? 95 : 34) * q.s) * 1000 * (q.home ? .6 : 1));
+    q.to = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    return true;
+  }
+  /* örümcek çizimi: yürürken bacaklar dalga gibi kıpırdar */
+  function bug(x, y, ang, s, ph, moving, al) {
+    cx.save(); cx.translate(x, y); cx.rotate(ang + 1.571); cx.scale(s, s); cx.globalAlpha = al;
+    cx.strokeStyle = "rgba(201,164,92,.6)"; cx.lineWidth = 1.3 / Math.max(s, .5); cx.lineCap = "round"; cx.beginPath();
+    [[-4,-2,-11,-7,-13,-13],[-4.5,0,-13,0,-16,4],[-4,2,-11,7,-12.5,13],[-3,4.5,-7,12,-7,17]].forEach((l, i) => {
+      for (const sg of [1, -1]) { const o = moving ? Math.sin(ph + i * 1.6 + (sg > 0 ? 0 : 3.14)) * 2.2 : Math.sin(ph * .3 + i) * .4;
+        cx.moveTo(l[0] * sg, l[1]); cx.lineTo(l[2] * sg, l[3] + o); cx.lineTo(l[4] * sg, l[5] + o * 1.4); } });
+    cx.stroke(); cx.fillStyle = "#0b1018"; cx.beginPath(); cx.ellipse(0, 2, 5, 6, 0, 0, TAU); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.arc(0, -6, 3.4, 0, TAU); cx.fill(); cx.stroke();
+    cx.fillStyle = "rgba(255,59,78,.85)"; cx.beginPath(); cx.arc(-1.3, -6.6, .9, 0, TAU); cx.arc(1.3, -6.6, .9, 0, TAU); cx.fill();
+    cx.restore(); cx.globalAlpha = 1;
+  }
+  function draw(now) {
+    cx.clearRect(0, 0, W, H);
+    if (rip.length) webs2(cx, now); else cx.drawImage(bc, 0, 0, W, H);
     /* çiy damlaları */
     dew = dew.filter(d => { const k = (now - d.t) / d.dur; if (k > 1) return false; const w = webs[d.w], p = P(w, w.A[d.s], w.R * (.15 + k * .8), now), al = Math.sin(k * 3.14) * .7;
-      cx.fillStyle = "rgba(201,164,92," + al.toFixed(2) + ")"; cx.beginPath(); cx.arc(p[0], p[1], 1.6, 0, 6.283); cx.fill(); return true; });
-    /* büyük ağın ortasındaki örümcek */
-    const w0 = webs[0];
-    if (w0 && w0.x < W + 10) {
-      const s = W < 700 ? .8 : 1; cx.save(); cx.translate(w0.x, w0.y); cx.rotate(w0.hub.a + 1.571); cx.scale(s, s);
-      cx.strokeStyle = "rgba(201,164,92,.55)"; cx.lineWidth = 1.3; cx.lineCap = "round"; cx.beginPath();
-      [[-4,-2,-11,-7,-13,-13],[-4.5,0,-13,0,-16,4],[-4,2,-11,7,-12.5,13],[-3,4.5,-7,12,-7,17]].forEach(l => { for (const sg of [1, -1]) { cx.moveTo(l[0] * sg, l[1]); cx.lineTo(l[2] * sg, l[3]); cx.lineTo(l[4] * sg, l[5]); } });
-      cx.stroke(); cx.fillStyle = "#0b1018"; cx.beginPath(); cx.ellipse(0, 2, 5, 6, 0, 0, 6.283); cx.fill(); cx.stroke();
-      cx.beginPath(); cx.arc(0, -6, 3.4, 0, 6.283); cx.fill(); cx.stroke();
-      cx.fillStyle = "rgba(255,59,78,.8)"; cx.beginPath(); cx.arc(-1.3, -6.6, .9, 0, 6.283); cx.arc(1.3, -6.6, .9, 0, 6.283); cx.fill(); cx.restore();
-    }
+      cx.fillStyle = "rgba(201,164,92," + al.toFixed(2) + ")"; cx.beginPath(); cx.arc(p[0], p[1], 1.6, 0, TAU); cx.fill(); return true; });
+    /* ağdaki örümcekler */
+    crawl.forEach(q => { const w = webs[q.w]; if (!w || w.x > W + 40) return; bug(q.x, q.y, q.ang, q.s, q.ph, q.mode === "walk", q.home ? 1 : .8); });
+    /* ipiyle sarkan örümcekler */
+    hang.forEach(h => {
+      const sw = Math.sin(now / 520 + h.ph) * h.sw, x = h.x + sw, y = h.y;
+      cx.strokeStyle = "rgba(170,200,232,.22)"; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(h.x, 0); cx.lineTo(x, y - 6); cx.stroke();
+      bug(x, y, 1.571 + sw * .02, h.s, now / 140, h.st !== "dangle", .85);
+    });
   }
   let lw = innerWidth; size();
   addEventListener("resize", () => { if (innerWidth !== lw || Math.abs(innerHeight - H) > 120) { lw = innerWidth; size(); } });
   if (RMo) return;
   let lastR = 0;
+  const near = (x, y) => webs.findIndex(w => Math.hypot(x - w.x, y - w.y) < w.R);
+  function callHost(x, y) {                                /* ev sahibi tıklanan yere en yakın kesişime koşar */
+    const q = crawl[0], w = webs[0]; if (!q) return;
+    const a = Math.atan2(y - w.y, x - w.x), r = Math.hypot(x - w.x, y - w.y);
+    let j = 0, bd = 9; w.A.forEach((A, i) => { const d = Math.abs(Math.atan2(Math.sin(A - a), Math.cos(A - a))); if (d < bd) { bd = d; j = i; } });
+    let k = 1; w.rings.forEach((R, i) => { if (Math.abs(R - r) < Math.abs(ringR(w, k) - r)) k = i + 1; });
+    q.goal = { j, k: Math.min(k, w.rings.length) }; q.back = 0; if (q.mode !== "walk") q.until = 0;
+  }
   addEventListener("pointermove", e => {
     m.x = t.x = e.clientX; m.y = t.y = e.clientY;
     const now = performance.now();
     if (now - lastR < 140) return;
-    const w = webs.find(w => Math.hypot(e.clientX - w.x, e.clientY - w.y) < w.R);
-    if (w) { lastR = now; rip.push({ x: e.clientX, y: e.clientY, t: now, s: .7 }); if (rip.length > 5) rip.shift(); w.hub.to = Math.atan2(e.clientY - w.y, e.clientX - w.x); }
+    if (near(e.clientX, e.clientY) >= 0) { lastR = now; rip.push({ x: e.clientX, y: e.clientY, t: now, s: .7 }); if (rip.length > 5) rip.shift(); }
   }, { passive: true });
   document.addEventListener("pointerleave", () => { m.x = m.y = -999; });
-  addEventListener("pointerdown", e => { const w = webs.find(w => Math.hypot(e.clientX - w.x, e.clientY - w.y) < w.R); if (w) { rip.push({ x: e.clientX, y: e.clientY, t: performance.now(), s: 1.6 }); w.hub.to = Math.atan2(e.clientY - w.y, e.clientX - w.x); } }, { passive: true });
+  addEventListener("pointerdown", e => {
+    const i = near(e.clientX, e.clientY); if (i < 0) return;
+    rip.push({ x: e.clientX, y: e.clientY, t: performance.now(), s: 1.6 });
+    if (i === 0 && !e.target.closest("a,button,input,textarea,select,label,summary,[role=button]")) callHost(e.clientX, e.clientY);
+  }, { passive: true });
   setInterval(() => { if (document.hidden || !webs.length) return; const k = Math.random() * webs.length | 0; dew.push({ w: k, s: Math.random() * webs[k].A.length | 0, t: performance.now(), dur: rnd(2600, 4200) }); }, 2400);
+  /* arada bir kenardan sarkan örümcek */
+  setInterval(() => {
+    if (document.hidden || hang.length || Math.random() < .35) return;
+    const left = Math.random() < .5, x = W < 700 ? (left ? rnd(10, 30) : W - rnd(10, 30)) : (left ? rnd(W * .02, W * .1) : rnd(W * .9, W * .98));
+    hang.push({ x, y: -12, to: rnd(H * .18, H * .42), st: "down", t: performance.now(), s: rnd(.5, .7), sw: rnd(3, 7), ph: rnd(0, TAU) });
+  }, 9000);
   let last = 0, sx = -1, sy = -1;
   function loop(ts) {
     requestAnimationFrame(loop);
-    if (ts - last < 32 || document.documentElement.classList.contains("dlg-lock")) return;
+    if (ts - last < 32 || document.hidden || document.documentElement.classList.contains("dlg-lock")) return;
     const dt = Math.min((ts - last) / 16.7, 3); last = ts;
     const k = 1 - Math.pow(.92, dt);
     c.x += (t.x - c.x) * k; c.y += (t.y - c.y) * k;
     if (Math.abs(c.x - sx) + Math.abs(c.y - sy) > .4) { sx = c.x; sy = c.y; sp.style.setProperty("--mx", c.x.toFixed(1) + "px"); sp.style.setProperty("--my", c.y.toFixed(1) + "px"); }
     const now = performance.now();
     rip = rip.filter(r => now - r.t < 1800);
-    let turning = false;
-    webs.forEach(w => { if (w.hub.to == null) return; let d = w.hub.to - w.hub.a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) > .01) { w.hub.a += d * .08 * dt; turning = true; } });
-    if (rip.length || dew.length || turning) draw(now);
+    crawl.forEach(q => {
+      const scared = !q.home && Math.hypot(m.x - q.x, m.y - q.y) < 90;
+      if (q.mode === "walk") { if (now - q.t0 >= q.dur) { q.j = q.j2; q.k = q.k2; q.mode = "wait"; q.until = now + (q.goal ? 60 : scared ? 80 : q.home ? 300 : rnd(500, 3200)); } q.ph += .55 * dt; }
+      else if (now >= q.until || scared) { if (!step(q, now, scared)) q.until = now + rnd(800, 2400); }
+      const p = jpos(q, now); q.x = p[0]; q.y = p[1];
+      const want = q.mode === "walk" ? q.to : q.home && !q.goal ? Math.atan2(m.y - q.y, m.x - q.x) : q.ang;
+      if (want != null && !isNaN(want)) { const d = Math.atan2(Math.sin(want - q.ang), Math.cos(want - q.ang)); q.ang += d * (q.mode === "walk" ? .35 : .06) * dt; }
+    });
+    hang = hang.filter(h => {
+      const e = now - h.t;
+      if (h.st === "down") { h.y = -12 + (h.to + 12) * Math.min(1, e / 1600); if (e > 1600) { h.st = "dangle"; h.t = now; h.hold = rnd(2200, 4200); } }
+      else if (h.st === "dangle") { if (Math.hypot(m.x - h.x, m.y - h.y) < 70) h.hold = 0; if (e > h.hold) { h.st = "up"; h.t = now; h.y0 = h.y; } }
+      else { h.y = h.y0 - (h.y0 + 20) * Math.min(1, e / 1300); if (e > 1300) return false; }
+      return true;
+    });
+    draw(now);
   }
   requestAnimationFrame(loop);
 }
@@ -395,18 +479,28 @@ function data(name) {
 function ticker() {
   const box = $("[data-haber]");
   if (!box) return;
-  data("haber.json").then(h => {
-    const it = h && Array.isArray(h.items) ? h.items.filter(x => x && /^https:\/\//.test(x.u) && x.t).slice(0, 10) : [];
-    if (!it.length) return;
+  let items = null;
+  /* başlık: Türkçe çeviri varsa o; yoksa İngilizce asıl başlık (lang="en" ve küçük "EN" işaretiyle) */
+  const render = () => {
+    if (!items) return;
     const ago = d => { const m = Math.max(1, Math.round((Date.now() - Date.parse(d)) / 6e4)); return m < 60 ? m + T("hb.min") : Math.round(m / 60) + T("hb.hour"); };
-    const one = x => '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.src) + "</b>" +
-      (x.tags || []).slice(0, 2).map(t => '<i class="t-' + esc(t.replace(/[^a-z0-9-]/gi, "")) + '">' + esc(t) + "</i>").join("") +
-      "<span>" + esc(x.t) + "</span><small>" + esc(ago(x.d)) + (x.n > 1 ? " · " + x.n + T("hb.src") : "") + "</small></a>";
-    const row = it.map(one).join("");
-    box.innerHTML = '<span class="hb-l" data-i18n="hb.label">' + esc(T("hb.label")) + '</span><div class="hb-w"><div class="hb-r">' + row + '<span aria-hidden="true" class="hb-dup">' + row.replace(/<a /g, '<a tabindex="-1" ') + "</span></div></div>";
-    const r = box.querySelector(".hb-r");
-    r.style.setProperty("--hb-t", Math.max(40, it.length * 9) + "s");
+    const tag = t => { const k = "hb.t." + t; const v = T(k); return v === k ? t : v; };
+    const one = x => {
+      const tr = L === "tr", own = tr && x.tr, title = own ? x.tr : x.t;
+      return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.src) + "</b>" +
+        (x.tags || []).slice(0, 2).map(t => '<i class="t-' + esc(t.replace(/[^a-z0-9-]/gi, "")) + '">' + esc(tag(t)) + "</i>").join("") +
+        "<span" + (tr && !own ? ' lang="en"' : "") + ">" + esc(title) + "</span>" + (tr && !own ? '<i class="en" title="' + esc(T("hb.en.t")) + '">EN</i>' : "") +
+        "<small>" + esc(ago(x.d)) + (x.n > 1 ? " · " + x.n + T("hb.src") : "") + "</small></a>";
+    };
+    const row = items.map(one).join("");
+    box.innerHTML = '<span class="hb-l">' + esc(T("hb.label")) + '</span><div class="hb-w"><div class="hb-r">' + row + '<span aria-hidden="true" class="hb-dup">' + row.replace(/<a /g, '<a tabindex="-1" ') + "</span></div></div>";
+    box.querySelector(".hb-r").style.setProperty("--hb-t", Math.max(40, items.length * 9) + "s");
     box.hidden = false;
+  };
+  hooks.push(render);
+  data("haber.json").then(h => {
+    items = h && Array.isArray(h.items) ? h.items.filter(x => x && /^https:\/\//.test(x.u) && x.t).slice(0, 10) : [];
+    if (items.length) render();
   });
 }
 /* ── logo: [data-logo] yerlerine logoyu koy; göz imleci izler ── */

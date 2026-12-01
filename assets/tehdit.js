@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    alemSecurity · TEHDİT AĞI  (sadece tehdit.html)
-   Veri: data/tehdit.json (MITRE ATT&CK'ten hazırlandı), data/dunya.json (harita), data/kev-ozet.json (CISA yedeği).
+   Veri: data/tehdit.json (MITRE ATT&CK'ten hazırlandı), data/mitre-tr.json (Türkçe çeviriler), data/dunya.json (harita), data/kev-ozet.json (CISA yedeği).
    Metinler data/texts.js içindeki tw.* anahtarlarında. Kütüphaneler: assets/vendor/d3, topojson-client.
    İçindekiler: 1 Ayarlar · 2 Veri · 3 Filtreler · 4 Arama · 5 Örümcek ağı · 6 Seçim ve detay · 7 Karşılaştırma · 8 Harita · 9 Matris · 10 CISA özeti · 11 Başlat
    ═══════════════════════════════════════════════════════════════════ */
@@ -24,6 +24,11 @@ const cName = k => T("tw.c." + k);
 const ccName = c => two(CCN[c]) || "#" + c;
 const tacName = s => two(TAC[s]) || s;
 const secName = s => tr() ? s : (SEC[s] || s);
+/* MITRE metinlerinin Türkçesi: data/mitre-tr.json. Çeviri yoksa İngilizce asıl metin gösterilir. */
+let M = { t: {}, g: {}, s: {} };
+const tN = (id, en) => (tr() && M.t[id]) || en;
+const descOf = o => { const k = o.id[0] === "G" ? "g" : "s"; return tr() && M[k][o.id] ? { t: M[k][o.id], tr: true } : { t: o.d, tr: false }; };
+const descHtml = (o, extra) => { const d = descOf(o), note = [d.tr ? T("tw.p.trnote") : "", extra || ""].filter(Boolean).join(" "); return '<p lang="' + (d.tr ? "tr" : "en") + '">' + esc(d.t) + "</p>" + (note ? '<p class="n">' + esc(note) + "</p>" : ""); };
 
 /* ── 2. Veri ── */
 let D = null, WORLD = null, G = [], byId = {}, nodes = [], PAIRS = [];
@@ -34,8 +39,8 @@ const tip = $("#tip");
 function showTip(e, html, col) { tip.innerHTML = html; tip.style.setProperty("--c", col || "#c9a45c"); tip.style.left = Math.min(e.clientX + 14, innerWidth - 310) + "px"; tip.style.top = Math.min(e.clientY + 14, innerHeight - 80) + "px"; tip.classList.add("on"); }
 const hideTip = () => tip.classList.remove("on");
 
-Site.hold(Promise.all([fetch("data/tehdit.json").then(r => r.json()), fetch("data/dunya.json").then(r => r.json())])
-  .then(([d, w]) => { D = d; WORLD = w; init(); })
+Site.hold(Promise.all([fetch("data/tehdit.json").then(r => r.json()), fetch("data/dunya.json").then(r => r.json()), fetch("data/mitre-tr.json").then(r => r.json()).catch(() => null)])
+  .then(([d, w, m]) => { D = d; WORLD = w; if (m) M = m; init(); })
   .catch(() => { $("#load").textContent = T("tw.err"); }));
 
 function init() {
@@ -50,7 +55,7 @@ function init() {
   $("#bar").textContent = "tehdit-agi // MITRE ATT&CK v" + D.meta.v;
   layout(); $("#sG").textContent = G.length; $("#sS").textContent = D.s.length;
   $("#load").hidden = true;
-  filters(); apply(); zoomSetup(); fit(false); requestAnimationFrame(loop); kev();
+  filters(); apply(); zoomSetup(); fit(false); requestAnimationFrame(loop); kev(); trgDraw();
   setTimeout(() => { resize(); if (!touched && !sel) fit(false); }, 350);
   const h = decodeURIComponent(location.hash.slice(1)); if (h && byId[h]) setTimeout(() => select(byId[h]), RM ? 0 : 2400);
 }
@@ -82,7 +87,7 @@ function list() {
   const arr = G.filter(g => vis.has(g.id)).sort((a, b) => b.s.length - a.s.length);
   /* etkin filtreler: tek satırda küçük etiketler; × ile tek tek, "temizle" ile hepsi kalkar */
   const tags = [];
-  if (F.tech) tags.push('<button type="button" class="ftag" data-clr="t" title="' + esc(T("tw.clear")) + '">' + esc(F.tech + " " + (D.tech[F.tech] ? D.tech[F.tech].n : "")) + " ×</button>");
+  if (F.tech) tags.push('<button type="button" class="ftag" data-clr="t" title="' + esc(T("tw.clear")) + '">' + esc(F.tech + " " + (D.tech[F.tech] ? tN(F.tech, D.tech[F.tech].n) : "")) + " ×</button>");
   if (F.cc) tags.push('<button type="button" class="ftag" data-clr="cc" title="' + esc(T("tw.clear")) + '">' + esc(ccName(F.cc)) + " ×</button>");
   const many = tags.length + F.c.size + (F.pre !== "all" ? 1 : 0) > 1;
   const extra = tags.length || many ? '<div class="fbar">' + tags.join("") + (many ? '<button type="button" class="lnk" data-clr="all">' + esc(T("tw.clearall")) + "</button>" : "") + "</div>" : "";
@@ -105,7 +110,7 @@ const nm = s => Site.norm(s).replace(/[^a-z0-9.]/g, "");
 q.addEventListener("input", () => {
   const v = nm(q.value); res = []; if (v.length < 2) { sug.classList.remove("on"); return; }
   nodes.forEach(n => { const a = nm(n.o.n); let hit = a.indexOf(v) >= 0 ? n.o.n : null; if (!hit && n.k === "g") for (const x of n.o.a) if (nm(x).indexOf(v) >= 0) { hit = x; break; } if (hit) res.push({ n, h: hit, sc: (a.indexOf(v) === 0 ? 0 : 1) + (n.k === "g" ? 0 : .5) }); });
-  Object.keys(D.tech).forEach(id => { const t = D.tech[id]; if (nm(id).indexOf(v) === 0 || nm(t.n).indexOf(v) >= 0) res.push({ t: id, h: t.n, sc: 2 }); });
+  Object.keys(D.tech).forEach(id => { const t = D.tech[id]; const tn = tN(id, t.n); if (nm(id).indexOf(v) === 0 || nm(t.n).indexOf(v) >= 0 || nm(tn).indexOf(v) >= 0) res.push({ t: id, h: tn, sc: 2 }); });
   res.sort((a, b) => a.sc - b.sc); res = res.slice(0, 8); ri = -1;
   sug.innerHTML = res.length ? res.map((r, i) => r.t ? '<button type="button" data-i="' + i + '"><span>' + esc(r.t + " " + r.h) + "</span><small>" + esc(T("tw.s.tech")) + "</small></button>"
     : '<button type="button" data-i="' + i + '"><span>' + esc(r.n.o.n) + "</span><small>" + (r.h !== r.n.o.n ? "= " + esc(r.h) + "<br>" : "") + esc(r.n.k === "g" ? cName(r.n.c) : T(r.n.o.y === "m" ? "tw.s.mal" : "tw.s.tool")) + "</small></button>").join("") : '<button type="button" disabled><small>' + esc(T("tw.none")) + "</small></button>";
@@ -262,15 +267,15 @@ function detail(n) {
       '<div class="acts"><button type="button" data-a="cmp">' + esc(T("tw.p.cmp")) + '</button><button type="button" data-a="mx">' + esc(T("tw.p.mx")) + '</button><button type="button" data-a="link">' + esc(T("tw.p.link")) + "</button></div>";
     h += '<div class="nums"><div><b>' + o.s.length + "</b><span>" + esc(T("tw.tools")) + "</span></div><div><b>" + o.t.length + "</b><span>" + esc(T("tw.tech")) + "</span></div><div><b>" + o.k.length + "</b><span>" + esc(T("tw.camp")) + "</span></div></div>";
     if (o.a.length) h += "<h4>" + esc(T("tw.p.alias")) + '</h4><div class="chips">' + o.a.map(a => "<span>" + esc(a) + "</span>").join("") + "</div>";
-    h += "<h4>" + esc(T("tw.p.desc")) + '</h4><p lang="en">' + esc(o.d) + '</p><p class="n">' + esc(T("tw.p.note")) + "</p>";
+    h += "<h4>" + esc(T("tw.p.desc")) + "</h4>" + descHtml(o, T("tw.p.note"));
     if (o.sec.length) h += "<h4>" + esc(T("tw.p.sec")) + '</h4><div class="chips">' + o.sec.map(s => "<span>" + esc(secName(s)) + "</span>").join("") + "</div>";
     h += "<h4>" + esc(T("tw.p.tac")) + "</h4>" + bars(o, c);
     if (o.s.length) h += "<h4>" + esc(T("tw.p.sw")) + '</h4><div class="chips">' + o.s.map(sid => { const s = byId[sid]; return s ? '<button type="button" data-go="' + sid + '" class="' + (s.o.y === "m" ? "m" : "") + '">' + esc(s.o.n) + "</button>" : ""; }).join("") + "</div>";
     if (o.k.length) h += "<h4>" + esc(T("tw.camp")) + '</h4><div class="chips">' + o.k.map(k => "<span>" + esc(k) + "</span>").join("") + "</div>";
-    if (o.t.length) h += "<details><summary>" + esc(T("tw.p.techs")) + " (" + o.t.length + ')</summary><ul class="tl2">' + o.t.map(t => '<li><a href="https://attack.mitre.org/techniques/' + t[0].replace(".", "/") + '/" target="_blank" rel="noopener"><span>' + t[0] + "</span>" + esc(t[1]) + "</a></li>").join("") + "</ul></details>";
+    if (o.t.length) h += "<details><summary>" + esc(T("tw.p.techs")) + " (" + o.t.length + ')</summary><ul class="tl2">' + o.t.map(t => '<li><a href="https://attack.mitre.org/techniques/' + t[0].replace(".", "/") + '/" target="_blank" rel="noopener"><span>' + t[0] + "</span>" + esc(tN(t[0], t[1])) + "</a></li>").join("") + "</ul></details>";
   } else {
     top = '<div class="id">' + esc(o.id) + " · " + esc(T(o.y === "m" ? "tw.s.mal" : "tw.s.tool")) + "</div><h3>" + esc(o.n) + '</h3><span class="tag" style="--c:' + c + '"><i></i>' + o.g + " " + esc(T("tw.groups")) + '</span><div class="acts"><button type="button" data-a="link">' + esc(T("tw.p.link")) + "</button></div>";
-    h += "<h4>" + esc(T("tw.p.desc")) + '</h4><p lang="en">' + esc(o.d) + "</p>";
+    h += "<h4>" + esc(T("tw.p.desc")) + "</h4>" + descHtml(o);
     if (o.p.length) h += "<h4>" + esc(T("tw.p.plat")) + '</h4><div class="chips">' + o.p.map(p => "<span>" + esc(p) + "</span>").join("") + "</div>";
     h += "<h4>" + esc(T("tw.p.users")) + '</h4><div class="chips">' + [...n.nb].sort((a, b) => a.o.n.localeCompare(b.o.n)).map(g => '<button type="button" data-go="' + g.id + '">' + esc(g.o.n) + "</button>").join("") + "</div>";
   }
@@ -341,13 +346,13 @@ function renderMx() {
   const A = cmpA && sel ? new Set(cmpA.o.tp) : null, B = cmpB ? new Set(cmpB.o.tp) : null;
   $("#mxh").innerHTML = A && B ? '<b style="color:#2ea8ff">' + esc(cmpA.o.n) + '</b> · <b style="color:#c9a45c">' + esc(cmpB.o.n) + "</b>" : A ? "<b>" + esc(cmpA.o.n) + "</b> · " + esc(T("tw.mx.sel")) + " (" + A.size + ")" : esc(T("tw.mx.help")) + " <b>" + gs.length + "</b> " + esc(T("tw.groups")) + ".";
   $("#grid").innerHTML = D.tac.map(t => {
-    const ids = Object.keys(D.tech).filter(id => D.tech[id].t.indexOf(t.s) >= 0).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || D.tech[a].n.localeCompare(D.tech[b].n));
+    const ids = Object.keys(D.tech).filter(id => D.tech[id].t.indexOf(t.s) >= 0).sort((a, b) => (cnt[b] || 0) - (cnt[a] || 0) || tN(a, D.tech[a].n).localeCompare(tN(b, D.tech[b].n), tr() ? "tr" : "en"));
     return '<div class="col"><h4>' + esc(tacName(t.s)) + "<small>" + ids.length + "</small></h4>" + ids.map(id => { const c = cnt[id] || 0; let cls = ""; if (A) { const a = A.has(id), b = B && B.has(id); cls = a && b ? "ab" : a ? "a" : b ? "b" : ""; }
-      return '<button type="button" class="cell ' + cls + (F.tech === id ? " sel" : "") + '" data-t="' + id + '" style="--h:' + (A ? .04 : (c / mx).toFixed(3)) + '">' + esc(D.tech[id].n) + "<small>" + id + (A ? "" : " · " + c) + "</small></button>"; }).join("") + "</div>";
+      return '<button type="button" class="cell ' + cls + (F.tech === id ? " sel" : "") + '" data-t="' + id + '" style="--h:' + (A ? .04 : (c / mx).toFixed(3)) + '">' + esc(tN(id, D.tech[id].n)) + "<small>" + id + (A ? "" : " · " + c) + "</small></button>"; }).join("") + "</div>";
   }).join("");
 }
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; const id = b.dataset.t; F.tech = F.tech === id ? null : id; apply(); toast(F.tech ? id + " · " + vis.size + " " + T("tw.groups") : T("tw.clear")); });
-$("#grid").addEventListener("pointermove", e => { const b = e.target.closest("[data-t]"); if (!b) { hideTip(); return; } const id = b.dataset.t, us = G.filter(g => vis.has(g.id) && g.tp.indexOf(id) >= 0).map(g => g.n); showTip(e, esc(id + " " + D.tech[id].n) + "<small>" + us.length + " " + esc(T("tw.groups")) + (us.length ? ": " + esc(us.slice(0, 6).join(", ")) + (us.length > 6 ? "…" : "") : "") + "</small>"); });
+$("#grid").addEventListener("pointermove", e => { const b = e.target.closest("[data-t]"); if (!b) { hideTip(); return; } const id = b.dataset.t, us = G.filter(g => vis.has(g.id) && g.tp.indexOf(id) >= 0).map(g => g.n); showTip(e, esc(id + " " + tN(id, D.tech[id].n)) + "<small>" + us.length + " " + esc(T("tw.groups")) + (us.length ? ": " + esc(us.slice(0, 6).join(", ")) + (us.length > 6 ? "…" : "") : "") + "</small>"); });
 $("#grid").addEventListener("pointerleave", hideTip);
 
 /* ── 10. CISA özeti (önce canlı GitHub kopyası, olmazsa siteye kayıtlı özet) ── */
@@ -387,25 +392,98 @@ function ransomDraw() {
     (R.me.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.rw.mec")) + "</p>" + bars(R.me, cn) : "") +
     '<p class="src">' + esc(R.src || "") + " · " + esc(new Date(R.to).toLocaleDateString(Site.L === "tr" ? "tr-TR" : "en-US")) + "</p>";
 }
-/* USOM: sadece sayılar (adresler yok) */
+/* ortak yardımcılar: sayı biçimi, çubuk listesi, ülke adı */
+const loc = () => Site.L === "tr" ? "tr-TR" : "en-US";
+const fmt = n => n == null ? "–" : Number(n).toLocaleString(loc());
+const barList = (arr, lab, col) => { const m = arr[0] ? arr[0][1] : 1; return arr.map(([k, n]) => '<div class="bar"><span>' + esc(lab ? lab(k) : k) + '</span><i style="width:' + (n / m * 100) + "%" + (col ? ";background:linear-gradient(90deg," + col + ",transparent)" : "") + '"></i><b>' + fmt(n) + "</b></div>").join(""); };
+const regName = c => { try { return new Intl.DisplayNames([Site.L === "tr" ? "tr" : "en"], { type: "region" }).of(c) || c; } catch (e) { return c; } };
+const when = d => esc(new Date(d).toLocaleString(loc(), { dateStyle: "short", timeStyle: "short" }));
+const none = (box, k) => { box.innerHTML = '<p class="mut">' + esc(T(k)) + "</p>"; };
+/* engellenen zararlı adresler (Siber Güvenlik Başkanlığı / USOM): sadece sayılar */
 function usomDraw() {
   const U = LIVE && LIVE.usom, box = $("#usb");
   if (!box) return;
-  if (!U) { box.innerHTML = '<p class="mut">' + esc(T("tw.rw.none")) + "</p>"; return; }
-  const fmt = n => n == null ? "–" : Number(n).toLocaleString(Site.L === "tr" ? "tr-TR" : "en-US");
-  const bars = arr => { const m = arr[0] ? arr[0][1] : 1; return arr.map(([k, n]) => '<div class="bar"><span>' + esc(k) + '</span><i style="width:' + (n / m * 100) + '%;background:linear-gradient(90deg,#2ea8ff,rgba(46,168,255,.22))"></i><b>' + n + "</b></div>").join(""); };
-  const recent = U.d24 != null ? [U.d24, T("tw.us.d24")] : [U.delta, T("tw.us.delta")];
-  box.innerHTML = '<div class="kn"><div><b>' + fmt(U.total) + "</b><span>" + esc(T("tw.us.total")) + '</span></div><div class="r"><b>' + fmt(recent[0]) + "</b><span>" + esc(recent[1]) + "</span></div></div>" +
-    (U.cats && U.cats.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.us.cats")) + "</p>" + bars(U.cats) : "") +
-    (U.tlds && U.tlds.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.us.tlds")) + "</p>" + bars(U.tlds) : "") +
-    '<a class="out" href="https://www.usom.gov.tr/zararli-baglantilar/1.html" target="_blank" rel="noopener">' + esc(T("tw.us.open")) + '</a><p class="src">USOM · ' + esc(new Date(LIVE.updated).toLocaleString(Site.L === "tr" ? "tr-TR" : "en-US", { dateStyle: "short", timeStyle: "short" })) + "</p>";
+  if (!U) return none(box, "tw.rw.none");
+  const Ls = U.list, recent = U.d24 != null ? [U.d24, T("tw.us.d24")] : [U.delta, T("tw.us.delta")];
+  const th = k => { const v = T("tw.us.th." + k); return v.indexOf("tw.") === 0 ? k : v; };
+  box.innerHTML = '<div class="kn"><div><b>' + fmt(U.total) + "</b><span>" + esc(T("tw.us.total")) + '</span></div><div class="r"><b>' + (recent[0] > 0 ? "+" : "") + fmt(recent[0]) + "</b><span>" + esc(recent[1]) + "</span></div></div>" +
+    (U.hist && U.hist.length > 2 ? spark(U.hist) : "") +
+    (Ls && Ls.themes && Ls.themes.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.us.themes")) + "</p>" + barList(Ls.themes, th, "#c9a45c") : "") +
+    (U.cats && U.cats.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.us.cats")) + "</p>" + barList(U.cats, null, "#2ea8ff") : "") +
+    (Ls ? '<p class="mini">' + fmt(Ls.trDomains) + " " + esc(T("tw.us.tr")) + " · " + fmt(Ls.ips) + " " + esc(T("tw.us.ips")) + "</p>" : "") +
+    '<a class="out" href="https://www.usom.gov.tr/zararli-baglantilar/1.html" target="_blank" rel="noopener">' + esc(T("tw.us.open")) + '</a><p class="src">' + esc(U.src || "USOM") + " · " + when(LIVE.updated) + "</p>";
 }
-Site.data("canli.json").then(d => { LIVE = d; kevDraw(); ransomDraw(); usomDraw(); if (view === "map") renderMap(); });
+/* küçük çizgi grafik: günlük toplam */
+function spark(h) {
+  const v = h.map(x => x[1]), mn = Math.min(...v), mx = Math.max(...v), W = 260, H = 34, sx = W / Math.max(1, v.length - 1);
+  const pts = v.map((y, i) => (i * sx).toFixed(1) + "," + (H - 3 - (mx > mn ? (y - mn) / (mx - mn) : .5) * (H - 6)).toFixed(1)).join(" ");
+  return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '"/></svg>';
+}
+/* abuse.ch: botnet sunucuları + dağıtılan zararlılar */
+function abDraw() {
+  const A = LIVE && LIVE.abuse, box = $("#abb");
+  if (!box) return;
+  if (!A) return none(box, "tw.ab.none");
+  const F = A.feodo;
+  box.innerHTML = (F ? '<div class="kn"><div><b>' + fmt(F.n) + "</b><span>" + esc(T("tw.ab.c2")) + '</span></div><div class="r"><b>' + fmt(F.online) + "</b><span>" + esc(T("tw.ab.on")) + "</span></div></div>" +
+      '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.ab.fam")) + "</p>" + barList(F.malware.slice(0, 4), null, "#ff4d6d") : "") +
+    (A.threatfox ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.ab.tf")) + "</p>" + barList(A.threatfox.top.slice(0, 5), null, "#b58cff") : "") +
+    (A.urlhaus && !A.threatfox ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.ab.uh")) + "</p>" + barList(A.urlhaus.top.slice(0, 5), null, "#b58cff") : "") +
+    '<a class="out" href="https://abuse.ch/" target="_blank" rel="noopener">abuse.ch</a><p class="src">Feodo Tracker · ThreatFox · URLhaus · ' + when(LIVE.updated) + "</p>";
+}
+/* EPSS: en riskli açıklar */
+function epDraw() {
+  const E = LIVE && LIVE.epss, box = $("#epb");
+  if (!box) return;
+  if (!E) return none(box, "tw.ep.none");
+  box.innerHTML = '<ol class="eps">' + E.top.slice(0, 6).map(x => '<li><a href="https://nvd.nist.gov/vuln/detail/' + esc(x.cve) + '" target="_blank" rel="noopener"><b>' + esc(x.cve) + "</b><span>" + esc(x.v + " " + x.p) + "</span>" + (x.rw ? '<i class="rw">' + esc(T("tw.ep.rw")) + "</i>" : "") +
+    '<em style="--p:' + (x.e * 100).toFixed(1) + '%"><u></u>' + (x.e * 100).toFixed(x.e < .1 ? 1 : 0) + "%</em></a></li>").join("") + "</ol>" +
+    '<p class="src">' + esc(E.src) + " · " + esc(T("tw.ep.prob")) + " = EPSS · " + when(LIVE.updated) + "</p>";
+}
+/* Türkiye: fidye iddiaları + Türkiye'deki botnet sunucuları */
+function trrDraw() {
+  const R = LIVE && LIVE.ransom, A = LIVE && LIVE.abuse, box = $("#trrb");
+  if (!box) return;
+  if (!R) return none(box, "tw.rw.none");
+  const tr = R.tr || { n: (R.countries.find(x => x[0] === "TR") || [0, 0])[1], groups: [], sectors: [] };
+  const rank = R.countries.findIndex(x => x[0] === "TR") + 1;
+  const c2 = A && A.feodo ? A.feodo.tr : null;
+  box.innerHTML = '<div class="kn"><div class="r"><b>' + fmt(tr.n) + "</b><span>" + esc(T("tw.trr.n")) + "</span></div><div><b>" + (rank ? "#" + rank : c2 != null ? fmt(c2) : "–") + "</b><span>" + esc(T(rank ? "tw.trr.rank" : "tw.trr.c2")) + "</span></div></div>" +
+    (!tr.n ? '<p class="mut">' + esc(T("tw.trr.zero")) + "</p>" : "") +
+    (tr.groups && tr.groups.length ? '<p class="mut" style="margin-bottom:6px">' + esc(T("tw.trr.groups")) + "</p>" + barList(tr.groups, null, "#ff4d6d") : "") +
+    (tr.sectors && tr.sectors.length ? '<p class="mut" style="margin:12px 0 6px">' + esc(T("tw.trr.sec")) + "</p>" + barList(tr.sectors) : "") +
+    (rank && c2 != null ? '<p class="mini">' + fmt(c2) + " " + esc(T("tw.trr.c2")) + "</p>" : "") +
+    '<p class="src">' + esc(R.src || "") + (c2 != null ? " · Feodo Tracker" : "") + " · " + when(LIVE.updated) + "</p>";
+}
+/* Türkiye gündemi: haber.json içindeki "tr" listesi (başlıklar Türkçeye çevrilmiş olabilir) */
+let HB = null;
+function trnDraw() {
+  const box = $("#trnb");
+  if (!box || !HB) return;
+  const it = (HB.tr || []).filter(x => /^https:\/\//.test(x.u));
+  if (!it.length) return none(box, "tw.trn.none");
+  const tr = Site.L === "tr";
+  box.innerHTML = '<ul class="tnews">' + it.slice(0, 6).map(x => { const own = tr && x.tr; return '<li><a href="' + esc(x.u) + '" target="_blank" rel="noopener"><span' + (tr && !own ? ' lang="en"' : "") + ">" + esc(own ? x.tr : x.t) + "</span><small>" + esc(x.src) + " · " + esc(new Date(x.d).toLocaleDateString(loc(), { day: "numeric", month: "short" })) + "</small></a></li>"; }).join("") + "</ul>";
+}
+/* MITRE: açıklamasında Türkiye geçen gruplar */
+function trgDraw() {
+  const box = $("#trgb");
+  if (!box || !D) return;
+  const re = /\bTurk(ey|ish)\b|Türkiye/i, linked = /Türkiye-linked|Turkey-based|Turkish-speaking|Turkish actors/i;
+  const gs = G.filter(g => re.test(g.d)).sort((a, b) => b.s.length - a.s.length);
+  box.innerHTML = '<div class="chips">' + gs.map(g => '<button type="button" data-tg="' + g.id + '" style="--c:' + COL[g.c] + '"><i></i>' + esc(g.n) + (linked.test(g.d) ? " · " + esc(T("tw.trg.linked")) : "") + "</button>").join("") + "</div>";
+}
+$("#trgb").addEventListener("click", e => { const b = e.target.closest("[data-tg]"); if (!b || !byId[b.dataset.tg]) return; const n = byId[b.dataset.tg]; if (!vis.has(n.id)) { F.pre = "all"; F.c.clear(); F.tech = null; F.cc = null; filters(); apply(); } setView("web"); select(n); $(".panel").scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "start" }); });
+let liveTried = false;
+const drawLive = () => { kevDraw(); if (!liveTried) return; ransomDraw(); usomDraw(); abDraw(); epDraw(); trrDraw(); };
+Site.data("canli.json").then(d => { LIVE = d; liveTried = true; drawLive(); if (view === "map") renderMap(); });
+Site.data("haber.json").then(h => { HB = h; trnDraw(); });
 
 /* ── 11. Başlat ── */
 Site.onLang(() => {
   $("#bar").textContent = "tehdit-agi // MITRE ATT&CK" + (D ? " v" + D.meta.v : "");
-  if (!D) return; filters(); list(); kevDraw(); ransomDraw(); usomDraw(); if (view === "map") renderMap(); if (view === "mx") renderMx();
+  drawLive(); trnDraw();
+  if (!D) return; filters(); list(); trgDraw(); if (view === "map") renderMap(); if (view === "mx") renderMx();
   if ($("#drw").classList.contains("on")) { if (cmpB) compare(); else if (sel) detail(sel); }
 });
 Site.start();

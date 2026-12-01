@@ -110,11 +110,11 @@
         document.documentElement.classList.remove("ac-on");
         d.remove(); sp = null;
         removeEventListener("keydown", key); done();
-      }, 820);
+      }, 520);
     }
     function key(e) { if (e.key !== "Tab") fly(); }
     d.addEventListener("click", fly); addEventListener("keydown", key);
-    timers.push(setTimeout(fly, 3000));
+    timers.push(setTimeout(fly, 1700));
     sp = d;
   }
 

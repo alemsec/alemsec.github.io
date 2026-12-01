@@ -163,6 +163,7 @@ MITRE ATT&CK'teki tehdit gruplarını ve kullandıkları araçları örümcek a�
 
 - **Veri:** `data/tehdit.json` (MITRE ATT&CK v20.1'den hazırlandı), `data/dunya.json` (harita), `data/kev-ozet.json` (CISA özeti yedeği; sayfa önce CISA'nın canlı listesini dener).
 - **Metinler:** `data/texts.js` içindeki `tw.` ile başlayan satırlar (TR/EN).
+- **Türkçe MITRE metinleri:** `data/mitre-tr.json` (grup ve yazılım açıklamaları, teknik adları; elle çevrildi). Sayfa Türkçe modundayken bunu, İngilizce modundayken MITRE'nin asıl metnini gösterir. Çevirisi olmayan bir kayıt çıkarsa İngilizcesi görünür. Yeni MITRE sürümünde yeni kayıtlar eklenince bu dosyaya da eklenmeli.
 - **Kod ve stil:** `assets/tehdit.js`, `assets/tehdit.css`. Kütüphaneler sitenin içinde: `assets/vendor/d3.min.js`, `assets/vendor/topojson-client.min.js`.
 - **Menüden kaldırmak istersen:** `data/config.js` içindeki `nav.threat` satırını sil.
 - **MITRE yeni sürüm çıkarınca:** yeni `data/tehdit.json` dosyasını hazırlatıp eskisinin üstüne yükle; başka bir şeye dokunmak gerekmez.
@@ -172,7 +173,9 @@ MITRE ATT&CK'teki tehdit gruplarını ve kullandıkları araçları örümcek a�
 GitHub saatte bir `.github/workflows/veri.yml` görevini çalıştırır. Görev `tools/veri.mjs` ile:
 
 - **haber.json:** son 48 saatin önemli haberlerini seçer. Birden fazla kaynakta geçen, sıfırıncı gün / aktif sömürü / fidye / sızıntı / APT gibi konular öne çıkar. Reklam, webinar ve tanıtım yazıları elenir. Sadece başlık, kaynak adı ve link saklanır.
-- **canli.json:** fidye iddialarının sayısını (gruplara ve ülkelere göre, **kurban adı yok**), ENISA EUVD ve VulnCheck sömürülen açık özetlerini, USOM'un zararlı bağlantı sayılarını (**adres yok**, sadece tür ve uzantı sayıları) yazar.
+- **canli.json:** fidye iddialarının sayısı (gruplara ve ülkelere göre, Türkiye için ayrıca grup ve sektör; **kurban adı yok**), ENISA EUVD ve VulnCheck sömürülen açık özetleri, Siber Güvenlik Başkanlığı'nın (eski USOM) engellediği zararlı adres sayıları (Türkiye'den erişilemezse GitHub'daki günlük kopyası kullanılır; **adres yok**, sadece toplam, günlük artış ve alan adındaki sözcüklere göre taklit edilen konular), abuse.ch'den botnet sunucusu ve zararlı aile sayıları (**IP yok**), CISA KEV'e son eklenen açıkların EPSS olasılıkları.
+
+- **Haber başlıklarının Türkçesi:** görev yeni başlıkları Türkçeye çevirir (`haber.json` içindeki `tr` alanı). Her başlık yalnızca bir kez çevrilir, sonraki saatlerde önbellekten gelir. Çeviri için ek anahtar gerekmez: GitHub'ın kendi yapay zekâ servisi (GitHub Models) iş akışının belirteciyle kullanılır, bunun için `veri.yml` içinde `models: read` izni var. Daha iyi çeviri istersen `ANTHROPIC_API_KEY` adıyla bir anahtar eklersen Claude kullanılır. Çeviri yapılamazsa haber İngilizce başlıkla, yanında küçük bir "EN" işaretiyle görünür.
 
 Sonuç ana dala değil, `veri` adlı ayrı bir dala yazılır; site o dosyaları `raw.githubusercontent.com` üzerinden okur. Yani her saat siteyi yeniden yayınlamaz, senin yüklemelerinle çakışmaz.
 
@@ -184,5 +187,7 @@ Sonuç ana dala değil, `veri` adlı ayrı bir dala yazılır; site o dosyaları
 |---|---|---|
 | `VULNCHECK_KEY` | VulnCheck KEV sekmesi | vulncheck.com, ücretsiz topluluk üyeliği → API token |
 | `RANSOMWARE_LIVE_KEY` | ransomware.live PRO (ücretsiz; anahtarsız sürüm sadece kişisel kullanım ve dakikada 1 istek) | my.ransomware.live → API key |
+| `ANTHROPIC_API_KEY` | Haber başlığı çevirisi için Claude (isteğe bağlı; yoksa GitHub Models kullanılır) | console.anthropic.com → API keys |
+| `ABUSECH_KEY` | abuse.ch (Feodo, URLhaus, ThreatFox) indirmeleri anahtarsız açılmazsa | auth.abuse.ch → ücretsiz Auth-Key |
 
 Anahtarlar sadece GitHub'da saklanır, site kodunda hiç görünmez. Anahtar yoksa o kısım atlanır, gerisi çalışır.
