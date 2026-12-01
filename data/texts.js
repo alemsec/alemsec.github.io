@@ -199,6 +199,7 @@ window.TEXTS = {
   "tw.s.mal": { tr: "zararlı yazılım", en: "malware" },
   "tw.s.tool": { tr: "araç", en: "tool" },
   "tw.fit": { tr: "Bütün ağı göster", en: "Show the whole web" },
+  "tw.filt": { tr: "Filtre", en: "Filter" },
   "tw.dry": { tr: "soluk düğüm: filtre dışı", en: "faded knot: filtered out" },
   "tw.loading": { tr: "Ağ yükleniyor…", en: "Loading the web…" },
   "tw.err": { tr: "Veri yüklenemedi. Sayfayı yenile.", en: "Could not load the data. Refresh the page." },

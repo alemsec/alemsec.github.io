@@ -68,7 +68,10 @@ function filters() {
   $("#pre").innerHTML = PRE.map(p => '<button type="button" data-p="' + p + '" aria-pressed="' + (F.pre === p) + '">' + esc(T("tw.pre." + p)) + "</button>").join("");
   const cnt = {}; G.forEach(g => { cnt[g.c] = (cnt[g.c] || 0) + 1; });
   $("#cats").innerHTML = ORDER.filter(k => cnt[k]).map(k => '<button type="button" data-c="' + k + '" aria-pressed="' + F.c.has(k) + '" style="--c:' + COL[k] + '"><i></i>' + esc(cName(k)) + " <small>" + cnt[k] + "</small></button>").join("");
+  const nf = (F.pre !== "all" ? 1 : 0) + F.c.size + (F.cc ? 1 : 0) + (F.tech ? 1 : 0); $("#fcnt").textContent = nf || "";
 }
+/* telefonda filtre satırları bir düğmenin arkasında: görselleştirme ilk ekranda görünsün */
+$("#ftog").addEventListener("click", () => { const o = $(".side").classList.toggle("fo"); $("#ftog").setAttribute("aria-expanded", o); });
 function pass(g) {
   if (F.c.size && !F.c.has(g.c)) return false;
   if (F.pre === "me" && !(g.me || g.c === "ir" || ME_CC.indexOf(g.cc) >= 0)) return false;
@@ -101,7 +104,7 @@ $("#cats").addEventListener("click", e => { const b = e.target.closest("[data-c]
 $("#glist").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.clr === "t") { F.tech = null; apply(); } else if (b.dataset.clr === "cc") { F.cc = null; apply(); } else if (b.dataset.clr === "all") { F.pre = "all"; F.c.clear(); F.tech = null; F.cc = null; filters(); apply(); } else if (b.dataset.go) select(byId[b.dataset.go]); });
 document.querySelectorAll(".vt [data-v]").forEach(b => b.addEventListener("click", () => setView(b.dataset.v)));
 function setView(v) {
-  view = v;
+  view = v; $("#stage").dataset.v = v;
   document.querySelectorAll(".vt [data-v]").forEach(b => b.setAttribute("aria-selected", b.dataset.v === v));
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   if (v === "map") renderMap(); if (v === "mx") renderMx(); if (v === "web") { resize(); if (sel) flyTo(sel); else if (!touched) fit(false); }
@@ -320,11 +323,13 @@ function mapValues() {
 }
 function renderMap() {
   if (!WORLD) return; const r = $("#v-map").getBoundingClientRect(); if (!r.width) return;
-  const mob = innerWidth <= 600, W2 = r.width, H2 = r.height, dpr = Math.min(2, devicePixelRatio || 1);
-  mcv.width = W2 * dpr; mcv.height = H2 * dpr; mcv.style.width = W2 + "px"; mcv.style.height = H2 + "px";
+  const mob = innerWidth <= 600, dpr = Math.min(2, devicePixelRatio || 1);
+  /* telefonda tuval boyutunu CSS belirler (en-boy oranı), panel haritanın altına akar */
+  if (mob) { mcv.style.width = mcv.style.height = ""; } const cr = mob ? mcv.getBoundingClientRect() : r, W2 = cr.width, H2 = cr.height; if (!W2 || !H2) return;
+  mcv.width = W2 * dpr; mcv.height = H2 * dpr; if (!mob) { mcv.style.width = W2 + "px"; mcv.style.height = H2 + "px"; }
   const all = topojson.feature(WORLD, WORLD.objects.countries).features.filter(f => f.id !== "010");
   const feats = reg === "me" ? all.filter(f => ME_MAP.indexOf(+f.id) >= 0) : all;
-  const pad = mob ? [[10, 58], [W2 - 10, H2 - Math.min(230, H2 * .42)]] : [[18, 60], [W2 - 300, H2 - 18]];
+  const pad = mob ? [[6, 6], [W2 - 6, H2 - 6]] : [[18, 60], [W2 - 300, H2 - 18]];
   const proj = d3.geoNaturalEarth1().fitExtent(pad, { type: "FeatureCollection", features: feats });
   /* ülkeleri renk koduyla gizli bir tuvale çiz: her noktanın hangi ülkeye düştüğü buradan okunur */
   const hit = document.createElement("canvas"); hit.width = Math.ceil(W2); hit.height = Math.ceil(H2);
@@ -357,7 +362,7 @@ function mapPaint(now) {
   const t = now ? (now / 1000) % 2.4 / 2.4 : 0;
   g.font = "600 " + (MP.mob ? 10.5 : 11.5) + "px " + getComputedStyle(document.body).getPropertyValue("--mono");
   top.forEach((id, j) => {
-    const i = all.findIndex(f => +f.id === id), c = cen[i]; if (!c) return;
+    const i = all.findIndex(f => +f.id === id), c = cen[i]; if (!c || c[0] < 4 || c[0] > W - 4 || c[1] < 4 || c[1] > H - 4) return;
     const n = v[id], R = (MP.mob ? 3 : 4) + Math.sqrt(n / mx) * (MP.mob ? 8 : meSet ? 16 : 14);
     g.beginPath(); g.arc(c[0], c[1], R, 0, 7); g.strokeStyle = hot[1]; g.globalAlpha = .9; g.lineWidth = 1.4; g.stroke();
     if (now && j < 3) { g.beginPath(); g.arc(c[0], c[1], R + t * 18, 0, 7); g.globalAlpha = (1 - t) * .55; g.stroke(); }
@@ -392,7 +397,7 @@ mcv.addEventListener("pointermove", e => {
 });
 mcv.addEventListener("pointerleave", () => { mapHover = -1; hideTip(); if (RM || !mapRaf) mapPaint(); });
 mcv.addEventListener("click", e => { if (!MP) return; const r = mcv.getBoundingClientRect(), i = MP.at(e.clientX - r.left, e.clientY - r.top); if (i >= 0) mapPick(+MP.all[i].id); });
-function region(r) { reg = r; document.querySelectorAll(".mseg [data-r]").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === r)); renderMap(); }
+function region(r) { reg = r; $("#v-map").dataset.r = r; document.querySelectorAll(".mseg [data-r]").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === r)); renderMap(); }
 document.querySelectorAll(".mseg [data-r]").forEach(b => b.addEventListener("click", () => region(b.dataset.r)));
 document.querySelectorAll(".mseg [data-l]").forEach(b => b.addEventListener("click", () => { lay = b.dataset.l; document.querySelectorAll(".mseg [data-l]").forEach(x => x.setAttribute("aria-pressed", x === b)); mapPaint(); mapSide(); }));
 new ResizeObserver(() => { if (view === "map") renderMap(); }).observe($("#stage"));
