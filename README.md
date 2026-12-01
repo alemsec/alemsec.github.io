@@ -173,9 +173,9 @@ MITRE ATT&CK'teki tehdit gruplarını ve kullandıkları araçları örümcek a�
 GitHub saatte bir `.github/workflows/veri.yml` görevini çalıştırır. Görev `tools/veri.mjs` ile:
 
 - **haber.json:** son 48 saatin önemli haberlerini seçer. Birden fazla kaynakta geçen, sıfırıncı gün / aktif sömürü / fidye / sızıntı / APT gibi konular öne çıkar. Reklam, webinar ve tanıtım yazıları elenir. Sadece başlık, kaynak adı ve link saklanır.
-- **canli.json:** fidye iddialarının sayısı (gruplara ve ülkelere göre, Türkiye için ayrıca grup ve sektör; **kurban adı yok**), ENISA EUVD ve VulnCheck sömürülen açık özetleri, Siber Güvenlik Başkanlığı'nın (eski USOM) engellediği zararlı adres sayıları (Türkiye'den erişilemezse GitHub'daki günlük kopyası kullanılır; **adres yok**, sadece toplam, günlük artış ve alan adındaki sözcüklere göre taklit edilen konular), abuse.ch'den botnet sunucusu ve zararlı aile sayıları (**IP yok**), CISA KEV'e son eklenen açıkların EPSS olasılıkları.
+- **canli.json:** fidye iddialarının sayısı (gruplara ve ülkelere göre, Türkiye için ayrıca grup ve sektör; **kurban adı yok**), ENISA EUVD ve VulnCheck sömürülen açık özetleri, Siber Güvenlik Başkanlığı'nın (eski USOM) engellediği zararlı adres sayıları (Türkiye'den erişilemezse GitHub'daki günlük kopyası kullanılır; **adres yok**, sadece toplam, günlük artış ve alan adındaki sözcüklere göre taklit edilen konular), abuse.ch'den botnet sunucusu, son 3 günde zararlı dağıtan adres, son 48 saatte en çok görülen zararlılar ve son saatte paylaşılan örneklerin aileleri (ThreatFox, URLhaus, MalwareBazaar, Feodo; **IP, adres ve hash yok**), CISA KEV'e son eklenen açıkların EPSS olasılıkları.
 
-- **Haber başlıklarının Türkçesi:** görev yeni başlıkları Türkçeye çevirir (`haber.json` içindeki `tr` alanı). Her başlık yalnızca bir kez çevrilir, sonraki saatlerde önbellekten gelir. Çeviri için ek anahtar gerekmez: GitHub'ın kendi yapay zekâ servisi (GitHub Models) iş akışının belirteciyle kullanılır, bunun için `veri.yml` içinde `models: read` izni var. Daha iyi çeviri istersen `ANTHROPIC_API_KEY` adıyla bir anahtar eklersen Claude kullanılır. Çeviri yapılamazsa haber İngilizce başlıkla, yanında küçük bir "EN" işaretiyle görünür.
+- **Haber başlıklarının Türkçesi:** görev yeni başlıkları Türkçeye çevirir (`haber.json` içindeki `tr` alanı). Her başlık yalnızca bir kez çevrilir, sonraki saatlerde önbellekten gelir. Çeviri için ek anahtar gerekmez: GitHub'ın kendi yapay zekâ servisi (GitHub Models) iş akışının belirteciyle kullanılır, bunun için `veri.yml` içinde `models: read` izni var. Daha iyi çeviri istersen `ANTHROPIC_API_KEY` adıyla bir anahtar eklersen Claude kullanılır. İkisi de çalışmazsa anahtarsız makine çevirisi denenir. Hiçbiri olmazsa haber İngilizce başlıkla, yanında küçük bir "EN" işaretiyle görünür.
 
 Sonuç ana dala değil, `veri` adlı ayrı bir dala yazılır; site o dosyaları `raw.githubusercontent.com` üzerinden okur. Yani her saat siteyi yeniden yayınlamaz, senin yüklemelerinle çakışmaz.
 
@@ -186,8 +186,20 @@ Sonuç ana dala değil, `veri` adlı ayrı bir dala yazılır; site o dosyaları
 | Ad | Ne için | Nereden |
 |---|---|---|
 | `VULNCHECK_KEY` | VulnCheck KEV sekmesi | vulncheck.com, ücretsiz topluluk üyeliği → API token |
-| `RANSOMWARE_LIVE_KEY` | ransomware.live PRO (ücretsiz; anahtarsız sürüm sadece kişisel kullanım ve dakikada 1 istek) | my.ransomware.live → API key |
+| `RANSOMWARE_LIVE_KEY` | Fidye iddiaları verisi (sitede kaynağın adı yazmaz) | kaynağın kendi hesap sayfası → API key |
 | `ANTHROPIC_API_KEY` | Haber başlığı çevirisi için Claude (isteğe bağlı; yoksa GitHub Models kullanılır) | console.anthropic.com → API keys |
-| `ABUSECH_KEY` | abuse.ch (Feodo, URLhaus, ThreatFox) indirmeleri anahtarsız açılmazsa | auth.abuse.ch → ücretsiz Auth-Key |
+| `ABUSECH_KEY` | abuse.ch: ThreatFox, URLhaus ve MalwareBazaar (anahtarsız yalnızca Feodo açılır) | auth.abuse.ch → ücretsiz Auth-Key |
 
 Anahtarlar sadece GitHub'da saklanır, site kodunda hiç görünmez. Anahtar yoksa o kısım atlanır, gerisi çalışır.
+
+## Güvenlik önlemleri
+
+- Her sayfada **İçerik Güvenlik Politikası** (CSP, `<meta http-equiv="Content-Security-Policy">`): yalnızca sitenin kendi betikleri çalışır; veri yalnızca GitHub'dan (`raw.githubusercontent.com`, `api.github.com`) çekilir; eklenti/`object` yok; formlar kapalı. Sayfalardaki tek satırlık satır içi betik (`rdy`) özetiyle (sha256) izinli; onu değiştirirsen CSP'deki özeti de güncelle (`printf '%s' 'BETİK' | openssl dgst -sha256 -binary | base64`).
+- **Referrer politikası:** dış sitelere sadece alan adı gider, sayfa adresi gitmez. Dış linkler `rel="noopener noreferrer"` ile açılır.
+- **Çerçeve koruması:** site başka bir sitenin iframe'i içinde açılırsa kendi penceresine geçer (GitHub Pages `X-Frame-Options` başlığına izin vermediği için kodla).
+- Blog yazıları DOMPurify'dan geçer; canlı veriden gelen linkler yalnızca `https://` ise gösterilir.
+- **security.txt:** `.well-known/security.txt` güvenlik bildirimi için iletişim yolunu gösterir. Son geçerlilik tarihi (Expires) 01.12.2027; o tarihten önce yenile.
+
+## 404 oyunu
+
+`404.html` + `assets/oyun.js`: çöp adam örümceği kovalar. Engelleri atlayıp (boşluk / ↑ / dokun) uçan ağ toplarının altından eğilerek (↓ / aşağı kaydır) örümceğe yaklaşırsın; yakalayınca seviye atlar, oyun hızlanır ve yeni engeller gelir. En yüksek skor tarayıcıda saklanır.

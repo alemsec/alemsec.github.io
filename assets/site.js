@@ -5,6 +5,9 @@
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
 "use strict";
+/* başka bir sitenin çerçevesi (iframe) içinde açılırsa kendi penceresine geç: tıklama tuzağına (clickjacking) karşı.
+   GitHub Pages başlık (X-Frame-Options) eklemeye izin vermediği için bu kontrol sayfa kodunda yapılır. */
+if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.style.display = "none"; } }
 
 const C = window.SITE_CONFIG || {};
 const TX = window.TEXTS || {};
@@ -50,7 +53,7 @@ const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(",");
 function socialHTML(s) {
   const c = okColor(s.color), g = s.glow == null ? 0.4 : s.glow;
   const sub = s.subKey ? '<small data-i18n="' + esc(s.subKey) + '">' + esc(T(s.subKey)) + "</small>" : (s.sub ? "<small" + (s.script ? ' class="sc"' : "") + ">" + esc(s.sub) + "</small>" : "");
-  return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" style="--c:' + c + ";--g:rgba(" + rgb(c) + "," + g + ')">' +
+  return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" style="--c:' + c + ";--g:rgba(" + rgb(c) + "," + g + ')">' +
     '<svg class="si" aria-hidden="true"><use href="#' + esc(s.id) + '"/></svg><span><b>' + esc(s.name) + "</b>" + sub + "</span></a>";
 }
 
@@ -241,15 +244,21 @@ function background() {
      - büyük ağın ortasındaki örümcek, ağa tıklanınca/dokunulunca oraya koşar, sonra merkezine döner
      - arada bir ekranın kenarından bir örümcek ipiyle sarkar, sallanır, geri tırmanır
      - imleç bir ipe yaklaşınca ağ titrer; ipin üstünden çiy damlası kayar
+     - birkaç örümcek de ağdan bağımsız, sayfanın her yerinde gezer; arada durup küçük bir ağ örer (ağ yarım dakikada solar)
+     - arada bir bir çöp adam (stickman) koşarak gelir ve bu örümceklerden birini kovalar; örümcek ipine tutunup kaçar
      Ağın kendisi bir kez çizilip saklanır (titreşim yokken her karede yeniden hesaplanmaz). */
   const cv = document.createElement("canvas");
   cv.id = "net"; cv.setAttribute("aria-hidden", "true");
   const sp = document.createElement("div");
   sp.className = "spot"; sp.setAttribute("aria-hidden", "true");
-  document.body.prepend(cv, sp);
-  const cx = cv.getContext("2d"), RMo = reduceMotion();
+  /* gezgin örümcekler ve çöp adam içeriğin ÜSTÜNDEKİ ayrı, tıklanamaz bir katmanda koşar */
+  const fv = document.createElement("canvas");
+  fv.id = "fx"; fv.setAttribute("aria-hidden", "true");
+  document.body.prepend(cv, sp); document.body.appendChild(fv);
+  const bgx = cv.getContext("2d"), fgx = fv.getContext("2d"), RMo = reduceMotion();
+  let cx = bgx;
   const bc = document.createElement("canvas"), bx = bc.getContext("2d");   /* ağın saklanan hali */
-  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), webs = [], rip = [], dew = [], crawl = [], hang = [], m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y };
+  let W, H, D = Math.min(devicePixelRatio || 1, 1.5), webs = [], rip = [], dew = [], crawl = [], hang = [], roam = [], mini = [], man = null, m = { x: -999, y: -999 }, t = { x: innerWidth * .7, y: innerHeight * .25 }, c = { x: t.x, y: t.y };
   const rnd = (a, b) => a + Math.random() * (b - a), TAU = 6.283;
   function make(x, y, R, n) {
     const A = [], a0 = rnd(0, TAU);
@@ -286,8 +295,8 @@ function background() {
   }
   function size() {
     W = innerWidth; H = innerHeight;
-    for (const k of [cv, bc]) { k.width = Math.round(W * D); k.height = Math.round(H * D); }
-    cx.setTransform(D, 0, 0, D, 0, 0); bx.setTransform(D, 0, 0, D, 0, 0);
+    for (const k of [cv, bc, fv]) { k.width = Math.round(W * D); k.height = Math.round(H * D); }
+    bgx.setTransform(D, 0, 0, D, 0, 0); bx.setTransform(D, 0, 0, D, 0, 0); fgx.setTransform(D, 0, 0, D, 0, 0);
     const S = Math.max(W, H), mob = W < 700;
     webs = [make(W * (mob ? .92 : .9), H * .1, S * (mob ? .5 : .42), mob ? 14 : 18), make(W * .04, H * .96, S * (mob ? .34 : .3), mob ? 12 : 15)];
     if (!mob) webs.push(make(W * .02, H * .3, S * .16, 11));
@@ -298,8 +307,15 @@ function background() {
     for (let i = 0; i < n; i++) { const wi = i % webs.length, w = webs[wi]; crawl.push({ w: wi, j: Math.random() * w.A.length | 0, k: (w.rings.length * rnd(.35, .8)) | 0, s: rnd(.42, .6) }); }
     crawl.forEach(q => { q.mode = "wait"; q.until = performance.now() + rnd(400, 2600); q.ph = rnd(0, TAU); q.ang = 0; const p = jpos(q, 0); q.x = p[0]; q.y = p[1]; });
     hang = [];
+    roam = []; mini = []; man = null;
+    const nr = RMo ? 0 : mob ? 2 : 4;
+    for (let i = 0; i < nr; i++) roam.push(newRoam(rnd(60, W - 60), rnd(H * .2, H - 60)));
     draw(performance.now());
   }
+  /* bu noktada içerik yok mu? (ağ yalnızca boş arka planda örülür; örümceğin kendisi her yerde gezebilir) */
+  function emptyAt(x, y) { const el = document.elementFromPoint(x, y); return !el || el === document.body || el === document.documentElement || /^(MAIN|SECTION)$/.test(el.tagName) || el.classList.contains("wrap"); }
+  /* serbest gezen örümcek */
+  function newRoam(x, y) { return { x, y, a: rnd(0, TAU), s: rnd(.45, .62), st: "rest", until: performance.now() + rnd(300, 2500), ph: rnd(0, TAU), ang: 0, nextWeb: performance.now() + rnd(8000, 30000) }; }
   /* bir örümceğin ağ üstündeki yeri: radyal ipte (j) ve halkada (k) bir kesişim; yürürken ikisi arasında */
   const ringR = (w, k) => k <= 0 ? 0 : w.rings[Math.min(k, w.rings.length) - 1];
   function jpos(q, now) {
@@ -339,6 +355,27 @@ function background() {
     cx.fillStyle = "rgba(255,59,78,.85)"; cx.beginPath(); cx.arc(-1.3, -6.6, .9, 0, TAU); cx.arc(1.3, -6.6, .9, 0, TAU); cx.fill();
     cx.restore(); cx.globalAlpha = 1;
   }
+  /* çöp adam: koşu adımı, zıplama, omuz silkme, yorulma */
+  function stick(o, now) {
+    const f = o.dir, run = o.st === "run" || o.st === "leave", ph = o.ph, S = W < 700 ? .85 : 1;
+    cx.save(); cx.translate(o.x, o.y - (o.st === "jump" ? Math.sin(Math.min(1, (now - o.t) / 520) * 3.14) * 22 : 0)); cx.scale(f * S, S);
+    cx.strokeStyle = "rgba(225,234,245,.62)"; cx.lineWidth = 2; cx.lineCap = cx.lineJoin = "round";
+    const lean = run ? .22 : o.st === "tired" ? .55 : 0, hx = Math.sin(lean) * 15, hy = -30 + (o.st === "tired" ? 5 : 0);
+    const leg = run ? Math.sin(ph) * .9 : 0, arm = run ? Math.sin(ph + 3.14) * 1 : 0;
+    cx.beginPath();
+    cx.moveTo(0, -12); cx.lineTo(Math.sin(leg) * 9, -12 + Math.cos(leg) * 7); cx.lineTo(Math.sin(leg) * 9 + (leg > 0 ? -2 : 3), 0);      /* bacak 1 */
+    cx.moveTo(0, -12); cx.lineTo(-Math.sin(leg) * 9, -12 + Math.cos(leg) * 7); cx.lineTo(-Math.sin(leg) * 9 + (leg < 0 ? -2 : 3), 0);   /* bacak 2 */
+    cx.moveTo(0, -12); cx.lineTo(hx * .9, hy + 5);                                                                                      /* gövde */
+    const sx = hx * .75, sy = hy + 9;
+    if (o.st === "shrug") { cx.moveTo(sx, sy); cx.lineTo(sx - 7, sy - 3); cx.lineTo(sx - 9, sy - 9); cx.moveTo(sx, sy); cx.lineTo(sx + 7, sy - 3); cx.lineTo(sx + 9, sy - 9); }
+    else if (o.st === "jump") { cx.moveTo(sx, sy); cx.lineTo(sx + 4, sy - 9); cx.lineTo(sx + 6, sy - 17); cx.moveTo(sx, sy); cx.lineTo(sx - 5, sy - 6); }
+    else if (o.st === "tired") { cx.moveTo(sx, sy); cx.lineTo(sx + 4, sy + 7); cx.lineTo(sx + 6, sy + 13); cx.moveTo(sx, sy); cx.lineTo(sx + 1, sy + 8); cx.lineTo(sx + 3, sy + 14); }
+    else { cx.moveTo(sx, sy); cx.lineTo(sx + Math.sin(arm) * 8, sy + 6); cx.lineTo(sx + Math.sin(arm) * 8 + 6, sy + 3 - arm * 2); cx.moveTo(sx, sy); cx.lineTo(sx - Math.sin(arm) * 8, sy + 6); cx.lineTo(sx - Math.sin(arm) * 8 + 5, sy + 3 + arm * 2); }
+    cx.stroke();
+    cx.beginPath(); cx.arc(hx, hy, 4.6, 0, TAU); cx.stroke();
+    if (o.st === "shrug" || o.st === "tired") { cx.fillStyle = "rgba(201,164,92,.8)"; cx.font = "700 11px system-ui,sans-serif"; cx.scale(f, 1); cx.fillText(o.st === "shrug" ? "?" : "…", f * hx + 6, hy - 6); }
+    cx.restore();
+  }
   function draw(now) {
     cx.clearRect(0, 0, W, H);
     if (rip.length) webs2(cx, now); else cx.drawImage(bc, 0, 0, W, H);
@@ -347,6 +384,26 @@ function background() {
       cx.fillStyle = "rgba(201,164,92," + al.toFixed(2) + ")"; cx.beginPath(); cx.arc(p[0], p[1], 1.6, 0, TAU); cx.fill(); return true; });
     /* ağdaki örümcekler */
     crawl.forEach(q => { const w = webs[q.w]; if (!w || w.x > W + 40) return; bug(q.x, q.y, q.ang, q.s, q.ph, q.mode === "walk", q.home ? 1 : .8); });
+    /* gezgin örümceklerin ördüğü küçük ağlar: önce radyal ipler, sonra sarmal */
+    mini.forEach(wb => {
+      const e = now - wb.t, fade = Math.min(1, (wb.life - e) / 6000), al = Math.max(0, fade);
+      if (al <= 0) return;
+      const pr = Math.min(1, e / 1100), sp2 = Math.max(0, Math.min(1, (e - 1100) / 2600));
+      cx.lineWidth = .8; cx.strokeStyle = "rgba(170,200,232," + (.24 * al).toFixed(3) + ")"; cx.beginPath();
+      const nA = Math.ceil(wb.A.length * pr);
+      for (let i = 0; i < nA; i++) { cx.moveTo(wb.x, wb.y); cx.lineTo(wb.x + Math.cos(wb.A[i]) * wb.R, wb.y + Math.sin(wb.A[i]) * wb.R); }
+      cx.stroke();
+      if (sp2 > 0) { cx.strokeStyle = "rgba(201,164,92," + (.2 * al).toFixed(3) + ")"; cx.beginPath(); const steps = Math.floor(wb.turns * 48 * sp2); for (let i = 0; i <= steps; i++) { const f = i / (wb.turns * 48), a = f * wb.turns * TAU, r = wb.R * (.12 + f * .82); const X = wb.x + Math.cos(a) * r, Y = wb.y + Math.sin(a) * r; i ? cx.lineTo(X, Y) : cx.moveTo(X, Y); } cx.stroke(); }
+    });
+    /* gezgin örümcekler (kaçarken ipine tutunup yukarı çıkan dahil): üst katman */
+    cx = fgx; cx.clearRect(0, 0, W, H);
+    roam.forEach(q => {
+      if (q.st === "gone") return;
+      if (q.st === "silk" || q.st === "drop") { cx.strokeStyle = "rgba(220,232,245,.5)"; cx.lineWidth = .9; cx.beginPath(); cx.moveTo(q.sx, -4); cx.lineTo(q.x, q.y - 5); cx.stroke(); }
+      bug(q.x, q.y, q.st === "silk" ? -1.571 : q.ang, q.s, q.ph, q.st === "walk" || q.st === "flee" || q.st === "silk", .82);
+    });
+    if (man) stick(man, now);
+    cx = bgx;
     /* ipiyle sarkan örümcekler */
     hang.forEach(h => {
       const sw = Math.sin(now / 520 + h.ph) * h.sw, x = h.x + sw, y = h.y;
@@ -385,6 +442,55 @@ function background() {
     const left = Math.random() < .5, x = W < 700 ? (left ? rnd(10, 30) : W - rnd(10, 30)) : (left ? rnd(W * .02, W * .1) : rnd(W * .9, W * .98));
     hang.push({ x, y: -12, to: rnd(H * .18, H * .42), st: "down", t: performance.now(), s: rnd(.5, .7), sw: rnd(3, 7), ph: rnd(0, TAU) });
   }, 9000);
+  /* gezgin örümcekler + kovalamaca */
+  function moveRoam(now, dt) {
+    const sec = dt / 60;
+    roam.forEach(q => {
+      if (q.st === "gone") { if (now > q.until) { const n = newRoam(rnd(40, W - 40), -20); n.st = "drop"; n.sx = n.x; n.to = rnd(H * .15, H * .5); Object.assign(q, n); } return; }
+      if (q.st === "drop") { q.y += 70 * sec; q.ph += .4 * dt; q.ang = 1.571; if (q.y >= q.to) { q.st = "rest"; q.until = now + rnd(600, 1600); } return; }
+      if (q.st === "silk") { q.y -= 230 * sec; q.ph += .5 * dt; if (q.y < -30) { q.st = "gone"; q.until = now + rnd(6000, 14000); } return; }
+      if (q.st === "spin") { const wb = q.web, e = now - wb.t; if (e < 1100) { const i = Math.floor(e / 1100 * wb.A.length); q.x = wb.x + Math.cos(wb.A[i] || 0) * wb.R * .9; q.y = wb.y + Math.sin(wb.A[i] || 0) * wb.R * .9; } else { const f = Math.min(1, (e - 1100) / 2600), a = f * wb.turns * TAU, r = wb.R * (.12 + f * .82); q.x = wb.x + Math.cos(a) * r; q.y = wb.y + Math.sin(a) * r; q.ang = a + 1.571; } q.ph += .5 * dt; if (e > 3900) { q.st = "rest"; q.x = wb.x; q.y = wb.y; q.until = now + rnd(3000, 7000); q.nextWeb = now + rnd(25000, 50000); } return; }
+      const hunted = man && man.target === q && man.st === "run", dm = Math.hypot(m.x - q.x, m.y - q.y);
+      if (hunted || dm < 95) {
+        const fx = hunted ? man.x : m.x, fy = hunted ? man.y - 14 : m.y; let a = Math.atan2(q.y - fy, q.x - fx);
+        if (q.x < 30) a = Math.abs(a) > 1.571 ? (q.y > H / 2 ? -1.571 : 1.571) : a; if (q.x > W - 30) a = Math.abs(a) < 1.571 ? (q.y > H / 2 ? -1.571 : 1.571) : a;
+        if (q.y < 30 && a < 0) a = q.x > W / 2 ? 3.14 : 0; if (q.y > H - 30 && a > 0) a = q.x > W / 2 ? 3.14 : 0;
+        q.a = a + Math.sin(now / 260 + q.ph) * .35; q.st = "flee"; const v = hunted ? (W < 700 ? 105 : 125) : 140;
+        q.x += Math.cos(q.a) * v * sec; q.y += Math.sin(q.a) * v * sec; q.ph += .9 * dt;
+      } else if (q.st === "flee") { q.st = "rest"; q.until = now + rnd(400, 1200); }
+      else if (q.st === "rest") { if (now > q.until) {
+        if (now > q.nextWeb && mini.length < 3 && !man && q.y > 70 && emptyAt(q.x, q.y)) { q.st = "spin"; q.web = { x: q.x, y: q.y, R: rnd(24, 42) * (W < 700 ? .8 : 1), A: Array.from({ length: 9 }, (_, i) => i / 9 * TAU + rnd(-.15, .15)), turns: rnd(3.2, 4.4), t: now, life: rnd(26000, 38000) }; mini.push(q.web); }
+        else { q.st = "walk"; q.until = now + rnd(1500, 5000); q.a += rnd(-1.2, 1.2); }
+      } }
+      else if (q.st === "walk") {
+        q.a += (Math.random() - .5) * .25 * dt;
+        const cxp = W / 2 - q.x, cyp = H / 2 - q.y; if (q.x < 50 || q.x > W - 50 || q.y < 80 || q.y > H - 40) q.a += Math.atan2(Math.sin(Math.atan2(cyp, cxp) - q.a), Math.cos(Math.atan2(cyp, cxp) - q.a)) * .12 * dt;
+        q.x += Math.cos(q.a) * 26 * q.s * 2 * sec; q.y += Math.sin(q.a) * 26 * q.s * 2 * sec; q.ph += .45 * dt;
+        if (now > q.until) { q.st = "rest"; q.until = now + rnd(800, 3500); }
+      }
+      q.x = Math.max(8, Math.min(W - 8, q.x)); q.y = Math.max(8, Math.min(H - 8, q.y));
+      if (q.st === "walk" || q.st === "flee") { const d = Math.atan2(Math.sin(q.a - q.ang), Math.cos(q.a - q.ang)); q.ang += d * .3 * dt; }
+    });
+    mini = mini.filter(wb => now - wb.t < wb.life);
+    if (!man) return;
+    const o = man, e = now - o.t, T2 = o.target;
+    if (o.st === "run") {
+      const tx = T2.x, ty = T2.y + 14, d = Math.hypot(tx - o.x, ty - o.y), v = (W < 700 ? 120 : 148) * sec;
+      o.dir = tx >= o.x ? 1 : -1; o.x += (tx - o.x) / (d || 1) * v; o.y += (ty - o.y) / (d || 1) * v; o.ph += .55 * dt;
+      if (T2.st === "gone" || T2.st === "silk") { o.st = "shrug"; o.t = now; }
+      else if (d < 18) { T2.st = "silk"; T2.sx = T2.x; o.st = "jump"; o.t = now; }
+      else if (e > 7500) { o.st = "tired"; o.t = now; }
+    } else if (o.st === "jump") { if (e > 560) { o.st = "shrug"; o.t = now; } }
+    else if (o.st === "shrug" || o.st === "tired") { if (e > 1300) { o.st = "leave"; o.t = now; o.dir = o.x < W / 2 ? -1 : 1; } }
+    else if (o.st === "leave") { o.x += o.dir * 170 * sec; o.ph += .6 * dt; if (o.x < -40 || o.x > W + 40) man = null; }
+  }
+  /* arada bir çöp adam bir örümceği kovalar (sayfa görünür ve kullanıcı yazı yazmıyorken) */
+  setInterval(() => {
+    if (document.hidden || man || !roam.length || Math.random() < .3) return;
+    const ok = roam.filter(q => q.st === "rest" || q.st === "walk"); if (!ok.length) return;
+    const q = ok[Math.random() * ok.length | 0], left = q.x > W / 2;
+    man = { x: left ? -30 : W + 30, y: Math.max(60, Math.min(H - 10, q.y + 14)), dir: left ? 1 : -1, st: "run", t: performance.now(), ph: 0, target: q };
+  }, W < 700 ? 40000 : 28000);
   let last = 0, sx = -1, sy = -1;
   function loop(ts) {
     requestAnimationFrame(loop);
@@ -403,6 +509,7 @@ function background() {
       const want = q.mode === "walk" ? q.to : q.home && !q.goal ? Math.atan2(m.y - q.y, m.x - q.x) : q.ang;
       if (want != null && !isNaN(want)) { const d = Math.atan2(Math.sin(want - q.ang), Math.cos(want - q.ang)); q.ang += d * (q.mode === "walk" ? .35 : .06) * dt; }
     });
+    moveRoam(now, dt);
     hang = hang.filter(h => {
       const e = now - h.t;
       if (h.st === "down") { h.y = -12 + (h.to + 12) * Math.min(1, e / 1600); if (e > 1600) { h.st = "dangle"; h.t = now; h.hold = rnd(2200, 4200); } }
@@ -487,7 +594,7 @@ function ticker() {
     const tag = t => { const k = "hb.t." + t; const v = T(k); return v === k ? t : v; };
     const one = x => {
       const tr = L === "tr", own = tr && x.tr, title = own ? x.tr : x.t;
-      return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener"><b>' + esc(x.src) + "</b>" +
+      return '<a href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(x.src) + "</b>" +
         (x.tags || []).slice(0, 2).map(t => '<i class="t-' + esc(t.replace(/[^a-z0-9-]/gi, "")) + '">' + esc(tag(t)) + "</i>").join("") +
         "<span" + (tr && !own ? ' lang="en"' : "") + ">" + esc(title) + "</span>" + (tr && !own ? '<i class="en" title="' + esc(T("hb.en.t")) + '">EN</i>' : "") +
         "<small>" + esc(ago(x.d)) + (x.n > 1 ? " · " + x.n + T("hb.src") : "") + "</small></a>";

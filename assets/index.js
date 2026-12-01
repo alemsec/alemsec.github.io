@@ -29,7 +29,7 @@ const okU = u => (/^(https?:\/\/|mailto:)/i.test(u) || /^[\w.\/%-]+(\?[\w=&%.-]*
 const cSoc = $("#contact-soc"), tgRow = $(".tgrow");               /* bölüm HOME ile kapatıldıysa yok */
 if (cSoc) cSoc.innerHTML = (C.SOCIAL || []).filter(s => s.where !== "footer").map(Site.socialHTML).join("");
 if (tgRow) tgRow.insertAdjacentHTML("beforeend", (C.CHANNELS || []).map(c =>
-  '<a href="' + esc(c.url) + '" target="_blank" rel="noopener"><svg class="tgi" aria-hidden="true"><use href="#tg"/></svg>' +
+  '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer"><svg class="tgi" aria-hidden="true"><use href="#tg"/></svg>' +
   (c.nameKey ? '<span data-i18n="' + esc(c.nameKey) + '"></span>' : esc(c.name)) + "</a>").join(""));
 
 /* ── Hero terminali ── */
@@ -39,7 +39,7 @@ const P2 = '<span class="kf">└─</span><span class="kd">$</span> ';
 const PR = P1 + P2;
 const gh = (C.SOCIAL || []).find(s => s.id === "gh");
 const LK = [["blog", "blog.html", "#e0b45a"], ["gateway", "gateway.html", "#e0b45a"]].concat(gh ? [["github", gh.url, "#F0F6FC"]] : []);
-const lkHTML = () => LK.map(([n, u, c]) => '<a class="lk" style="color:' + c + '" href="' + u + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" + n + "</a>").join("  ");
+const lkHTML = () => LK.map(([n, u, c]) => '<a class="lk" style="color:' + c + '" href="' + u + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + n + "</a>").join("  ");
 const SCRIPT = () => [
   { cmd: "whoami", out: esc(T("term.who")) },
   { cmd: "ls ~/links", out: lkHTML() },
@@ -95,7 +95,7 @@ function renderExtras() {
     if (!a.length) return;
     h += '<div class="pg"><h4>' + esc(T(tk)) + '</h4><div class="grid">' + a.map(x => {
       const u = okU(x.u || ""), d = pick(x.d);
-      return (u ? '<a class="card" href="' + esc(u) + '" target="_blank" rel="noopener">' : '<div class="card">') + "<h3>" + esc(x.t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
+      return (u ? '<a class="card" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' : '<div class="card">') + "<h3>" + esc(x.t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
     }).join("") + "</div></div>";
   });
   const pr = $("#proof");
@@ -105,7 +105,7 @@ function renderExtras() {
   ps.hidden = !POSTS.length || HOME.posts === false;
   if (ps.hidden) { $("#plist").innerHTML = ""; } else $("#plist").innerHTML = POSTS.map(p => {
     const u = okU(p.url || p.link || ""), t = pick(p.title || p.baslik), d = pick(p.summary || p.ozet), dt = String(p.date || p.tarih || "");
-    return (u ? '<a class="card" href="' + esc(u) + '"' + (/^http/i.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" : '<div class="card">') +
+    return (u ? '<a class="card" href="' + esc(u) + '"' + (/^http/i.test(u) ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" : '<div class="card">') +
       (dt ? '<div class="h">' + esc(dt) + (p.by ? " · " + esc(p.by) : "") + "</div>" : "") + "<h3>" + esc(t) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "") + (u ? "</a>" : "</div>");
   }).join("");
 
@@ -113,7 +113,7 @@ function renderExtras() {
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CONTACT.email || "")) m += "<div><small>" + esc(T("mail.e")) + '</small><a href="mailto:' + esc(CONTACT.email) + '">' + esc(CONTACT.email) + "</a></div>";
   if (CONTACT.pgp) {
     const ku = okU(CONTACT.pgpUrl || "");
-    m += "<div><small>" + esc(T("mail.p")) + "</small><code>" + esc(CONTACT.pgp) + "</code>" + (ku ? ' <a href="' + esc(ku) + '" target="_blank" rel="noopener">' + esc(T("mail.k")) + "</a>" : "") + "</div>";
+    m += "<div><small>" + esc(T("mail.p")) + "</small><code>" + esc(CONTACT.pgp) + "</code>" + (ku ? ' <a href="' + esc(ku) + '" target="_blank" rel="noopener noreferrer">' + esc(T("mail.k")) + "</a>" : "") + "</div>";
   }
   const mb = $("#mailbox");
   if (mb) { mb.hidden = !m; mb.innerHTML = m; }
@@ -147,6 +147,31 @@ function runTerm() {
   if (!term.offsetParent) { termGo = setTimeout(() => sahne(st.replay), 900); return; }
   termGo = setTimeout(stepTerm, 350);
 }
+/* terminal penceresi: ✕ ya da — ile kapanır (eski monitör gibi söner), giriş tek sütuna geçip ortalanır,
+   logo gelir ve başlık yeniden çözülür. "terminali aç" ile geri gelir. */
+const hero = $(".hero"), tw = $(".hero .term"), reo = $("#reopen");
+function solo(on) {
+  const RMx = Site.reduceMotion();
+  if (on) {
+    tw.classList.add("off");
+    setTimeout(() => {
+      hero.classList.add("solo"); reo.hidden = false;
+      if (!$(".solo-lg") && window.SITE_LOGO) { const l = document.createElement("div"); l.className = "solo-lg"; l.setAttribute("aria-hidden", "true"); l.innerHTML = window.SITE_LOGO("sl", 30, 1.7); $(".hero-l").prepend(l); }
+      $("#ban").dataset.max = "760";
+      if (window.Acilis) { Acilis.refit(); if (!RMx) Acilis.decode(); }
+      setTimeout(() => $("#tOpen").focus({ preventScroll: true }), 50);
+    }, RMx ? 0 : 460);
+  } else {
+    hero.classList.remove("solo"); reo.hidden = true; delete $("#ban").dataset.max;
+    const l = $(".solo-lg"); if (l) l.remove();
+    if (window.Acilis) Acilis.refit();
+    tw.classList.remove("off"); tw.classList.add("on");
+    setTimeout(() => tw.classList.remove("on"), 600);
+    const b = tw.querySelector("[data-tw=x]"); if (b) b.focus({ preventScroll: true });
+  }
+}
+tw.addEventListener("click", e => { if (e.target.closest("[data-tw]")) solo(true); });
+$("#tOpen").addEventListener("click", () => solo(false));
 if (window.Acilis && $("#ban")) {
   Acilis.mount($("#ban"));
   Acilis.play(false, runTerm);

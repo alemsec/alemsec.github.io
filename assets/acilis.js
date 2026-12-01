@@ -27,7 +27,7 @@
   })();
   function fit() {
     if (!cv) return;
-    var w = cv.parentElement.clientWidth, bw = Math.min(w, 560), dpr = Math.min(devicePixelRatio || 1, 2);
+    var w = cv.parentElement.clientWidth, bw = Math.min(w, +(cv.dataset.max || 560)), dpr = Math.min(devicePixelRatio || 1, 2);
     cw = Math.max(4, Math.floor(bw / COLS)); chh = cw * 2;
     cv.width = COLS * cw * dpr; cv.height = ROWS.length * chh * dpr;
     cv.style.width = COLS * cw + "px"; cv.style.height = ROWS.length * chh + "px";
@@ -125,6 +125,9 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
       if (!RM() && matchMedia("(hover:hover)").matches) addEventListener("pointermove", hover, { passive: true });
     },
+    /* terminal kapanınca başlık büyür: yeniden sığdır ve harfleri tekrar çöz */
+    refit: function () { fit(); },
+    decode: function (done) { if (!sp) decode(done); },
     play: function (force, done) {
       if (sp) return;
       var seen = false;

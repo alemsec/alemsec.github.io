@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nvD8jT71A6wBLNW+LUySO7K7/grCM/gTqEvY+AMTAYM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://raw.githubusercontent.com https://api.github.com; frame-src https://www.youtube-nocookie.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050b17">
 <meta name="description" content="Siber güvenlik, açık kaynak ve Linux üzerine notlar, kaynaklar ve paylaşımlar. · Notes and resources on cybersecurity, open source and Linux.">
@@ -26,11 +28,12 @@
         <a class="btn fill" href="blog.html" data-i18n="read-the-blog">Yazıları oku</a>
         <a class="btn line" href="#iletisim" data-i18n="hero.contact">Bana ulaş</a>
       </div>
+      <p class="reopen" id="reopen" hidden><span class="kd">❯_</span> <span data-i18n="term.closed">oturum kapandı</span> · <button type="button" id="tOpen" data-i18n="term.reopen">terminali aç</button></p>
     </div>
     <a class="down" href="#hakkimda" data-i18n-aria="scroll" aria-label="Aşağı kaydır"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
     <div class="hero-r">
       <div class="term tx">
-        <div class="bar"><span class="tic" aria-hidden="true">❯_</span><span class="ttl">alem㉿arch: ~</span><span class="twc" aria-hidden="true"><b>—</b><b>▢</b><b>✕</b></span></div>
+        <div class="bar"><span class="tic" aria-hidden="true">❯_</span><span class="ttl">alem㉿arch: ~</span><span class="twc"><button type="button" data-tw="min" data-i18n-aria="term.min" aria-label="Küçült">—</button><b aria-hidden="true">▢</b><button type="button" data-tw="x" data-i18n-aria="term.x" aria-label="Terminali kapat">✕</button></span></div>
         <pre id="t" aria-live="off"></pre>
       </div>
     </div>

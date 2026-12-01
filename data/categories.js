@@ -36,6 +36,10 @@ search | Arama motorları | Search engines | Alternatif ve gizlilik odaklı aram
 tg-malware | Telegram · Malware kanalları | Telegram · Malware channels | Malware odaklı Telegram kanalları. | Malware-focused Telegram channels.
 telegram | Telegram · Siber güvenlik kanalları | Telegram · Cybersecurity channels | Pentest, OSINT, red/blue team ve Linux üzerine genel kanallar. | General channels on pentesting, OSINT, red/blue team and Linux.
 tgk | Telegram keşif | Telegram discovery | Kanal bulma ve Telegram analiz araçları. | Channel discovery and Telegram analytics tools.
+x | X (Twitter) hesapları | X (Twitter) accounts | Takip etmeye değer araştırmacılar: zararlı yazılım avcıları, tersine mühendisler ve exploit geliştiriciler. | Researchers worth following: malware hunters, reverse engineers and exploit developers.
+  x/av | Malware ve tehdit avı | Malware and threat hunting
+  x/re | Tersine mühendislik ve exploit | Reverse engineering and exploits
+  x/genel | Diğer araştırmacılar | Other researchers
 forum | Forum / topluluk | Forums / communities | Güvenlik ve teknoloji toplulukları. | Security and tech communities.
 youtube | YouTube kanalları | YouTube channels | Siber güvenlik, yazılım, kriptoloji ve bilgi kanalları; konuya göre ayrılmış, her birinin yanında kısa not. | Cybersecurity, software, cryptology and general-knowledge channels, grouped by topic with a short note on each.
   youtube/bug | Bug bounty ve sızma testi | Bug bounty and pentesting
@@ -45,5 +49,6 @@ youtube | YouTube kanalları | YouTube channels | Siber güvenlik, yazılım, kr
   youtube/kripto | Kriptoloji ve matematik | Cryptology and mathematics
   youtube/yazilim | Yazılım, Linux ve mimari | Software, Linux and architecture
   youtube/genel | Finans, psikoloji ve diğer | Finance, psychology and more
+mix | Karma listeler | Mixed lists | Her konudan bağlantıyı tek yerde toplayan derleme (aggregator) sayfaları: hacking, OSINT, gizlilik, self-hosting ve ücretsiz kaynaklar. | Aggregator pages that collect links on every topic in one place: hacking, OSINT, privacy, self-hosting and free resources.
 index | Index | Index | Link dizinleri: awesome listeler, OSINT Framework, start.me sayfaları. | Link directories: awesome lists, OSINT Framework, start.me pages.
 `;

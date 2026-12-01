@@ -7,7 +7,7 @@
 //                ENISA EUVD ve (anahtar varsa) VulnCheck sömürülen açık özetleri,
 //                USOM zararlı bağlantı sayıları (adres YOK; sadece kategori/uzantı sayıları)
 // Bir kaynak açılmazsa önceki çalışmadan kalan veri korunur. Dış paket kullanılmaz (Node 20+).
-// İsteğe bağlı GitHub "secrets": RANSOMWARE_LIVE_KEY, VULNCHECK_KEY
+// İsteğe bağlı GitHub "secrets": RANSOMWARE_LIVE_KEY, VULNCHECK_KEY, ABUSECH_KEY, ANTHROPIC_API_KEY
 // ═══════════════════════════════════════════════════════════════════
 import { writeFile, readFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -20,7 +20,7 @@ const log = (...a) => console.log("[veri]", ...a);
 async function get(url, opt = {}, tries = 2) {
   for (let n = 0; n < tries; n++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(20000) });
+      const r = await fetch(url, { method: opt.body ? "POST" : "GET", body: opt.body, headers: { "User-Agent": UA, ...(opt.headers || {}) }, signal: AbortSignal.timeout(25000) });
       if (r.ok) return opt.json ? await r.json() : await r.text();
       log(url, "HTTP", r.status);
       if (r.status === 401 || r.status === 403 || r.status === 404) return null;
@@ -91,8 +91,9 @@ export function rank(all) {
     const best = k.items.slice().sort((a, b) => ORDER.indexOf(a.src) - ORDER.indexOf(b.src))[0];
     return { t: best.t, u: best.u, src: best.src, d: new Date(Math.max(...k.items.map(i => i.d))).toISOString(), n: srcs.size, tags: [...new Set(tags)].slice(0, 3), s };
   }).sort((a, b) => b.s - a.s || Date.parse(b.d) - Date.parse(a.d));
-  let keep = scored.filter(x => x.s >= 5).slice(0, 10);
-  if (keep.length < 4) keep = scored.filter(x => x.s >= 2).slice(0, 4);
+  /* önce gerçekten önemli olanlar; az kalırsa kalan en yüksek puanlılarla 8'e tamamlanır (akış boş kalmasın) */
+  let keep = scored.filter(x => x.s >= 4).slice(0, 12);
+  if (keep.length < 8) keep = keep.concat(scored.filter(x => x.s < 4).slice(0, 8 - keep.length));
   return keep.map(({ s, ...r }) => r);
 }
 /* Başlıkları Türkçeye çevirir. Her başlık yalnızca bir kez çevrilir: önceki çeviriler link üzerinden yeniden kullanılır.
@@ -129,7 +130,15 @@ async function askModel(titles) {
   for (const t of tries) {
     try { const out = parseTrReply(await t(), titles.length); if (out) return out; log("çeviri: yanıt biçimi geçersiz"); } catch (e) { log("çeviri:", String(e.message || e)); }
   }
+  /* son çare: anahtarsız makine çevirisi (kalitesi daha düşük ama başlık İngilizce kalmaz) */
+  const mt = await Promise.all(titles.map(machineTr));
+  if (mt.every(Boolean)) { log("çeviri: makine çevirisi kullanıldı"); return mt; }
   return null;
+}
+async function machineTr(t) {
+  const j = await get("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q=" + encodeURIComponent(t), { json: true }, 2);
+  const s = Array.isArray(j) && Array.isArray(j[0]) ? j[0].map(x => (x && x[0]) || "").join("").trim() : "";
+  return s ? s.slice(0, 300) : null;
 }
 export async function translate(items, old) {
   const cache = new Map(((old && old.items) || []).filter(x => x.tr).map(x => [x.u, x.tr]));
@@ -182,9 +191,7 @@ async function ransom() {
   }
   if (!list) list = await get("https://api.ransomware.live/v2/recentvictims", { json: true });
   if (!Array.isArray(list)) return null;
-  const a = ransomAgg(list);
-  if (a) a.src = "ransomware.live";
-  return a;
+  return ransomAgg(list);
 }
 
 /* ── 2b. USOM (TR-CERT) zararlı bağlantılar: SADECE sayılar (adresler kaydedilmez) ── */
@@ -279,19 +286,37 @@ export function famAgg(list, dateKey, famKey, hours) {
   return n ? { n, top: Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 8) } : null;
 }
 async function abuse() {
-  const k = process.env.ABUSECH_KEY, h = k ? { "Auth-Key": k } : {};
-  const [fe, uh, tf] = await Promise.all([
+  const k = process.env.ABUSECH_KEY;
+  /* 2025'ten beri abuse.ch'in tüm API'leri ücretsiz Auth-Key ister. Feodo engelleme listesi anahtarsız da açılır. */
+  const h = k ? { "Auth-Key": k } : {}, jh = { ...h, "Content-Type": "application/json" }, fh = { ...h, "Content-Type": "application/x-www-form-urlencoded" };
+  if (!k) log("abuse.ch: ABUSECH_KEY yok, yalnızca Feodo denenecek");
+  const [fe, uh, tf, mb] = await Promise.all([
     get("https://feodotracker.abuse.ch/downloads/ipblocklist.json", { json: true, headers: h }),
-    get("https://urlhaus.abuse.ch/downloads/json_recent/", { json: true, headers: h }),
-    get("https://threatfox.abuse.ch/export/json/recent/", { json: true, headers: h })
+    k ? get("https://urlhaus-api.abuse.ch/v1/urls/recent/", { json: true, headers: h }) : null,
+    k ? get("https://threatfox-api.abuse.ch/api/v1/", { json: true, headers: jh, body: JSON.stringify({ query: "get_iocs", days: 2 }) }) : null,
+    k ? get("https://mb-api.abuse.ch/api/v1/", { json: true, headers: fh, body: "query=get_recent&selector=time" }) : null
   ]);
+  const arr = (j, key) => j && Array.isArray(j[key]) ? j[key] : null;
+  const uhl = arr(uh, "urls"), tfl = arr(tf, "data"), mbl = arr(mb, "data");
+  if (uh && !uhl) log("abuse.ch urlhaus yanıtı:", String(uh.query_status || "").slice(0, 40));
+  if (tf && !tfl) log("abuse.ch threatfox yanıtı:", String(tf.query_status || "").slice(0, 40));
+  if (mb && !mbl) log("abuse.ch bazaar yanıtı:", String(mb.query_status || "").slice(0, 40));
   const out = {
     feodo: fe ? feodoAgg(objList(fe)) : null,
-    urlhaus: uh ? famAgg(objList(uh), "dateadded", x => String(x.threat || "").replace(/_/g, " ").slice(0, 30) + (Array.isArray(x.tags) && x.tags[0] ? " · " + String(x.tags[0]).slice(0, 24) : ""), 24) : null,
-    threatfox: tf ? famAgg(objList(tf), "first_seen_utc", x => String(x.malware_printable || x.malware || "").slice(0, 30), 48) : null
+    urlhaus: uhl ? famAgg(uhl, "dateadded", x => String(x.threat || "").replace(/_/g, " ").slice(0, 30) + (Array.isArray(x.tags) && x.tags[0] ? " · " + String(x.tags[0]).slice(0, 24) : ""), 72) : null,
+    threatfox: tfl ? famAgg(tfl, "first_seen", x => String(x.malware_printable || x.malware || "").slice(0, 30), 48) : null,
+    bazaar: mbl ? bazaarAgg(mbl) : null
   };
-  log("abuse.ch:", "feodo", !!out.feodo, "urlhaus", !!out.urlhaus, "threatfox", !!out.threatfox);
-  return out.feodo || out.urlhaus || out.threatfox ? out : null;
+  if (out.urlhaus) out.urlhaus.online = uhl.filter(x => x.url_status === "online").length;
+  log("abuse.ch:", "feodo", !!out.feodo, "urlhaus", !!out.urlhaus, "threatfox", !!out.threatfox, "bazaar", !!out.bazaar);
+  return out.feodo || out.urlhaus || out.threatfox || out.bazaar ? out : null;
+}
+/* MalwareBazaar: son 60 dakikada paylaşılan örnekler; yalnızca aile ve dosya türü sayıları (hash yayınlanmaz) */
+export function bazaarAgg(list) {
+  const f = {}, t = {}; let n = 0;
+  for (const x of list) { n++; const s = String(x.signature || "").slice(0, 30); if (s && s !== "null") f[s] = (f[s] || 0) + 1; const ft = String(x.file_type || "").toLowerCase().slice(0, 10); if (ft) t[ft] = (t[ft] || 0) + 1; }
+  const top = (o, k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, k);
+  return n ? { n, fam: top(f, 8), types: top(t, 6) } : null;
 }
 
 /* ── 2d. EPSS (FIRST.org, anahtarsız): CISA KEV'e son eklenen açıkların önümüzdeki 30 günde istismar edilme olasılığı ── */

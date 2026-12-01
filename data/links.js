@@ -266,7 +266,6 @@ awesome-selfhosted.net |  | Kendi sunucunda barındır | Self-hosted apps | blog
 github.com/0xor0ne/awesome-list |  |  |  | blog,index
 github.com/t1Sh1n4/mlwr_blogs |  | Malware blog listesi | Malware blog list | blog,index
 github.com/CyberMonitor/APT_CyberCriminal_Campagin_Collections |  | APT kampanya arşivi | APT campaign archive | blog,index
-# ÖLÜ OLABİLİR (30.11.2026 link raporunda açılmadı; çalışıyorsa baştaki "# ÖLÜ… " kısmını sil): ttmo.re/kutuphane/ |  | Kütüphane dizini | Library index | blog,index
 css.csail.mit.edu/6.5660/years.html |  | MIT güvenlik dersi | MIT security course | blog
 overthewire.org |  | Wargame oyunları | Wargames | blog | yesil
 reddit.com/r/hacking/wiki |  | Hacking wiki’si | Hacking wiki | blog,index
@@ -512,4 +511,62 @@ youtube.com/@kafamkzd1861 | Kafam Kızdı | Projeler ve karışık içerikler; k
 # ───── Son eklenenler (karışık) · 2 ─────
 github.com/VECERTUSA | VECERT | VECERT’in GitHub profili | VECERT’s GitHub profile | cti | sari
 intelrecord.com | IntelRecord | Infostealer logları ve sızıntı veritabanları için arama motoru (ücretli) | Search engine for infostealer logs and breached databases (paid) | cti! | sari,mor
+
+# ───── X (Twitter) hesapları (x) ─────
+# Hesap eklemek: x.com/kullaniciadi | @kullaniciadi | TR açıklama | EN açıklama | x/av   (alt başlıklar: av re genel)
+x.com/JAMESWT_WT | @JAMESWT_WT | Zararlı örnek ve IOC paylaşımları | Malware samples and IOCs | x/av
+x.com/ViriBack | @ViriBack | C2 sunucu takibi (ViriBack C2 Tracker) | C2 server tracking (ViriBack C2 Tracker) | x/av
+x.com/struppigel | @struppigel | Malware analizi; Karsten Hahn | Malware analysis; Karsten Hahn | x/av
+x.com/WhichbufferArda | @WhichbufferArda | Malware ve tehdit istihbaratı; Arda Büyükkaya | Malware and threat intel; Arda Büyükkaya | x/av
+x.com/masaomi346 | @masaomi346 | Malware ve oltalama araştırmaları | Malware and phishing research | x/av
+x.com/Kostastsale | @Kostastsale | DFIR ve tehdit avı | DFIR and threat hunting | x/av
+x.com/banthisguy9349 | @banthisguy9349 | Zararlı örnek paylaşımları | Malware sample shares | x/av
+x.com/Jutsu0xdfir_mal | @Jutsu0xdfir_mal |  |  | x/av
+x.com/Malwarehunterr | @Malwarehunterr |  |  | x/av
+x.com/500mk500 | @500mk500 |  |  | x/av
+x.com/58_158_177_102 | @58_158_177_102 |  |  | x/av
+x.com/G60930953 | @G60930953 |  |  | x/av
+x.com/bsforvt727 | @bsforvt727 |  |  | x/av
+x.com/0x6rss | @0x6rss |  |  | x/av
+x.com/XenoKovah | @XenoKovah | OpenSecurityTraining2 kurucusu; firmware ve tersine mühendislik | OpenSecurityTraining2 founder; firmware and RE | x/re
+x.com/chompie1337 | @chompie1337 | Windows çekirdek exploit geliştirme | Windows kernel exploit development | x/re
+x.com/5aelo | @5aelo | Project Zero; tarayıcı motoru exploitleri | Project Zero; browser engine exploitation | x/re
+x.com/ProjectZeroBugs | @ProjectZeroBugs | Google Project Zero hata kayıtları akışı | Google Project Zero bug feed | x/re
+x.com/exploitsclub | @exploitsclub | Exploit araştırmaları bülteni | Exploit research newsletter | x/re
+x.com/REhints | @REhints | Tersine mühendislik ipuçları | Reverse engineering tips | x/re
+x.com/0xor0ne | @0xor0ne | Düşük seviye güvenlik makale ve araç paylaşımları | Low-level security papers and tools | x/re
+x.com/rhotav | @rhotav | Tersine mühendislik | Reverse engineering | x/re
+x.com/0xZ0F | @0xZ0F |  |  | x/re
+x.com/5mukx | @5mukx | Malware geliştirme ve ofansif araçlar | Malware development and offensive tooling | x/re
+x.com/satoki00 | @satoki00 | CTF ve web güvenliği | CTF and web security | x/re
+x.com/kaganisildak | @kaganisildak |  |  | x/genel
+x.com/habib_karatas | @habib_karatas |  |  | x/genel
+x.com/skocherhan | @skocherhan |  |  | x/genel
+x.com/CyberGhost13337 | @CyberGhost13337 |  |  | x/genel
+x.com/askardyuss | @askardyuss |  |  | x/genel
+x.com/MosheTov | @MosheTov |  |  | x/genel
+x.com/0xabc0 | @0xabc0 |  |  | x/genel
+x.com/luminaryxd | @luminaryxd |  |  | x/genel
+x.com/ifsecure | @ifsecure |  |  | x/genel
+
+# ───── Yeni eklenenler (01.12.2026) ─────
+orcascanner.com | Orca Scanner | Kullanıcı adı, e-posta ve telefon numarasını birçok kaynakta arayıp tek rapor çıkarır | Searches usernames, emails and phone numbers across many sources and returns one report | osint,cti
+maldevacademy.com | Maldev Academy | Malware geliştirme eğitimi (ücretli) | Malware development course (paid) | malware/dev | mor
+osint.sx | osint.sx |  |  | osint
+
+# ───── Karma listeler (mix) ─────
+reddit.com/r/hacking/wiki | r/hacking wiki | Hacking’e başlayanlar için kaynak ve öğrenme listesi | Resources and learning list for getting into hacking | mix,blog,index
+fmhy.net | FMHY | Ücretsiz film, yazılım, kitap ve araç kaynaklarının büyük dizini; telif durumunu kendin kontrol et | Huge index of free media, software, books and tools; check the copyright status yourself | mix
+link-base.ms | Link-Base | OSINT bağlantı derlemesi, dikkatle aç | OSINT link collection, open with care | mix,cti,index,forum! | kirmizi,sari
+osint.al | osint.al | OSINT bağlantı derlemesi | OSINT link aggregator | mix,cti,index
+ttmo.re/kutuphane/ | TTMO Kütüphane | Türkçe kütüphane ve kaynak dizini | Turkish library and resource index | mix,blog,index
+reddit.com/r/Piracy/wiki/megathread | r/Piracy megathread | Ücretsiz medya ve yazılım kaynaklarının dizini; telif durumunu kendin kontrol et, sanal makinede aç | Index of free media and software sources; check the copyright status yourself and open in a VM | mix | kirmizi
+reddit.com/r/FREEMEDIAHECKEL | r/FREEMEDIAHECKEL | FMHY’nin Reddit topluluğu | FMHY’s Reddit community | mix
+reddit.com/r/selfhosted/wiki | r/selfhosted wiki | Kendi sunucunda barındırma rehberi ve uygulama listesi | Self-hosting guide and app list | mix,index
+awesome-selfhosted.net | awesome-selfhosted | Kendi sunucunda çalıştırabileceğin açık kaynak uygulamalar | Open-source apps you can host yourself | mix,blog,index
+github.com/pluja/awesome-privacy | awesome-privacy | Gizlilik dostu uygulama ve servis alternatifleri | Privacy-respecting alternatives to popular apps and services | mix,blog,index
+github.com/jivoi/awesome-osint | awesome-osint | Konuya göre ayrılmış büyük OSINT araç listesi | Large OSINT tool list grouped by topic | mix,blog,index
+privacytools.io | PrivacyTools | Gizlilik araçları ve rehberleri | Privacy tools and guides | mix,privacy,index
+digdeeper.club | DigDeeper | Gizlilik, yazılım ve internet üzerine yazılar ve araç listeleri | Articles and tool lists on privacy, software and the web | mix,index
+open-slum.org | SLUM | Gölge kütüphanelerin (shadow library) erişilebilirlik takibi | Uptime monitor for shadow libraries | mix,index
 `;
