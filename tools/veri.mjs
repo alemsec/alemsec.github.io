@@ -155,10 +155,13 @@ async function news(old) {
   const all = res.flat();
   log("haber: kaynaklardan", res.map((r, i) => FEEDS[i][0] + "=" + r.length).join(", "));
   if (!all.length) return null;
-  /* Türkiye ile ilgili haberler (son 7 gün): ayrı liste, aynı çeviri önbelleğiyle */
-  const TRRE = /T[uü]rkiye|Turkey|Turkish|Istanbul|İstanbul|Ankara/i, seen = new Set();
-  const trk = all.filter(x => TRRE.test(x.t) && NOW - x.d < 7 * 864e5 && !seen.has(x.u) && seen.add(x.u)).sort((a, b) => b.d - a.d).slice(0, 8)
-    .map(x => ({ t: x.t, u: x.u, src: x.src, d: new Date(x.d).toISOString() }));
+  /* Türkiye ile ilgili haberler: başlıkta VEYA kısa özette geçenler. Uluslararası güvenlik basını Türkiye'yi nadiren yazdığı için
+     eski çalışmalardan kalanlar da 30 gün boyunca saklanır (kaynak akışları yalnızca son birkaç günü tutar). */
+  const TRRE = /T[uü]rkiye|Turkey|Turkish|Istanbul|İstanbul|Ankara|TR-CERT|\bUSOM\b|\bBTK\b/i, seen = new Set(), DAYS = 30;
+  const fresh = all.filter(x => TRRE.test(x.t + " " + x.x) && NOW - x.d < DAYS * 864e5).map(x => ({ t: x.t, u: x.u, src: x.src, d: new Date(x.d).toISOString() }));
+  const kept = ((old && old.tr) || []).filter(x => x && /^https:\/\//.test(x.u) && NOW - Date.parse(x.d) < DAYS * 864e5);
+  const trk = [...fresh, ...kept].filter(x => !seen.has(x.u) && seen.add(x.u)).sort((a, b) => Date.parse(b.d) - Date.parse(a.d)).slice(0, 10);
+  log("haber: Türkiye ile ilgili", fresh.length, "yeni,", kept.length, "saklanan →", trk.length);
   const items = rank(all), oldAll = { items: [...((old && old.items) || []), ...((old && old.tr) || [])] };
   await translate([...items, ...trk], oldAll);
   return { updated: new Date(NOW).toISOString(), items, tr: trk };
