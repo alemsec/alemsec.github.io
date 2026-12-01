@@ -445,7 +445,7 @@ $("#kevb").addEventListener("click", e => { const b = e.target.closest("[data-k]
 /* fidye verisinin gerçekte kaç günü kapsadığı ("son 100 kurban" yalnızca birkaç gün olabilir) */
 const rwDays = R => { const n = R.days || Math.max(1, Math.min(31, Math.ceil((Date.now() - Date.parse(R.from)) / 864e5))); return n <= 1 ? T("tw.day1") : T("tw.days").replace("{n}", n); };
 /* boş kartı gizle, veri gelince göster (boş kart sitenin bozuk olduğu izlenimini veriyor) */
-const showCard = (box, on) => { const c = box && box.closest(".card"); if (c) c.hidden = !on; const sec = c && c.closest(".trk"); if (sec) sec.hidden = !sec.querySelector(".card:not([hidden])"); };
+const showCard = (box, on) => { const c = box && box.closest(".card"); if (c) c.hidden = !on; const sec = c && c.closest(".trk"); if (sec) sec.hidden = !sec.querySelector(".card:not([hidden]), .radar:not([hidden])"); };
 /* fidye iddiaları: sadece sayılar (kurban adı yok) */
 function ransomDraw() {
   const R = LIVE && LIVE.ransom, box = $("#rwb");
@@ -562,6 +562,73 @@ $("#trgb").addEventListener("click", e => { const b = e.target.closest("[data-tg
     sync(); mq.addEventListener ? mq.addEventListener("change", sync) : mq.addListener(sync);
   });
 })();
+/* ── Oltalama Radarı: USOM listesine her gün eklenen yeni adresler, temaya ve taklit edilen markaya göre (yalnızca sayılar) ── */
+const RD_COL = { banka: "#2ea8ff", market: "#c9a45c", arac: "#7ee0a1", kamu: "#ff7a5c", yargi: "#ff4d9d", yatirim: "#ffb84d", basvuru: "#b58cff", eticaret: "#5fd6d0",
+  kargo: "#d98c4a", kampanya: "#e6d36a", sosyal: "#9aa8ff", kripto: "#f7931a", operator: "#8fb3d9", bahis: "#c77dff", diger: "#294566", rastgele: "#1d3352" };
+const RD_SKIP = { diger: 1, rastgele: 1 };
+let RD = null, rdWin = "7";
+function rdAgg(days) {
+  const o = { n: 0, th: {}, br: {}, tld: {}, free: 0, trick: 0, puny: 0, tr: 0 };
+  days.forEach(d => { o.n += d.n || 0; ["free", "trick", "puny", "tr"].forEach(k => { o[k] += d[k] || 0; });
+    ["th", "br", "tld"].forEach(k => Object.entries(d[k] || {}).forEach(([a, b]) => { o[k][a] = (o[k][a] || 0) + b; })); });
+  return o;
+}
+const rdTop = (o, k, skip) => Object.entries(o || {}).filter(([a]) => !(skip && skip[a])).sort((a, b) => b[1] - a[1]).slice(0, k);
+const rdTh = k => T("tw.rd.th." + k);
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const pc = n => Site.L === "en" ? n + "%" : "%" + n;
+function rdChange(cur, prv) {
+  if (prv == null || !prv) return "";
+  const p = Math.round((cur - prv) / prv * 100), up = p > 0;
+  return '<em class="chg ' + (p === 0 ? "eq" : up ? "up" : "dn") + '" title="' + esc(T("tw.rd.vs")) + '">' + (up ? "+" : "") + p + "%</em>";
+}
+function radarDraw() {
+  const sec = $("#radar"), box = $("#rdb"); if (!sec || !box) return;
+  const D = (RD && RD.days) || [];
+  if (!RD || (!D.length && !RD.all)) { sec.hidden = true; return; }
+  sec.hidden = false; const trk = sec.closest(".trk"); if (trk) trk.hidden = false;
+  const all = rdWin === "all", w = all ? D.length : +rdWin, cur = D.slice(-w), prv = all ? [] : D.slice(-2 * w, -w);
+  const A = all ? { n: RD.total, th: RD.all.th, br: RD.all.br, tld: {}, free: RD.all.free, trick: RD.all.trick, puny: 0, tr: RD.all.tr } : rdAgg(cur);
+  const P = !all && prv.length === w ? rdAgg(prv) : null;
+  const N = cur.length, span = all ? "" : (N < w ? T("tw.rd.lastn").replace("{n}", N) : T("tw.rd.last" + w));
+  const topTh = rdTop(A.th, 1, RD_SKIP)[0], topBr = rdTop(A.br, 1)[0], known = Object.entries(A.th || {}).filter(([k]) => !RD_SKIP[k]).reduce((s, x) => s + x[1], 0);
+  /* özet kutuları */
+  let h = '<div class="rd-k">' +
+    '<div class="big"><b>' + fmt(A.n) + (P ? rdChange(A.n, P.n) : "") + "</b><span>" + esc(all ? T("tw.rd.kall") : T("tw.rd.knew") + " · " + span) + "</span></div>" +
+    (topBr ? "<div><b>" + esc(topBr[0]) + " <small>" + fmt(topBr[1]) + "</small></b><span>" + esc(T("tw.rd.kbrand")) + "</span></div>" : "") +
+    (topTh ? '<div><b style="color:' + RD_COL[topTh[0]] + '">' + esc(rdTh(topTh[0])) + " <small>" + fmt(topTh[1]) + "</small></b><span>" + esc(T("tw.rd.ktheme")) + "</span></div>" : "") +
+    "<div><b>" + pc(pct(A.free, A.n)) + "</b><span>" + esc(T("tw.rd.kfree")) + "</span></div></div>";
+  /* günlük çubuklar (son 30 kayıt), temaya göre yığılmış */
+  const bars = D.slice(-30);
+  if (bars.length) {
+    const mx = Math.max(...bars.map(d => d.n || 0), 1), inWin = new Set(cur.map(d => d.d));
+    h += '<div class="rd-c" role="img" aria-label="' + esc(T("tw.rd.chart")) + '"><div class="rd-bars">' + bars.map(d => {
+      const segs = Object.entries(d.th || {}).sort((a, b) => (RD_SKIP[a[0]] ? 1 : 0) - (RD_SKIP[b[0]] ? 1 : 0) || b[1] - a[1]);
+      const tip = d.d + " · " + fmt(d.n) + " " + T("tw.rd.new") + (segs[0] && !RD_SKIP[segs[0][0]] ? " · " + rdTh(segs[0][0]) + " " + fmt(segs[0][1]) : "");
+      return '<div class="rd-b' + (all || inWin.has(d.d) ? "" : " off") + '" title="' + esc(tip) + '"><div class="rd-s" style="height:' + Math.max(2, (d.n || 0) / mx * 100) + '%">' +
+        segs.map(([k, n]) => '<i style="flex:' + n + ";background:" + (RD_COL[k] || "#294566") + '"></i>').join("") + "</div></div>";
+    }).join("") + '</div><div class="rd-x"><span>' + esc(fdate(bars[0].d)) + "</span>" + (bars.length > 1 ? "<span>" + esc(fdate(bars[bars.length - 1].d)) + "</span>" : "") + "</div></div>";
+  }
+  /* temalar ve markalar */
+  const ths = rdTop(A.th, 9, RD_SKIP), mxT = ths[0] ? ths[0][1] : 1;
+  h += '<div class="rd-g"><div><p class="rd-l">' + esc(T("tw.rd.themes")) + "</p>" + (ths.length ? ths.map(([k, n]) =>
+    '<div class="bar rd-t"><span><i class="dot" style="background:' + RD_COL[k] + '"></i>' + esc(rdTh(k)) + '</span><i style="width:' + (n / mxT * 100) + "%;background:linear-gradient(90deg," + RD_COL[k] + ',transparent)"></i><b>' + fmt(n) + (P ? rdChange(n, (P.th || {})[k] || 0) : "") + "</b></div>").join("") : '<p class="mut">' + esc(T("tw.rd.none")) + "</p>") +
+    '<p class="mini">' + esc(T("tw.rd.unk").replace("{n}", fmt(A.n - known)).replace("{p}", pc(pct(A.n - known, A.n)))) + "</p></div>" +
+    '<div><p class="rd-l">' + esc(T("tw.rd.brands")) + "</p>" + (rdTop(A.br, 8).length ? barList(rdTop(A.br, 8), null, "#c9a45c") : '<p class="mut">' + esc(T("tw.rd.none")) + "</p>") + "</div></div>";
+  /* hileler ve uzantılar */
+  const tl = rdTop(A.tld, 4).map(x => x[0]).join(" ");
+  h += '<p class="rd-f">' + [A.trick ? T("tw.rd.trick").replace("{n}", fmt(A.trick)) : "", A.puny ? T("tw.rd.puny").replace("{n}", fmt(A.puny)) : "", A.tr ? T("tw.rd.tr").replace("{n}", fmt(A.tr)) : "", tl ? T("tw.rd.tld") + " " + tl : ""].filter(Boolean).map(esc).join(" · ") + "</p>";
+  /* liste tarihi ve gecikme */
+  const age = Math.floor((Date.parse(new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10)) - Date.parse(RD.listDate)) / 864e5);
+  h += (age >= 2 ? '<p class="rd-late">' + esc(T("tw.rd.late").replace("{n}", age)) + "</p>" : "") +
+    (D.length < 7 ? '<p class="mini">' + esc(T("tw.rd.young").replace("{n}", D.length)) + "</p>" : "") +
+    '<p class="src">' + esc(T("tw.rd.src").replace("{d}", fdate(RD.listDate)).replace("{t}", fmt(RD.total))) + " · " + esc(RD.src === "resmi" ? T("tw.rd.off") : T("tw.rd.mirror")) + "</p>";
+  box.innerHTML = h;
+}
+const fdate = d => { const x = new Date(d + "T12:00:00Z"); return isNaN(x) ? d : x.toLocaleDateString(loc(), { day: "numeric", month: "short" }); };
+document.querySelector(".rd-w").addEventListener("click", e => { const b = e.target.closest("[data-rw]"); if (!b) return; rdWin = b.dataset.rw;
+  document.querySelectorAll(".rd-w [data-rw]").forEach(x => x.setAttribute("aria-pressed", x === b)); radarDraw(); });
+Site.data("radar.json").then(d => { RD = d; radarDraw(); }).catch(() => {});
 let liveTried = false;
 const drawLive = () => { kevDraw(); if (!liveTried) return; ransomDraw(); usomDraw(); abDraw(); epDraw(); trrDraw(); };
 Site.data("canli.json").then(d => { LIVE = d; liveTried = true; drawLive(); if (view === "map") renderMap(); });
@@ -570,7 +637,7 @@ Site.data("haber.json").then(h => { HB = h; trnDraw(); });
 /* ── 11. Başlat ── */
 Site.onLang(() => {
   $("#bar").textContent = "tehdit-agi // MITRE ATT&CK" + (D ? " v" + D.meta.v : "");
-  drawLive(); trnDraw();
+  drawLive(); trnDraw(); radarDraw();
   if (!D) return; filters(); list(); trgDraw(); if (view === "map") renderMap(); if (view === "mx") renderMx();
   if ($("#drw").classList.contains("on")) { if (cmpB) compare(); else if (sel) detail(sel); }
 });
