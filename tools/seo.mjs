@@ -19,6 +19,9 @@ const SITE = "https://alemsec.github.io/";
 /* görsel değişince adres de değişsin: Telegram, X ve WhatsApp önizlemeyi adrese göre önbelleğe alır */
 const OG = SITE + "assets/og.png?v=" + createHash("sha1").update(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "assets/og.png"))).digest("hex").slice(0, 8);
 /* arama sonuçlarında öne çıkacak sayfalar önce; 404 haritaya girmez */
+/* Ziyaretçi sayacı: alemsec.goatcounter.com (çerezsiz). Kapatmak için "" yap ve bu dosyayı çalıştır. */
+const GC = "alemsec";
+const GC_URL = GC ? "https://" + GC + ".goatcounter.com" : "";
 const PAGES = ["index.html", "kontrol.html", "tehdit.html", "gateway.html", "blog.html", "vizyon.html"];
 const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };
 
@@ -51,11 +54,14 @@ function head(file, html) {
         { "@type": "WebApplication", name: "Bu link güvenli mi?", url: SITE + "kontrol.html", applicationCategory: "SecurityApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, inLanguage: "tr" }
       ]
     }) + "</script>" : "",
+    GC_URL ? '<script data-goatcounter="' + GC_URL + '/count" async src="assets/vendor/goatcounter.js"></script>' : "",
     '<!-- seo:bitir -->'
   ].filter(Boolean).join("\n");
   html = html.replace(/<!-- seo:basla[\s\S]*?<!-- seo:bitir -->\n?/, "");
   /* eski tekil og:image/og:url varsa çakışmasın */
   html = html.replace(/<meta property="og:(?:url|image)" content="[^"]*">/g, "");
+  /* sayaca izin: CSP connect-src içinde goatcounter adresi olsun (yoksa tarayıcı sayımı engeller) */
+  html = html.replace(/(connect-src [^;"]*?)(?: https:\/\/[a-z0-9-]+\.goatcounter\.com)?(;|")/, (m, a, b) => a + (GC_URL ? " " + GC_URL : "") + b);
   return html.replace(/<title>/, block + "\n<title>");
 }
 

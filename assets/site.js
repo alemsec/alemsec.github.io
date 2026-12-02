@@ -666,3 +666,15 @@ window.Site = {
   onLang: f => { hooks.push(f); }
 };
 })();
+
+/* Ziyaretçi sayacı (GoatCounter, çerezsiz): siteden dışarı giden tıklamaları da sayar.
+   Panelde "dis/alanadi" olarak görünür; Gateway'de hangi linklerin kullanıldığını buradan görürsün. */
+(function () {
+  function out(e) {
+    const a = e.target.closest && e.target.closest("a[href^='http']");
+    if (!a || a.host === location.host || !window.goatcounter || !window.goatcounter.count) return;
+    try { window.goatcounter.count({ path: "dis/" + a.host.replace(/^www\./, "") + a.pathname.replace(/\/$/, ""), title: (a.textContent || "").trim().slice(0, 80), event: true }); } catch (_) {}
+  }
+  document.addEventListener("click", out);
+  document.addEventListener("auxclick", e => { if (e.button === 1) out(e); });
+})();

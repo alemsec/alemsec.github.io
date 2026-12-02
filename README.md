@@ -43,6 +43,7 @@ assets/                                            ← KOD (dokunma)
 posts/            blog yazıları: liste.txt (yedek liste + gizlenenler) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/linkkontrol.mjs     ölü link kontrolü (haftalık, Telegram'a bildirir)
+tools/trafik.mjs          haftalık ziyaretçi özeti (GoatCounter → Telegram)
 robots.txt  sitemap.xml    arama motorları için (dokunma)
 ```
 
@@ -137,6 +138,16 @@ Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıy�
 - **Gizlemek/silmek:** yazıya `taslak: evet` yaz ya da `liste.txt`'ye `#ag-izleme.md` satırı ekle. Silmek için dosyayı sil.
 - **Hata bulmak:** `blog.html?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
 - Yazıyı yerelde görmek için siteyi sunucuyla aç (yukarıdaki "Bilgisayarında açmak"); çift tıklayınca blog `file://` ile çalışmaz. GitHub'da sorun olmaz.
+
+## Ziyaretçi sayacı (GoatCounter)
+
+Site, ziyaretleri **GoatCounter** ile sayar: çerez yok, kişisel veri yok, bu yüzden çerez uyarısı da gerekmez. Sayaç kodu sitenin içinde (`assets/vendor/goatcounter.js`), adres `tools/seo.mjs` içindeki `GC` satırında. Siteden dışarı giden tıklamalar (Gateway linkleri dahil) panelde `dis/alanadi` diye görünür.
+
+**Kurulum (bir kere):**
+1. goatcounter.com → **Sign up** → Code alanına `alemsec` yaz (alınmışsa başka bir kod seç, sonra `tools/seo.mjs` içindeki `GC` satırını değiştirip `node tools/seo.mjs` çalıştır).
+2. Panel: `alemsec.goatcounter.com`. Sayılar birkaç dakika içinde gelmeye başlar.
+3. Kendi ziyaretlerin sayılmasın: kendi tarayıcılarında bir kere `https://alemsec.github.io/#toggle-goatcounter` adresini aç.
+4. Haftalık özet Telegram'a gelsin: GoatCounter → Settings → **API** → yeni token, sadece **Read statistics** yetkisi → GitHub'da `GOATCOUNTER_TOKEN` adıyla gizli anahtar olarak ekle. (Telegram kurulumu aşağıda.) Anahtarı kimseye yazma.
 
 ## Ölü link kontrolü (Telegram botu)
 
