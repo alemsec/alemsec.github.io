@@ -78,12 +78,12 @@ function buildHeader() {
     if (n.soon) return '<li><a class="soon" aria-disabled="true" data-soon="' + esc(T("soon")) + '">' + label + "</a></li>";
     let href = n.href;
     if (href.indexOf("#") > -1 && norm(href.split("#")[0]) === here) href = href.slice(href.indexOf("#"));   /* aynı sayfadaysa sadece #bölüm */
-    if (n.page === "home" && page === "home") href = "#top";                    /* ana sayfadayken "Ana sayfa" yukarı kaydırır */
+    if (n.page === "home") href = page === "home" ? "#anasayfa" : "./#anasayfa";   /* ana sayfadayken yukarı kaydırır */
     return '<li><a href="' + esc(href) + '"' + (n.page && n.page === page ? ' aria-current="page"' : "") + ">" + label + "</a></li>";
   }).join("");
   hdr.innerHTML =
     '<div class="wrap"><nav class="nav" aria-label="Menu">' +
-    '<a class="brand" href="' + (page === "home" ? "#top" : "./") + '" data-i18n-aria="nav.home" aria-label="' + esc(T("nav.home")) + '">' +
+    '<a class="brand" href="' + (page === "home" ? "#anasayfa" : "./") + '" data-i18n-aria="nav.home" aria-label="' + esc(T("nav.home")) + '">' +
     (window.SITE_LOGO ? window.SITE_LOGO("hl", 30, 2.4) : "") + '<span>alem<b>Security</b></span></a>' +
     '<ul class="menu" id="menu">' + items + "</ul>" +
     '<button id="lang" type="button" aria-label="Language">EN</button>' +
