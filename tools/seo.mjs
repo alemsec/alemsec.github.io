@@ -22,7 +22,7 @@ const OG = SITE + "assets/og.png?v=" + createHash("sha1").update(readFileSync(jo
 /* Ziyaretçi sayacı (Umami, çerezsiz): data/config.js → SAYAC (Website ID) ve SAYAC_HOST. Boşsa sayaç eklenmez. */
 const CFG = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data/config.js"), "utf8");
 const SAYAC = (CFG.match(/^\s*SAYAC:\s*"([^"]*)"/m) || [])[1] || "";
-const SAYAC_HOST = SAYAC ? ((CFG.match(/^\s*SAYAC_HOST:\s*"([^"]*)"/m) || [])[1] || "https://cloud.umami.is").replace(/\/$/, "") : "";
+const SAYAC_HOST = SAYAC ? ((CFG.match(/^\s*SAYAC_HOST:\s*"([^"]*)"/m) || [])[1] || "https://gateway.umami.is").replace(/\/$/, "") : "";
 const PAGES = ["index.html", "kontrol.html", "tehdit.html", "rapor.html", "gateway.html", "blog.html", "vizyon.html"];
 const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "rapor.html": "0.8", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };
 

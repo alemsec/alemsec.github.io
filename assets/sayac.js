@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   var C = window.SITE_CONFIG || {};
-  var ID = C.SAYAC, HOST = (C.SAYAC_HOST || "https://cloud.umami.is").replace(/\/$/, "");
+  var ID = C.SAYAC, HOST = (C.SAYAC_HOST || "https://gateway.umami.is").replace(/\/$/, "");
   window.sayac = function () {};
   if (!ID || /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || location.protocol === "file:") return;
 
