@@ -67,11 +67,16 @@ async function shareLogin() {
       : "içinde /share/ geçmiyor";
     throw Object.assign(new Error("UMAMI_SHARE_URL paylaşım linki değil (" + ne + "). Umami → Websites → siten → Edit → Share URL'i açıp çıkan linki kopyala"), { status: 400 });
   }
-  API = m[1] + "/api";
-  const r = await fetch(`${API}/share/${m[2]}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw Object.assign(new Error("paylaşım linki açılmadı → " + r.status), { status: r.status });
-  const j = await r.json();
-  if (!j.token) throw new Error("paylaşım linkinden anahtar alınamadı");
+  /* bulutta API, linkin kökünde ya da bölge yolunda (/analytics/eu, /analytics/us) olabilir: sırayla dene */
+  const kok = m[1].replace(/\/analytics\/(eu|us)$/, "");
+  const adaylar = [...new Set([m[1] + "/api", kok + "/analytics/eu/api", kok + "/analytics/us/api", kok + "/api"])];
+  let j = null, son = 0;
+  for (const a of adaylar) {
+    const r = await fetch(`${a}/share/${m[2]}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) }).catch(() => null);
+    son = r ? r.status : 0;
+    if (r && r.ok) { const x = await r.json().catch(() => null); if (x && x.token) { j = x; API = a; break; } }
+  }
+  if (!j) throw Object.assign(new Error("paylaşım linki açılmadı → " + son), { status: son === 401 || son === 403 ? son : 0 });
   AUTH = { "x-umami-share-token": j.token };
 }
 
