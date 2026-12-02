@@ -199,7 +199,7 @@ GitHub saatte bir `.github/workflows/veri.yml` görevini çalıştırır. Görev
 
 - **haber.json:** son 48 saatin önemli haberlerini seçer. Birden fazla kaynakta geçen, sıfırıncı gün / aktif sömürü / fidye / sızıntı / APT gibi konular öne çıkar. Reklam, webinar ve tanıtım yazıları elenir. Sadece başlık, kaynak adı ve link saklanır.
 - **canli.json:** fidye iddialarının sayısı (gruplara ve ülkelere göre, Türkiye için ayrıca grup ve sektör; **kurban adı yok**; son 100 kurban yalnızca ~3 günü kapsadığı için görev bu ve geçen ayın tam listelerini de çekmeye çalışır, sitede kapsanan gerçek gün sayısı yazar), ENISA EUVD ve VulnCheck sömürülen açık özetleri, Siber Güvenlik Başkanlığı'nın (eski USOM) engellediği zararlı adres sayıları (Türkiye'den erişilemezse GitHub'daki günlük kopyası kullanılır; **adres yok**, sadece toplam, günlük artış ve alan adındaki sözcüklere göre taklit edilen konular), abuse.ch'den botnet sunucusu, son 3 günde zararlı dağıtan adres, son 48 saatte en çok görülen zararlılar ve son saatte paylaşılan örneklerin aileleri (ThreatFox, URLhaus, MalwareBazaar, Feodo; **IP, adres ve hash yok**), CISA KEV'e son eklenen açıkların EPSS olasılıkları.
-- **radar.json (Oltalama Radarı):** USOM listesine her gün eklenen **yeni** adreslerin sayısı; temaya (banka, market indirimi, araç kiralama, sahte yatırım…) ve taklit edilen markaya göre. **Hiçbir adres yayınlanmaz.** Önceki günü hatırlamak için yalnızca alan adlarının 32 bitlik özetleri `usom-iz.bin` dosyasında tutulur; özetten adres geri çıkarılamaz. Önce resmî liste, açılmazsa günlük GitHub kopyası kullanılır; kopya gecikirse sitede uyarı çıkar. Tema ve marka desenleri `assets/radar-sinif.mjs` içinde (veri işi ve tarayıcı aynı dosyayı kullanır).
+- **radar.json (Oltalama Radarı):** USOM listesine her gün eklenen **yeni** adreslerin sayısı; temaya (banka, market indirimi, araç kiralama, sahte yatırım…) ve taklit edilen markaya göre. **Hiçbir adres yayınlanmaz.** Önceki günü hatırlamak için yalnızca alan adlarının 32 bitlik özetleri `usom-iz.bin` dosyasında tutulur; özetten adres geri çıkarılamaz. Önce resmî liste, açılmazsa gün içinde birkaç kez güncellenen ayna (`flerabt/siberguvenlik`, dört parçanın hepsi gelirse), o da olmazsa günlük GitHub kopyası kullanılır; kopya gecikirse sitede uyarı çıkar. Aynı gün birden çok güncelleme olursa sayılar o güne eklenir. Aylık toplamlar (`months`) 90 günlük sınırdan sonra da saklanır, Aylık rapor sayfası bunları kullanır. Tema ve marka desenleri `assets/radar-sinif.mjs` içinde (veri işi ve tarayıcı aynı dosyayı kullanır).
   - **Canlı mod:** USOM API'si (`siberguvenlik.gov.tr/api/address/index`) yalnızca Türkiye'den açılıyor, GitHub sunucularından açılmıyor; ama tarayıcı isteklerine izin veriyor (`Access-Control-Allow-Origin: *`). Bu yüzden Türkiye'den giren ziyaretçinin tarayıcısı son 15 günü (30 gün seçilirse 31) doğrudan USOM'dan çeker, resmî kategori ve tespit kaynağıyla birlikte **yalnızca sayar**; adresler sayfaya yazılmaz. Sonuç 10 dakika tarayıcıda tutulur (USOM'u yormamak için). Erişemeyen ziyaretçiler saklanan `radar.json`'u görür. `tehdit.html` CSP'sinde `connect-src` bu adrese açıldı.
 
 - **Haber başlıklarının Türkçesi:** görev yeni başlıkları Türkçeye çevirir (`haber.json` içindeki `tr` alanı). Her başlık yalnızca bir kez çevrilir, sonraki saatlerde önbellekten gelir. Çeviri için ek anahtar gerekmez: GitHub'ın kendi yapay zekâ servisi (GitHub Models) iş akışının belirteciyle kullanılır, bunun için `veri.yml` içinde `models: read` izni var. Daha iyi çeviri istersen `ANTHROPIC_API_KEY` adıyla bir anahtar eklersen Claude kullanılır. İkisi de çalışmazsa anahtarsız makine çevirisi denenir. Hiçbiri olmazsa haber İngilizce başlıkla, yanında küçük bir "EN" işaretiyle görünür.
@@ -240,6 +240,20 @@ Anahtarlar sadece GitHub'da saklanır, site kodunda hiç görünmez. Anahtar yok
 3. Linke **hiç bağlanılmaz**, sorgu hiçbir yere kaydedilmez.
 
 Resmî alan adı listesine yalnızca emin olunan adresleri ekle: yanlış bir "resmî" kaydı, sahte bir siteyi güvenli gösterir.
+
+**Telefondan paylaşarak kontrol:** site telefona "uygulama" olarak eklenebilir (`site.webmanifest`). Android'de ana ekrana ekledikten sonra SMS'teki linke basılı tutup **Paylaş → alemSec** denince kontrol sayfası o linkle açılır ve hemen kontrol eder. `kontrol?u=adres` biçiminde link de çalışır. Gelen link okunduktan sonra adres çubuğundan silinir (geçmişe ve sayaca gitmez). iPhone bu paylaşım menüsünü desteklemiyor; orada kopyala-yapıştır gerekir.
+
+**Uyarıyı paylaş:** sonuçta *WhatsApp'a gönder*, *Paylaş* ve *Uyarıyı kopyala* düğmeleri var. Mesajda adres `ornek[.]com` biçiminde yazılır, tıklanabilir link olmasın diye.
+
+## Aylık oltalama raporu (rapor.html)
+
+`alemsec.github.io/rapor`: USOM listesine her ay eklenen yeni adreslerin özeti; en çok taklit edilen markalar, tuzak temaları, ücretsiz barındırma oranı, önceki aya göre değişim. Veri `radar.json` → `months`, her gün kendiliğinden güncellenir; senin bir şey yapman gerekmez. Bir ayı paylaşmak için `rapor#2026-12`.
+
+## Telegram kanalına haftalık özet
+
+Haftada bir, son 7 günün oltalama özeti (kaç yeni adres, en çok taklit edilen markalar, öne çıkan tuzaklar) senin kanalına herkese açık mesaj olarak gider. Adres ya da link yazılmaz.
+
+**Kurulum:** 1) Kanalın → Yöneticiler → botunu ekle, sadece *Mesaj gönderme* yetkisi yeter. 2) GitHub'da `TELEGRAM_KANAL` gizli anahtarı: kanalın `@kullaniciadi` (ya da gizli kanalsa `-100…` numarası). İlk özet anahtarı ekledikten sonraki ilk çalışmada gider. Elle göndermek için Run workflow → "Kanal özetini şimdi kanala gönder".
 
 ## Arama motorları ve önbellek (tools/seo.mjs)
 

@@ -136,17 +136,19 @@ if (!CI) {
   process.exit(0);
 }
 
-fs.writeFileSync(path.join(outDir, "link-durum.json"), JSON.stringify({
+const durum = () => fs.writeFileSync(path.join(outDir, "link-durum.json"), JSON.stringify({
   son: new Date().toISOString(),
   olu: agSorunu ? prev?.olu || [] : grup.olu.map((l) => l.url),
   supheli: agSorunu ? prev?.supheli || [] : grup.supheli.map((l) => l.url),
 }));
+const eskiDurum = () => { if (prev) fs.writeFileSync(path.join(outDir, "link-durum.json"), JSON.stringify(prev)); };
 
 /* ── Telegram ── */
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
 if (!TOKEN || !CHAT) {
   console.log("Telegram ayarlı değil (TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID), mesaj atılmadı.");
+  durum();
   process.exit(0);
 }
 // Telegram tek mesajda 4096 karakter alır; satır bölmeden parçala
@@ -156,17 +158,20 @@ for (const s of metin.split("\n")) {
   if ((cur + "\n" + s).length > 3900) { mesajlar.push(cur); cur = s; } else cur = cur ? cur + "\n" + s : s;
 }
 if (cur) mesajlar.push(cur);
+let gitti = 0;
 for (const m of mesajlar) {
   const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: CHAT, text: m, disable_web_page_preview: true }),
   });
-  if (!r.ok) {
-    // yanıtın içinde anahtar yok ama yine de sadece durum kodunu ve açıklamayı yaz
-    const j = await r.json().catch(() => ({}));
-    console.log("Telegram mesajı gitmedi:", r.status, j.description || "");
-    if (r.status === 400 || r.status === 401 || r.status === 403) break;
-  }
+  if (r.ok) { gitti++; continue; }
+  const j = await r.json().catch(() => ({}));
+  console.log("Telegram mesajı gitmedi:", r.status, j.description || "");
+  if (/bot can't send messages to the bot/.test(j.description || "")) console.log("→ TELEGRAM_CHAT_ID botun kendi numarası olmuş; @userinfobot'tan KENDİ numaranı al.");
+  if (/chat not found|bot was blocked|initiate conversation/.test(j.description || "")) console.log("→ Telegram'da botunu açıp Başlat'a bas.");
+  break;
 }
-console.log("Telegram:", mesajlar.length, "mesaj gönderildi.");
+// mesaj gitmediyse kontrol "yapılmamış" sayılır: bir sonraki çalışmada (ayar düzelince) tekrar denenir
+if (gitti) durum(); else eskiDurum();
+console.log("Telegram:", gitti, "/", mesajlar.length, "mesaj gönderildi.");

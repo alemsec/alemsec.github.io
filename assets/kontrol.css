@@ -27,6 +27,14 @@
 .lk-card li.w2::before{background:#ffb84d}.lk-card li.w3::before{background:#ff4d6d}
 .lk-mute{color:var(--mute)}
 .lk-tip{margin:8px 0 0!important;padding-top:10px;border-top:1px solid var(--line);color:var(--text);font-size:.95rem}
+.lk-sh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.lk-sh .lk-l{flex-basis:100%;margin:0 0 4px!important;font:500 .9rem var(--sans);color:var(--text)}
+.lk-sh .btn{min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.lk-sh button.btn.line{background:transparent}
+.lk-sh button.btn.line:hover{background:rgba(201,164,92,.1)}
+.lk-app{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);font-size:.92rem}
+.lk-app p{margin:0 0 10px}.lk-app p:last-child{margin:0}
+.lk-app .btn{min-height:42px}
 .lk-how{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:var(--mute)}
 .lk-how summary{cursor:pointer;color:var(--text);font-weight:600}
 .lk-how p{margin:10px 0 0;line-height:1.6}
@@ -34,5 +42,6 @@
   .lk{padding:30px 0 50px}
   .lk-f{flex-direction:column}
   .lk-f .btn{width:100%;justify-content:center}
+  .lk-sh .btn{flex:1 1 100%;justify-content:center}
 }
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

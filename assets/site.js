@@ -152,8 +152,8 @@ function legalRender(animate) {
     '<div class="dlg-seg" role="group" aria-label="Dil / Language">' +
     ["tr", "en"].map(l => '<button type="button" data-l="' + l + '" aria-pressed="' + (L === l) + '">' + l.toUpperCase() + "</button>").join("") + "</div></div>" +
     '<p class="dlg-b' + R(2) + '">' + esc(T("legal.b")) + "</p>" +
-    '<ol class="dlg-l">' + ["legal.1", "legal.2", "legal.3"].map((k, i) => '<li class="dlg-rise' + (i === 0 ? " dlg-crit" : "") + '" style="--i:' + (3 + i) + '"><span class="dlg-n">0' + (i + 1) + "</span><span>" + WARN(md(T(k))) + "</span></li>").join("") + "</ol>" +
-    '<button type="button" class="dlg-ok' + R(6) + '"><span>' + esc(T("close")) + '</span><kbd aria-hidden="true">esc</kbd></button></div></div>';
+    '<ol class="dlg-l">' + ["legal.1", "legal.2", "legal.3", "legal.4"].map((k, i) => '<li class="dlg-rise' + (i === 0 ? " dlg-crit" : "") + '" style="--i:' + (3 + i) + '"><span class="dlg-n">0' + (i + 1) + "</span><span>" + WARN(md(T(k))) + "</span></li>").join("") + "</ol>" +
+    '<button type="button" class="dlg-ok' + R(7) + '"><span>' + esc(T("close")) + '</span><kbd aria-hidden="true">esc</kbd></button></div></div>';
   $$(".dlg-seg button", dlg).forEach(b => { b.onclick = () => { if (b.dataset.l !== L) setLang(b.dataset.l); }; });
   if (had) { const x = $('.dlg-seg [data-l="' + L + '"]', dlg); if (x) x.focus(); }
 }

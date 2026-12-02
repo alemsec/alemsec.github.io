@@ -1,0 +1,28 @@
+{
+  "name": "alemSecurity",
+  "short_name": "alemSec",
+  "description": "Şüpheli linkleri kontrol et, Türkiye'deki oltalama saldırılarını takip et.",
+  "lang": "tr",
+  "id": "/",
+  "start_url": "/kontrol",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050b17",
+  "theme_color": "#050b17",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "share_target": {
+    "action": "/kontrol",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "shortcuts": [
+    { "name": "Link kontrol", "url": "/kontrol", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tehdit Ağı", "url": "/tehdit", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Gateway", "url": "/gateway", "icons": [{ "src": "/assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -87,5 +87,5 @@ const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ chat_id: CHAT, text: metin.slice(0, 4000), disable_web_page_preview: true }),
 });
-if (!r.ok) { const j = await r.json().catch(() => ({})); console.log("Telegram mesajı gitmedi:", r.status, j.description || ""); }
-sakla({ son: simdi.toISOString() });
+if (!r.ok) { const j = await r.json().catch(() => ({})); console.log("Telegram mesajı gitmedi:", r.status, j.description || ""); if (prev) sakla(prev); }
+else sakla({ son: simdi.toISOString() });
