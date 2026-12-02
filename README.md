@@ -150,7 +150,7 @@ Site, ziyaretleri **Umami Cloud** ile sayar: çerez yok, kişisel veri yok, bu y
 1. cloud.umami.is → ücretsiz hesap aç → **Add website** → Domain: `alemsec.github.io`.
 2. Sitenin ayarlarında **Website ID**'yi kopyala (gizli değil, sayfa kodunda zaten görünür) ve `data/config.js` → `SAYAC: "..."` satırına yaz, sonra `node tools/seo.mjs`. (İstersen ID'yi bana söyle, ben eklerim.)
 3. Kendi ziyaretlerin sayılmasın: kendi tarayıcılarında bir kere `https://alemsec.github.io/#sayac-kapat` aç (geri açmak: `#sayac-ac`).
-4. Haftalık özet Telegram'a gelsin: Umami → Settings → **API keys** → yeni anahtar → GitHub'da `UMAMI_API_KEY` gizli anahtarı. Ücretsiz plan API vermiyorsa özet bunu söyler; sayılara panelden bakarsın. Anahtarı kimseye yazma.
+4. Haftalık özet Telegram'a gelsin: ücretsiz planda API yok, onun yerine paylaşım linki kullanılır. Umami → Websites → siten → **Edit** → **Share URL**'i aç, çıkan adresi kopyala → GitHub'da `UMAMI_SHARE_URL` gizli anahtarı olarak ekle. (Pro plandaysan `UMAMI_API_KEY` de olur.) Paylaşım linkini kimseyle paylaşma: bilen herkes sayıları görebilir.
 
 ## Ölü link kontrolü (Telegram botu)
 

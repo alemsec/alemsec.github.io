@@ -88,6 +88,7 @@ jobs:
         timeout-minutes: 2
         env:
           UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
+          UMAMI_SHARE_URL: ${{ secrets.UMAMI_SHARE_URL }}   # ücretsiz planda bu yeter
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           LINK_ZORLA: ${{ inputs.link_kontrol }}
