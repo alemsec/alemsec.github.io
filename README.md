@@ -43,7 +43,7 @@ assets/                                            ← KOD (dokunma)
 posts/            blog yazıları: liste.txt (yedek liste + gizlenenler) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/linkkontrol.mjs     ölü link kontrolü (haftalık, Telegram'a bildirir)
-tools/trafik.mjs          haftalık ziyaretçi özeti (GoatCounter → Telegram)
+tools/trafik.mjs          haftalık ziyaretçi özeti (Umami → Telegram)
 tools/sunucu.mjs          siteyi bilgisayarında açmak için küçük sunucu
 robots.txt  sitemap.xml    arama motorları için (dokunma)
 ```
@@ -142,15 +142,15 @@ Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıy�
 - **Hata bulmak:** `blog?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
 - Yazıyı yerelde görmek için siteyi sunucuyla aç (yukarıdaki "Bilgisayarında açmak"); çift tıklayınca blog `file://` ile çalışmaz. GitHub'da sorun olmaz.
 
-## Ziyaretçi sayacı (GoatCounter)
+## Ziyaretçi sayacı (Umami)
 
-Site, ziyaretleri **GoatCounter** ile sayar: çerez yok, kişisel veri yok, bu yüzden çerez uyarısı da gerekmez. Sayaç kodu sitenin içinde (`assets/vendor/goatcounter.js`), adres `tools/seo.mjs` içindeki `GC` satırında. Siteden dışarı giden tıklamalar (Gateway linkleri dahil) panelde `dis/alanadi` diye görünür.
+Site, ziyaretleri **Umami Cloud** ile sayar: çerez yok, kişisel veri yok, bu yüzden çerez uyarısı da gerekmez. Sayım kodu sitenin kendisinde (`assets/sayac.js`, dışarıdan kütüphane yüklenmez). Gönderilen: sayfa yolu (sorgu kısmı olmadan), nereden gelindiği, ekran boyutu, dil. Siteden dışarı giden tıklamalar (Gateway linkleri dahil) panelde **Events** altında `dis:alanadi` diye görünür.
 
 **Kurulum (bir kere):**
-1. goatcounter.com → **Sign up** → Code alanına `alemsec` yaz (alınmışsa başka bir kod seç, sonra `tools/seo.mjs` içindeki `GC` satırını değiştirip `node tools/seo.mjs` çalıştır).
-2. Panel: `alemsec.goatcounter.com`. Sayılar birkaç dakika içinde gelmeye başlar.
-3. Kendi ziyaretlerin sayılmasın: kendi tarayıcılarında bir kere `https://alemsec.github.io/#toggle-goatcounter` adresini aç.
-4. Haftalık özet Telegram'a gelsin: GoatCounter → Settings → **API** → yeni token, sadece **Read statistics** yetkisi → GitHub'da `GOATCOUNTER_TOKEN` adıyla gizli anahtar olarak ekle. (Telegram kurulumu aşağıda.) Anahtarı kimseye yazma.
+1. cloud.umami.is → ücretsiz hesap aç → **Add website** → Domain: `alemsec.github.io`.
+2. Sitenin ayarlarında **Website ID**'yi kopyala (gizli değil, sayfa kodunda zaten görünür) ve `data/config.js` → `SAYAC: "..."` satırına yaz, sonra `node tools/seo.mjs`. (İstersen ID'yi bana söyle, ben eklerim.)
+3. Kendi ziyaretlerin sayılmasın: kendi tarayıcılarında bir kere `https://alemsec.github.io/#sayac-kapat` aç (geri açmak: `#sayac-ac`).
+4. Haftalık özet Telegram'a gelsin: Umami → Settings → **API keys** → yeni anahtar → GitHub'da `UMAMI_API_KEY` gizli anahtarı. Ücretsiz plan API vermiyorsa özet bunu söyler; sayılara panelden bakarsın. Anahtarı kimseye yazma.
 
 ## Ölü link kontrolü (Telegram botu)
 
