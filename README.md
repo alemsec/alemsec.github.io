@@ -155,6 +155,8 @@ Site, ziyaretleri **Umami Cloud** ile sayar: çerez yok, kişisel veri yok, bu y
 
 **Reklam engelleyicilere takılmasın (isteğe bağlı):** engelleyiciler `umami.is` adresini engeller. Araya ücretsiz bir Cloudflare Worker konur: `tools/sayac-worker.js` dosyasının tamamını Cloudflare → Workers & Pages → Create → Hello World → Edit code'a yapıştır, Deploy. Çıkan `https://…workers.dev` adresini `data/config.js` → `SAYAC_HOST` satırına yaz, `node tools/seo.mjs` çalıştır. Worker kimseye doğrulama (captcha) göstermez; yalnızca bu sitenin sayım isteğini Umami'ye iletir, başka siteler kullanamaz. Worker'a adında `umami`, `analytics`, `stats` geçen bir isim verme, engelleyiciler bu sözcüklere bakar.
 
+**Canlı Telegram bildirimi:** siteye dışarıdan biri girince Telegram'a anında "👀 Yeni ziyaretçi 🇹🇷 · Sayfa · Nereden · Cihaz" mesajı gelir (site içinde sayfa değiştirmek mesaj atmaz, IP yazılmaz). Cloudflare → worker → Settings → **Variables and Secrets** → tür *Secret* olarak `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` ekle. Dış link tıklamaları da gelsin istersen `TELEGRAM_TIKLAMA` = `1`. Kapatmak için değişkenleri sil.
+
 ## Ölü link kontrolü (Telegram botu)
 
 "Canlı veri" işi haftada bir Gateway'deki bütün linkleri dener ve sonucu Telegram'dan sana yollar: ölüler (404, alan adı yok, silinmiş Telegram kanalı), iki denemede de açılmayan şüpheliler ve bot engelleyen siteler (403/429; bunlar çoğu zaman sağlamdır). Geçen haftadan beri bozulanların yanında `YENİ` yazar. X hesapları giriş istediği için denenmez.

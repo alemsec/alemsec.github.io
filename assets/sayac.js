@@ -33,7 +33,8 @@
   }
   function ref() {
     var r = document.referrer || "";
-    try { var u = new URL(r); return u.host === location.host ? "" : u.origin + u.pathname; } catch (e) { return ""; }
+    /* site içinden gelindiyse sadece yol ("/gateway"): Umami bunu dış kaynak saymaz, aracı da "site içi gezinme" anlar */
+    try { var u = new URL(r); return u.host === location.host ? (u.pathname || "/") : u.origin + u.pathname; } catch (e) { return ""; }
   }
   function send(extra) {
     var p = {
