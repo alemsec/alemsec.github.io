@@ -33,6 +33,7 @@ export default {
     const yol = new URL(req.url).pathname;
     if (yol === "/tg" || yol === "/tg-kur") return bot(req, env, yol);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (yol === "/") return new Response("alemSecurity", { headers: { "Content-Type": "text/plain; charset=utf-8" } });   // kodun yüklü olduğunu görmek için
     if (req.method !== "POST" || new URL(req.url).pathname !== "/s") return new Response("", { status: 404 });
     if ((req.headers.get("origin") || "") !== ORIGIN) return new Response("", { status: 403 });
 
@@ -98,17 +99,20 @@ const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, head
 
 async function bot(req, env, yol) {
   const sir = env.TELEGRAM_WEBHOOK_SIR;
-  if (!sir || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return new Response("", { status: 404 });
+  const yazi = (t, st = 200) => new Response(t, { status: st, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
   /* kurulum: botu bu adrese bağla ve komut listesini Telegram'a tanıt */
   if (yol === "/tg-kur") {
-    if (new URL(req.url).searchParams.get("k") !== sir) return new Response("", { status: 404 });
+    const eksik = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_WEBHOOK_SIR", "UMAMI_SHARE_URL"].filter((k) => !env[k]);
+    if (eksik.length) return yazi("Olmadı: worker'da şu değişkenler yok ya da boş: " + eksik.join(", ") + ". Settings → Variables and Secrets'tan ekle, sonra Deploy.", 400);
+    if ((new URL(req.url).searchParams.get("k") || "").trim() !== String(sir).trim()) return yazi("Olmadı: adresin sonundaki şifre TELEGRAM_WEBHOOK_SIR ile aynı değil. Büyük-küçük harfe dikkat.", 403);
     const api = (m, b) => fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${m}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
     const w = await api("setWebhook", { url: new URL("/tg", req.url).href, secret_token: sir, allowed_updates: ["message"], drop_pending_updates: true });
     await api("setMyCommands", { commands: KOMUTLAR.map(([c, d]) => ({ command: c, description: d })) });
-    return new Response(w.ok ? "Tamam: bot bağlandı. Telegram'da botuna /yardim yaz." : "Olmadı: " + (w.description || "bilinmeyen hata"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return yazi(w.ok ? "Tamam: bot bağlandı. Telegram'da botuna /yardim yaz." : "Olmadı, Telegram şunu dedi: " + (w.description || "bilinmeyen hata") + " (TELEGRAM_BOT_TOKEN doğru mu?)");
   }
 
+  if (!sir || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return new Response("", { status: 404 });
   /* Telegram'dan gelen mesaj: gizli başlık tutmuyorsa ya da yazan sen değilsen sessizce yok say */
   if (req.method !== "POST" || req.headers.get("x-telegram-bot-api-secret-token") !== sir) return new Response("", { status: 404 });
   const u = await req.json().catch(() => null);
