@@ -42,10 +42,12 @@
     };
     for (var k in extra) p[k] = extra[k];
     try {
-      fetch(HOST + "/api/send", {
+      /* doğrudan Umami'ye ya da araya konan aracıya (tools/sayac-worker.js, reklam engelleyicilere takılmasın diye) */
+      var direct = /umami\.is$/.test(HOST.replace(/^https?:\/\//, ""));
+      fetch(HOST + (direct ? "/api/send" : "/s"), {
         method: "POST", keepalive: true, credentials: "omit",
         /* Umami'nin kendi kodu da bu iki başlığı yollar; bulut sunucusu siteyi bunlarla bulur */
-        headers: { "Content-Type": "application/json", "x-umami-website-id": ID, "x-umami-hostname": location.hostname },
+        headers: direct ? { "Content-Type": "application/json", "x-umami-website-id": ID, "x-umami-hostname": location.hostname } : { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "event", payload: p })
       }).catch(function () {});
     } catch (e) {}
