@@ -43,7 +43,7 @@ assets/                                            ← KOD (dokunma)
 posts/            blog yazıları: liste.txt (yedek liste + gizlenenler) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/linkkontrol.mjs     ölü link kontrolü (haftalık, Telegram'a bildirir)
-tools/trafik.mjs          haftalık ziyaretçi özeti (Umami → Telegram)
+tools/trafik.mjs          haftalık ve aylık ziyaretçi özeti (Umami → Telegram)
 tools/sunucu.mjs          siteyi bilgisayarında açmak için küçük sunucu
 tools/sayac-worker.js     sayaç aracısı (Cloudflare Worker'a yapıştırılır, siteye dahil değil)
 robots.txt  sitemap.xml    arama motorları için (dokunma)
