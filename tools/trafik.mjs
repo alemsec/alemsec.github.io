@@ -58,8 +58,15 @@ async function metric(types, q) { for (const t of types) { try { const j = await
 
 /* paylaşım linki: /share/KOD → aynı yerdeki /api/share/KOD salt-okunur bir anahtar verir (paylaşım sayfası da böyle çalışır) */
 async function shareLogin() {
-  const m = String(SHARE).match(/^(https?:\/\/[^?#]*?)\/share\/([^/?#]+)/);
-  if (!m) throw Object.assign(new Error("UMAMI_SHARE_URL bir paylaşım linki değil (…/share/… içermeli)"), { status: 400 });
+  let u = String(SHARE).trim().replace(/^["'<]+|["'>]+$/g, "");
+  if (!/^https?:\/\//.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  const m = u.match(/^(https?:\/\/[^?#]*?)\/(?:share|s)\/([^/?#\s]+)/);
+  if (!m) {
+    const ne = /\/websites\//.test(u) ? "panel adresi yapıştırılmış, paylaşım linki değil"
+      : /^https?:\/\/[^/]+\/?$/.test(u) ? "sadece site adresi var"
+      : "içinde /share/ geçmiyor";
+    throw Object.assign(new Error("UMAMI_SHARE_URL paylaşım linki değil (" + ne + "). Umami → Websites → siten → Edit → Share URL'i açıp çıkan linki kopyala"), { status: 400 });
+  }
   API = m[1] + "/api";
   const r = await fetch(`${API}/share/${m[2]}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw Object.assign(new Error("paylaşım linki açılmadı → " + r.status), { status: r.status });
