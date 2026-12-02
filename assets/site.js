@@ -10,6 +10,12 @@
 if (window.top !== window.self) { try { window.top.location.replace(window.location.href); } catch (e) { document.documentElement.style.display = "none"; } }
 
 const C = window.SITE_CONFIG || {};
+
+/* Adres çubuğunda .html görünmesin: eski linkle gelen olursa adresi sessizce temizle (GitHub Pages "gateway" adresini gateway.html'e bağlar) */
+try {
+  const p = location.pathname;
+  if (/\.html$/.test(p) && !/\/404\.html$/.test(p)) history.replaceState(history.state, "", p.replace(/(?:index)?\.html$/, "") + location.search + location.hash);
+} catch (e) {}
 const TX = window.TEXTS || {};
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -63,19 +69,21 @@ function buildHeader() {
   hdr = $("#site-header");
   if (!hdr) return;
   const page = document.body.dataset.page || "";
-  const here = location.pathname.split("/").pop() || "index.html";
+  /* "gateway", "gateway.html", "./" ve "index.html" aynı sayfa sayılır */
+  const norm = p => p.replace(/^\.\//, "").replace(/\.html$/, "") || "index";
+  const here = norm(location.pathname.split("/").pop());
   const items = (C.NAV || []).map(n => {
     const label = '<span data-i18n="' + esc(n.k) + '">' + esc(T(n.k)) + "</span>" +
       (n.page === "threat" && window.SITE_SPIDER ? '<i class="nsp" aria-hidden="true"><b></b>' + window.SITE_SPIDER() + "</i>" : "");   /* Tehdit Ağı'ndan sallanan örümcek */
     if (n.soon) return '<li><a class="soon" aria-disabled="true" data-soon="' + esc(T("soon")) + '">' + label + "</a></li>";
     let href = n.href;
-    if (href.indexOf(here + "#") === 0) href = href.slice(here.length);        /* aynı sayfadaysa sadece #bölüm */
+    if (href.indexOf("#") > -1 && norm(href.split("#")[0]) === here) href = href.slice(href.indexOf("#"));   /* aynı sayfadaysa sadece #bölüm */
     if (n.page === "home" && page === "home") href = "#top";                    /* ana sayfadayken "Ana sayfa" yukarı kaydırır */
     return '<li><a href="' + esc(href) + '"' + (n.page && n.page === page ? ' aria-current="page"' : "") + ">" + label + "</a></li>";
   }).join("");
   hdr.innerHTML =
     '<div class="wrap"><nav class="nav" aria-label="Menu">' +
-    '<a class="brand" href="' + (page === "home" ? "#top" : "index.html") + '" data-i18n-aria="nav.home" aria-label="' + esc(T("nav.home")) + '">' +
+    '<a class="brand" href="' + (page === "home" ? "#top" : "./") + '" data-i18n-aria="nav.home" aria-label="' + esc(T("nav.home")) + '">' +
     (window.SITE_LOGO ? window.SITE_LOGO("hl", 30, 2.4) : "") + '<span>alem<b>Security</b></span></a>' +
     '<ul class="menu" id="menu">' + items + "</ul>" +
     '<button id="lang" type="button" aria-label="Language">EN</button>' +
@@ -545,7 +553,7 @@ function navAids() {
   const pg = document.body.dataset.page, main = document.querySelector("main");
   if (main && pg && pg !== "home") {
     const a = document.createElement("a");
-    a.className = "backpill"; a.href = "index.html"; a.dataset.i18n = "nav.back"; a.textContent = T("nav.back");
+    a.className = "backpill"; a.href = "./"; a.dataset.i18n = "nav.back"; a.textContent = T("nav.back");
     main.insertBefore(a, main.firstChild);
   }
   const b = document.createElement("button");

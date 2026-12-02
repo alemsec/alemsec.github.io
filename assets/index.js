@@ -38,7 +38,7 @@ const P1 = '<span class="kf">┌──(</span><span class="ku">alem㉿arch</span
 const P2 = '<span class="kf">└─</span><span class="kd">$</span> ';
 const PR = P1 + P2;
 const gh = (C.SOCIAL || []).find(s => s.id === "gh");
-const LK = [["blog", "blog.html", "#e0b45a"], ["gateway", "gateway.html", "#e0b45a"]].concat(gh ? [["github", gh.url, "#F0F6FC"]] : []);
+const LK = [["blog", "blog", "#e0b45a"], ["gateway", "gateway", "#e0b45a"]].concat(gh ? [["github", gh.url, "#F0F6FC"]] : []);
 const lkHTML = () => LK.map(([n, u, c]) => '<a class="lk" style="color:' + c + '" href="' + u + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener noreferrer"' : "") + ">" + n + "</a>").join("  ");
 const SCRIPT = () => [
   { cmd: "whoami", out: esc(T("term.who")) },
@@ -128,7 +128,7 @@ function renderExtras() {
     ms.src = "assets/md.js";
     ms.onload = () => Site.loadPosts().then(r => {
       const multi = Site.multiAuthor(r.posts);
-      POSTS = r.posts.slice(0, 3).map(p => ({ title: p.title, summary: p.summary, date: p.date, by: multi ? (Site.author(p.author) || {}).name || "" : "", url: "blog.html?p=" + encodeURIComponent(p.id) }));
+      POSTS = r.posts.slice(0, 3).map(p => ({ title: p.title, summary: p.summary, date: p.date, by: multi ? (Site.author(p.author) || {}).name || "" : "", url: "blog?p=" + encodeURIComponent(p.id) }));
       renderExtras();
     }).catch(() => {}).then(() => done());
     ms.onerror = () => done();

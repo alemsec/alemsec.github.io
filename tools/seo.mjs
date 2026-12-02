@@ -26,7 +26,7 @@ const PAGES = ["index.html", "kontrol.html", "tehdit.html", "gateway.html", "blo
 const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };
 
 const hash = f => createHash("sha1").update(readFileSync(join(ROOT, f))).digest("hex").slice(0, 8);
-const url = p => p === "index.html" ? SITE : SITE + p;
+const url = p => p === "index.html" ? SITE : SITE + p.replace(/\.html$/, "");   /* temiz adres: /gateway (GitHub Pages .html'i kendisi bulur) */
 const lastmod = p => { try { return execSync("git log -1 --format=%cs -- " + p, { cwd: ROOT }).toString().trim() || new Date().toISOString().slice(0, 10); } catch { return new Date().toISOString().slice(0, 10); } };
 const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
@@ -51,7 +51,7 @@ function head(file, html) {
       "@graph": [
         { "@type": "WebSite", "@id": SITE + "#site", name: "alemSecurity", alternateName: ["alem Security", "alemsec"], url: SITE, inLanguage: ["tr", "en"], publisher: { "@id": SITE + "#me" } },
         { "@type": "Person", "@id": SITE + "#me", name: "alemSecurity", url: SITE, sameAs: social() },
-        { "@type": "WebApplication", name: "Bu link güvenli mi?", url: SITE + "kontrol.html", applicationCategory: "SecurityApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, inLanguage: "tr" }
+        { "@type": "WebApplication", name: "Bu link güvenli mi?", url: SITE + "kontrol", applicationCategory: "SecurityApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, inLanguage: "tr" }
       ]
     }) + "</script>" : "",
     GC_URL ? '<script data-goatcounter="' + GC_URL + '/count" async src="assets/vendor/goatcounter.js"></script>' : "",
