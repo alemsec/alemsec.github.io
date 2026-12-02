@@ -16,7 +16,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = "https://alemsec.github.io/";
-const OG = SITE + "assets/og.png";
+/* görsel değişince adres de değişsin: Telegram, X ve WhatsApp önizlemeyi adrese göre önbelleğe alır */
+const OG = SITE + "assets/og.png?v=" + createHash("sha1").update(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "assets/og.png"))).digest("hex").slice(0, 8);
 /* arama sonuçlarında öne çıkacak sayfalar önce; 404 haritaya girmez */
 const PAGES = ["index.html", "kontrol.html", "tehdit.html", "gateway.html", "blog.html", "vizyon.html"];
 const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };

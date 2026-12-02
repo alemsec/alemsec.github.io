@@ -82,6 +82,7 @@ sslbl.abuse.ch |  | Kötü SSL sertifikaları | Bad SSL certificates | malware/i
 yaraify.abuse.ch |  | YARA ile tarama | YARA scanning | malware/ioc,cti
 any.run |  | İnteraktif sandbox | Interactive sandbox | malware/sandbox,cti
 hybrid-analysis.com |  | Ücretsiz sandbox | Free sandbox | malware/sandbox,cti
+threat.zone | Threat.Zone | Malwation'ın hipervizör tabanlı sandbox'ı: Windows, Linux, macOS, Android; ücretsiz planda günde 50 analiz | Malwation's hypervisor-level sandbox for Windows, Linux, macOS and Android; free plan: 50 submissions a day | malware/sandbox,cti | sari
 joesandbox.com |  | Detaylı sandbox | Deep sandbox | malware/sandbox,cti
 malware-traffic-analysis.net |  | Ağ trafiği vakaları | PCAP case studies | malware/sandbox
 github.com/mandiant/capa |  | Yetenek tespiti | Capability detection | malware/re | mor

@@ -303,19 +303,19 @@ function background() {
     bx.clearRect(0, 0, W, H); webs2(bx, 0);
     /* örümcekler: 0 = büyük ağın merkezindeki (ev sahibi), diğerleri gezgin */
     crawl = [{ w: 0, j: 0, k: 0, home: true, s: mob ? .8 : 1 }];
-    const n = RMo ? 0 : mob ? 1 : 3;
+    const n = RMo ? 0 : mob ? 2 : 4;
     for (let i = 0; i < n; i++) { const wi = i % webs.length, w = webs[wi]; crawl.push({ w: wi, j: Math.random() * w.A.length | 0, k: (w.rings.length * rnd(.35, .8)) | 0, s: rnd(.42, .6) }); }
     crawl.forEach(q => { q.mode = "wait"; q.until = performance.now() + rnd(400, 2600); q.ph = rnd(0, TAU); q.ang = 0; const p = jpos(q, 0); q.x = p[0]; q.y = p[1]; });
     hang = [];
     roam = []; mini = []; man = null;
-    const nr = RMo ? 0 : mob ? 1 : 4;
+    const nr = RMo ? 0 : mob ? 2 : 6;
     for (let i = 0; i < nr; i++) roam.push(newRoam(rnd(60, W - 60), rnd(H * .2, H - 60)));
     draw(performance.now());
   }
   /* bu noktada içerik yok mu? (ağ yalnızca boş arka planda örülür; örümceğin kendisi her yerde gezebilir) */
   function emptyAt(x, y) { const el = document.elementFromPoint(x, y); return !el || el === document.body || el === document.documentElement || /^(MAIN|SECTION)$/.test(el.tagName) || el.classList.contains("wrap"); }
   /* serbest gezen örümcek */
-  function newRoam(x, y) { return { x, y, a: rnd(0, TAU), s: rnd(.45, .62), st: "rest", until: performance.now() + rnd(300, 2500), ph: rnd(0, TAU), ang: 0, nextWeb: performance.now() + rnd(8000, 30000) }; }
+  function newRoam(x, y) { return { x, y, a: rnd(0, TAU), s: rnd(.5, .75), st: "rest", until: performance.now() + rnd(200, 1500), ph: rnd(0, TAU), ang: 0, nextWeb: performance.now() + rnd(5000, 18000) }; }
   /* bir örümceğin ağ üstündeki yeri: radyal ipte (j) ve halkada (k) bir kesişim; yürürken ikisi arasında */
   const ringR = (w, k) => k <= 0 ? 0 : w.rings[Math.min(k, w.rings.length) - 1];
   function jpos(q, now) {
@@ -459,14 +459,14 @@ function background() {
         q.x += Math.cos(q.a) * v * sec; q.y += Math.sin(q.a) * v * sec; q.ph += .9 * dt;
       } else if (q.st === "flee") { q.st = "rest"; q.until = now + rnd(400, 1200); }
       else if (q.st === "rest") { if (now > q.until) {
-        if (now > q.nextWeb && mini.length < 3 && !man && q.y > 70 && emptyAt(q.x, q.y)) { q.st = "spin"; q.web = { x: q.x, y: q.y, R: rnd(24, 42) * (W < 700 ? .8 : 1), A: Array.from({ length: 9 }, (_, i) => i / 9 * TAU + rnd(-.15, .15)), turns: rnd(3.2, 4.4), t: now, life: rnd(26000, 38000) }; mini.push(q.web); }
-        else { q.st = "walk"; q.until = now + rnd(1500, 5000); q.a += rnd(-1.2, 1.2); }
+        if (now > q.nextWeb && mini.length < 4 && !man && q.y > 70 && emptyAt(q.x, q.y)) { q.st = "spin"; q.web = { x: q.x, y: q.y, R: rnd(24, 42) * (W < 700 ? .8 : 1), A: Array.from({ length: 9 }, (_, i) => i / 9 * TAU + rnd(-.15, .15)), turns: rnd(3.2, 4.4), t: now, life: rnd(26000, 38000) }; mini.push(q.web); }
+        else { q.st = "walk"; q.until = now + rnd(2500, 7000); q.a += rnd(-1.4, 1.4); }
       } }
       else if (q.st === "walk") {
         q.a += (Math.random() - .5) * .25 * dt;
         const cxp = W / 2 - q.x, cyp = H / 2 - q.y; if (q.x < 50 || q.x > W - 50 || q.y < 80 || q.y > H - 40) q.a += Math.atan2(Math.sin(Math.atan2(cyp, cxp) - q.a), Math.cos(Math.atan2(cyp, cxp) - q.a)) * .12 * dt;
-        q.x += Math.cos(q.a) * 26 * q.s * 2 * sec; q.y += Math.sin(q.a) * 26 * q.s * 2 * sec; q.ph += .45 * dt;
-        if (now > q.until) { q.st = "rest"; q.until = now + rnd(800, 3500); }
+        q.x += Math.cos(q.a) * 38 * q.s * 2 * sec; q.y += Math.sin(q.a) * 38 * q.s * 2 * sec; q.ph += .6 * dt;
+        if (now > q.until) { q.st = "rest"; q.until = now + rnd(400, 1800); }
       }
       q.x = Math.max(8, Math.min(W - 8, q.x)); q.y = Math.max(8, Math.min(H - 8, q.y));
       if (q.st === "walk" || q.st === "flee") { const d = Math.atan2(Math.sin(q.a - q.ang), Math.cos(q.a - q.ang)); q.ang += d * .3 * dt; }
@@ -490,7 +490,7 @@ function background() {
     const ok = roam.filter(q => q.st === "rest" || q.st === "walk"); if (!ok.length) return;
     const q = ok[Math.random() * ok.length | 0], left = q.x > W / 2;
     man = { x: left ? -30 : W + 30, y: Math.max(60, Math.min(H - 10, q.y + 14)), dir: left ? 1 : -1, st: "run", t: performance.now(), ph: 0, target: q };
-  }, W < 700 ? 40000 : 28000);
+  }, W < 700 ? 30000 : 20000);
   let last = 0, sx = -1, sy = -1;
   function loop(ts) {
     requestAnimationFrame(loop);
