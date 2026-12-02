@@ -22,8 +22,8 @@ const OG = SITE + "assets/og.png?v=" + createHash("sha1").update(readFileSync(jo
 /* Ziyaretçi sayacı: alemsec.goatcounter.com (çerezsiz). Kapatmak için "" yap ve bu dosyayı çalıştır. */
 const GC = "alemsec";
 const GC_URL = GC ? "https://" + GC + ".goatcounter.com" : "";
-const PAGES = ["index.html", "kontrol.html", "tehdit.html", "gateway.html", "blog.html", "vizyon.html"];
-const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };
+const PAGES = ["index.html", "kontrol.html", "tehdit.html", "rapor.html", "gateway.html", "blog.html", "vizyon.html"];
+const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "rapor.html": "0.8", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };
 
 const hash = f => createHash("sha1").update(readFileSync(join(ROOT, f))).digest("hex").slice(0, 8);
 const url = p => p === "index.html" ? SITE : SITE + p.replace(/\.html$/, "");   /* temiz adres: /gateway (GitHub Pages .html'i kendisi bulur) */
@@ -54,6 +54,7 @@ function head(file, html) {
         { "@type": "WebApplication", name: "Bu link güvenli mi?", url: SITE + "kontrol", applicationCategory: "SecurityApplication", operatingSystem: "Web", offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" }, inLanguage: "tr" }
       ]
     }) + "</script>" : "",
+    '<link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
     GC_URL ? '<script data-goatcounter="' + GC_URL + '/count" async src="assets/vendor/goatcounter.js"></script>' : "",
     '<!-- seo:bitir -->'
   ].filter(Boolean).join("\n");

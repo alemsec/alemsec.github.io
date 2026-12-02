@@ -313,6 +313,10 @@ async function usomRadar() {
   const old = await prev("radar.json");
   let oldIdx = null; try { oldIdx = PREV ? R.unpackIdx(await readFile(join(PREV, "usom-iz.bin"))) : null; } catch {}
   if (oldIdx && (!old || !old.fp)) oldIdx = null;
+  /* güncel aynadan eski kopyaya geçici düşüşte radara dokunma: kaynak değişince fark anlamsızlaşır */
+  if (old && old.src === "ayna" && USOM_RAW.src === "kopya") { log("radar: ayna açılmadı, eski kopya radar için kullanılmadı"); return null; }
+  /* kaynak değiştiyse (ör. kopya → ayna) iki liste karşılaştırılamaz: yeni başlangıç noktası al, eski günler kalır */
+  if (old && old.src && old.src !== USOM_RAW.src) { log("radar: kaynak", old.src, "→", USOM_RAW.src, ", fark bir sonraki güncellemede"); oldIdx = null; }
   let date = trDay(NOW), backfill = [];
   if (USOM_RAW.src === "kopya") {
     const cs = await mirrorCommits();
@@ -347,12 +351,23 @@ async function usom(prevTotal, prevU) {
   /* önce resmî metin listesi (Türkiye dışından kapalı olabilir), sonra GitHub kopyası */
   const off = await get("https://www.usom.gov.tr/url-list.txt", {}, 1);
   const offOk = off && off.split("\n").length > 100000;
-  const [ut, it] = await Promise.all([offOk ? off : get(M + "urls.txt"), get(M + "ips.txt")]);
-  if (ut) USOM_RAW = { text: ut, src: offOk ? "resmi" : "kopya" };
+  /* sonra gün içinde birkaç kez güncellenen ayna (flerabt/siberguvenlik, kritiklik 4-10 = listenin tamamına yakını).
+     Dört parçanın hepsi gelmezse kullanılmaz; yarım liste radarda sahte "yeni adres" sayılırdı. */
+  let ayna = null;
+  if (!offOk) {
+    const F = "https://raw.githubusercontent.com/flerabt/siberguvenlik/main/4/";
+    const parts = await Promise.all([1, 2, 3, 4].map(i => get(F + "domainplusurllist_" + i + ".txt")));
+    if (parts.every(x => x && x.length > 1000)) {
+      const t = parts.join("\n");
+      if (t.split("\n").length > 100000) ayna = { text: t, ips: await get(F + "iplist_1.txt") };
+    }
+  }
+  const [ut, it] = await Promise.all([offOk ? off : ayna ? ayna.text : get(M + "urls.txt"), ayna && ayna.ips ? ayna.ips : get(M + "ips.txt")]);
+  if (ut) USOM_RAW = { text: ut, src: offOk ? "resmi" : ayna ? "ayna" : "kopya" };
   if (ut) {
     const urls = ut.split(/\r?\n/).filter(l => l.trim()), ipn = it ? it.split(/\r?\n/).filter(l => l.trim()).length : null;
     const L = usomList(urls, ipn), n = urls.length + (ipn || 0);
-    if (!out) out = { total: n, d24: null, d7: null, cats: [], tlds: L.tlds, delta: null, src: "USOM / Siber Güvenlik Başkanlığı (GitHub kopyası)" };
+    if (!out) out = { total: n, d24: null, d7: null, cats: [], tlds: L.tlds, delta: null, src: "USOM / Siber Güvenlik Başkanlığı (" + (ayna ? "güncel ayna" : "GitHub kopyası") + ")" };
     out.list = L;
     /* günlük toplam geçmişi: son 30 gün; fark buradan hesaplanır */
     const day = new Date(NOW).toISOString().slice(0, 10), hist = ((prevU && prevU.hist) || []).filter(x => x[0] !== day);

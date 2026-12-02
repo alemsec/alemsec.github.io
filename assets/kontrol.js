@@ -108,10 +108,55 @@ async function run(raw) {
   if (s.off) h += "<p>" + esc(fill("lk.off", { b: s.off })) + "</p>";
   if (s.out.length) h += '<p class="lk-l">' + esc(T("lk.signs")) + "</p><ul>" + s.out.sort((a, b) => b[0] - a[0]).map(([w, k, v]) => '<li class="w' + Math.min(w, 3) + '">' + esc(fill(k, v)) + (k === "lk.s.brand" && v.o ? " " + esc(fill("lk.s.brand.o", v)) : "") + "</li>").join("") + "</ul>";
   else if (!s.off && !hit) h += '<p class="lk-mute">' + esc(T("lk.nosigns")) + "</p>";
-  h += '<p class="lk-tip">' + esc(T(lv === "ok" ? "lk.tip.ok" : lv === "none" ? "lk.tip.none" : "lk.tip.bad")) + "</p></div>";
+  h += '<p class="lk-tip">' + esc(T(lv === "ok" ? "lk.tip.ok" : lv === "none" ? "lk.tip.none" : "lk.tip.bad")) + "</p>";
+  h += shareBox(lv, p.host, s.off) + "</div>";
   box.innerHTML = h; busy = false;
 }
+
+/* ── uyarıyı paylaş: WhatsApp / telefonun paylaş menüsü / kopyala ──
+   Adres "nokta" yerine [.] ile yazılır ki mesajda tıklanabilir link olmasın. */
+const SITE_URL = "https://alemsec.github.io/kontrol";
+const defang = h => h.replace(/\./g, "[.]");
+let shareText = "";
+function shareBox(lv, h, off) {
+  shareText = fill("lk.sh." + lv, { h: defang(h), b: off || "" }) + "\n\n" + T("lk.sh.tail") + " " + SITE_URL;
+  return '<div class="lk-sh">' + (lv === "bad" || lv === "warn" ? '<p class="lk-l">' + esc(T("lk.sh.lead")) + "</p>" : "") +
+    '<a class="btn fill" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(shareText) + '">' + esc(T("lk.sh.wa")) + "</a>" +
+    (navigator.share ? '<button type="button" class="btn line" data-sh="share">' + esc(T("lk.sh.share")) + "</button>" : "") +
+    '<button type="button" class="btn line" data-sh="copy">' + esc(T("lk.sh.copy")) + "</button></div>";
+}
+$("#lkr").addEventListener("click", async e => {
+  const b = e.target.closest("[data-sh]"); if (!b) return;
+  if (b.dataset.sh === "share") { try { await navigator.share({ text: shareText }); } catch (_) {} return; }
+  try { await navigator.clipboard.writeText(shareText); b.textContent = "✓ " + T("lk.sh.copied"); setTimeout(() => { b.textContent = T("lk.sh.copy"); }, 1800); } catch (_) {}
+});
+
+/* ── telefondan "Paylaş → alemSec" ile ya da kontrol?u=… ile gelen link ──
+   Link hemen kontrol edilir, sonra adres çubuğundan silinir (sayaca da, geçmişe de gitmesin). */
+(function incoming() {
+  let q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
+  const raw = ["u", "url", "text", "title"].map(k => q.get(k) || "").filter(Boolean).join(" ").trim();
+  if (location.search) try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (_) {}
+  if (!raw) return;
+  $("#lkq").value = raw.slice(0, 2000);
+  run(raw);
+})();
+
+/* ── "ana ekrana ekle" ipucu: paylaş menüsüne girebilmek için site telefona eklenmeli (Android / Chrome) ── */
+let installEv = null;
+function appTip() {
+  const el = $("#lkapp"); if (!el) return;
+  const standalone = matchMedia("(display-mode: standalone)").matches;
+  const mobile = matchMedia("(pointer:coarse)").matches && !/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if (standalone || !mobile) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = "<p>" + esc(T("lk.app")) + "</p>" + (installEv ? '<button type="button" class="btn line" id="lkinst">' + esc(T("lk.app.btn")) + "</button>" : "");
+  const bt = $("#lkinst"); if (bt) bt.onclick = async () => { const ev = installEv; installEv = null; ev.prompt(); try { await ev.userChoice; } catch (_) {} appTip(); };
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; appTip(); });
+addEventListener("appinstalled", () => { installEv = null; appTip(); });
+appTip();
 $("#lkf").addEventListener("submit", e => { e.preventDefault(); run($("#lkq").value); });
 function how() { const el = $("#lkhow"); if (el) el.innerHTML = T("lk.how.p").split("\n").map(x => "<p>" + esc(x) + "</p>").join(""); }
-Site.onLang(() => { how(); if (last) run(last); });
+Site.onLang(() => { how(); appTip(); if (last) run(last); });
 Site.start();

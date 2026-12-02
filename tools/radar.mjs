@@ -26,12 +26,33 @@ export function dayFrom(prevIdx, hosts, date) {
   return { d: date, rm: removed, ...stats(fresh) };
 }
 
+/* iki gün kaydını topla (sayılar ve sayı sözlükleri) */
+export function mergeDay(a, b) {
+  const o = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    if (k === "d") continue;
+    if (typeof v === "number") o[k] = (o[k] || 0) + v;
+    else if (v && typeof v === "object") { const m = { ...(o[k] || {}) }; for (const [kk, vv] of Object.entries(v)) m[kk] = (m[kk] || 0) + vv; o[k] = m; }
+  }
+  return o;
+}
+
+/* Aylık özet (aylık rapor sayfası ve Telegram kanalı için). Günler 90 günde silinir, aylar kalır:
+   günlerden hesaplanan ay, eski kayıttan küçükse (günlerin bir kısmı silinmişse) eski kayıt korunur. */
+export function monthsFrom(days, oldMonths) {
+  const by = {};
+  for (const x of days) { const m = x.d.slice(0, 7); by[m] = by[m] ? mergeDay(by[m], x) : { ...x }; by[m].g = (by[m].g || 0) + 1; }
+  for (const m of Object.keys(by)) { delete by[m].d; by[m].m = m; by[m].g = days.filter(x => x.d.startsWith(m)).length; }
+  for (const o of oldMonths || []) if (!by[o.m] || (o.n || 0) > (by[o.m].n || 0)) by[o.m] = o;
+  return Object.values(by).sort((a, b) => a.m < b.m ? -1 : 1).slice(-36);
+}
+
 /* hosts: güncel liste, date: listenin tarihi (YYYY-MM-DD), old: önceki radar.json, oldIdx: önceki özetler,
    backfill: [{date, hosts}] eskiden yeniye (ilk çalıştırmada geçmişi doldurmak için) */
 export function buildRadar({ hosts, date, src, old, oldIdx, backfill = [], log = () => {} }) {
   const idx = index(hosts), f = fp(idx);
   let days = ((old && old.days) || []).slice();
-  if (old && old.fp === f && oldIdx) return { radar: { ...old, checked: new Date().toISOString() }, idx: oldIdx, changed: false };
+  if (old && old.fp === f && oldIdx) return { radar: { ...old, months: old.months || monthsFrom(old.days || []), checked: new Date().toISOString() }, idx: oldIdx, changed: false };
   if (!oldIdx && backfill.length > 1) {
     for (let i = 1; i < backfill.length; i++) {
       const r = dayFrom(index(backfill[i - 1].hosts), backfill[i].hosts, backfill[i].date);
@@ -41,13 +62,19 @@ export function buildRadar({ hosts, date, src, old, oldIdx, backfill = [], log =
   } else if (oldIdx) {
     const r = dayFrom(oldIdx, hosts, date);
     if (r.rebase) log("radar: kaynak değişti (" + r.fresh + " fark), yeni başlangıç noktası alındı");
-    else { days = days.filter(x => x.d !== r.d); days.push(r); log("radar:", date, r.n, "yeni,", r.rm, "çıkan"); }
+    else {
+      /* aynı gün içinde birden çok güncelleme olabilir: o günün sayılarına eklenir, üzerine yazılmaz */
+      const same = days.find(x => x.d === r.d);
+      days = days.filter(x => x.d !== r.d); days.push(same ? mergeDay(same, r) : r);
+      log("radar:", date, r.n, "yeni,", r.rm, "çıkan");
+    }
   } else log("radar: ilk liste kaydedildi, fark yarın görünecek");
   days.sort((a, b) => a.d < b.d ? -1 : 1);
   const all = stats(hosts);
+  const months = monthsFrom(days, old && old.months);
   return {
     radar: { updated: new Date().toISOString(), checked: new Date().toISOString(), listDate: date, src, total: hosts.length, fp: f,
-      days: days.slice(-90), all: { th: all.th, br: all.br, free: all.free, trick: all.trick, tr: all.tr } },
+      days: days.slice(-90), months, all: { th: all.th, br: all.br, free: all.free, trick: all.trick, tr: all.tr } },
     idx, changed: true
   };
 }

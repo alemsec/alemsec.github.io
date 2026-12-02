@@ -10,11 +10,15 @@ on:
   # GitHub zamanlanmış işleri yoğunlukta atlayabiliyor; veri kodu değişince de hemen çalışsın
   push:
     branches: [main]
-    paths: ["tools/veri.mjs", "tools/linkkontrol.mjs", "tools/trafik.mjs", ".github/workflows/veri.yml"]
+    paths: ["tools/veri.mjs", "tools/linkkontrol.mjs", "tools/trafik.mjs", "tools/kanal.mjs", "tools/radar.mjs", ".github/workflows/veri.yml"]
   workflow_dispatch:
     inputs:
       link_kontrol:
         description: "Link kontrolünü ve trafik özetini şimdi yolla (normalde haftada bir)"
+        type: boolean
+        default: false
+      kanal:
+        description: "Kanal özetini şimdi kanala gönder (herkese açık; normalde haftada bir)"
         type: boolean
         default: false
 
@@ -51,6 +55,7 @@ jobs:
             git show origin/veri:usom-iz.bin > prev/usom-iz.bin 2>/dev/null || true
             git show origin/veri:link-durum.json > prev/link-durum.json 2>/dev/null || true
             git show origin/veri:trafik-durum.json > prev/trafik-durum.json 2>/dev/null || true
+            git show origin/veri:kanal-durum.json > prev/kanal-durum.json 2>/dev/null || true
           fi
 
       - name: Veriyi topla
@@ -89,6 +94,18 @@ jobs:
         run: |
           node tools/trafik.mjs out prev || true
           [ -f out/trafik-durum.json ] || cp prev/trafik-durum.json out/ 2>/dev/null || true
+
+      # Haftada bir oltalama özeti → Telegram kanalı (herkese açık; sadece sayılar ve marka adları)
+      - name: Kanal özeti (haftalık)
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_KANAL: ${{ secrets.TELEGRAM_KANAL }}
+          LINK_ZORLA: ${{ inputs.kanal }}
+        run: |
+          node tools/kanal.mjs out prev || true
+          [ -f out/kanal-durum.json ] || cp prev/kanal-durum.json out/ 2>/dev/null || true
 
       - name: veri dalına yaz
         run: |

@@ -636,7 +636,7 @@ function radarDraw() {
     (D.length < 7 && !RD.live ? '<p class="mini">' + esc(T("tw.rd.young").replace("{n}", D.length)) + "</p>" : "") +
     (RD.live ? '<p class="src">' + esc(T("tw.rd.livesrc").replace("{t}", fmt(RD.total)).replace("{s}", RD.newest || "")) + "</p>" :
     '<p class="src">' + esc(T("tw.rd.src").replace("{d}", fdate(RD.listDate)).replace("{t}", fmt(RD.total))) + " · " + esc(RD.src === "resmi" ? T("tw.rd.off") : T("tw.rd.mirror")) + "</p>");
-  h += '<a class="out rd-ck" href="kontrol">' + esc(T("tw.rd.check")) + "</a>"; box.innerHTML = h;
+  h += '<a class="out rd-ck" href="kontrol">' + esc(T("tw.rd.check")) + '</a> <a class="out rd-ck" href="rapor">' + esc(T("nav.report")) + "</a>"; box.innerHTML = h;
   const lb = $("#rdlive"); if (lb) lb.hidden = !RD.live;
 }
 const fdate = d => { const x = new Date(d + "T12:00:00Z"); return isNaN(x) ? d : x.toLocaleDateString(loc(), { day: "numeric", month: "short" }); };
