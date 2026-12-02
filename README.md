@@ -45,6 +45,7 @@ sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/linkkontrol.mjs     ölü link kontrolü (haftalık, Telegram'a bildirir)
 tools/trafik.mjs          haftalık ziyaretçi özeti (Umami → Telegram)
 tools/sunucu.mjs          siteyi bilgisayarında açmak için küçük sunucu
+tools/sayac-worker.js     sayaç aracısı (Cloudflare Worker'a yapıştırılır, siteye dahil değil)
 robots.txt  sitemap.xml    arama motorları için (dokunma)
 ```
 
@@ -151,6 +152,8 @@ Site, ziyaretleri **Umami Cloud** ile sayar: çerez yok, kişisel veri yok, bu y
 2. Sitenin ayarlarında **Website ID**'yi kopyala (gizli değil, sayfa kodunda zaten görünür) ve `data/config.js` → `SAYAC: "..."` satırına yaz, sonra `node tools/seo.mjs`. (İstersen ID'yi bana söyle, ben eklerim.)
 3. Kendi ziyaretlerin sayılmasın: kendi tarayıcılarında bir kere `https://alemsec.github.io/#sayac-kapat` aç (geri açmak: `#sayac-ac`).
 4. Haftalık özet Telegram'a gelsin: ücretsiz planda API yok, onun yerine paylaşım linki kullanılır. Umami → Websites → siten → **Edit** → **Share URL**'i aç, çıkan adresi kopyala → GitHub'da `UMAMI_SHARE_URL` gizli anahtarı olarak ekle. (Pro plandaysan `UMAMI_API_KEY` de olur.) Paylaşım linkini kimseyle paylaşma: bilen herkes sayıları görebilir.
+
+**Reklam engelleyicilere takılmasın (isteğe bağlı):** engelleyiciler `umami.is` adresini engeller. Araya ücretsiz bir Cloudflare Worker konur: `tools/sayac-worker.js` dosyasının tamamını Cloudflare → Workers & Pages → Create → Hello World → Edit code'a yapıştır, Deploy. Çıkan `https://…workers.dev` adresini `data/config.js` → `SAYAC_HOST` satırına yaz, `node tools/seo.mjs` çalıştır. Worker kimseye doğrulama (captcha) göstermez; yalnızca bu sitenin sayım isteğini Umami'ye iletir, başka siteler kullanamaz. Worker'a adında `umami`, `analytics`, `stats` geçen bir isim verme, engelleyiciler bu sözcüklere bakar.
 
 ## Ölü link kontrolü (Telegram botu)
 
