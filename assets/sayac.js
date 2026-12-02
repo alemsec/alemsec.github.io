@@ -44,7 +44,8 @@
     try {
       fetch(HOST + "/api/send", {
         method: "POST", keepalive: true, credentials: "omit",
-        headers: { "Content-Type": "application/json" },
+        /* Umami'nin kendi kodu da bu iki başlığı yollar; bulut sunucusu siteyi bunlarla bulur */
+        headers: { "Content-Type": "application/json", "x-umami-website-id": ID, "x-umami-hostname": location.hostname },
         body: JSON.stringify({ type: "event", payload: p })
       }).catch(function () {});
     } catch (e) {}
