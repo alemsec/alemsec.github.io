@@ -24,15 +24,15 @@ window.SITE_CONFIG = {
             yoksa GitHub'da 404 hatası verir)
      Menüden bir öğeyi kaldırmak için satırı sil, sırayı değiştirmek için yerlerini değiştir. */
   NAV: [
-    { k: "nav.home",    href: "index.html",   page: "home" },
-    { k: "nav.about",   href: "index.html#hakkimda" },
-    { k: "nav.vision",  href: "vizyon.html",  page: "vision" },
-    { k: "nav.blog",    href: "blog.html",    page: "blog" },
-    { k: "nav.roadmap", href: "roadmap.html", page: "roadmap", soon: true },
-    { k: "nav.gateway", href: "gateway.html", page: "gateway" },
-    { k: "nav.threat",  href: "tehdit.html",  page: "threat" },
-    { k: "nav.check",   href: "kontrol.html", page: "check" },
-    { k: "nav.contact", href: "index.html#iletisim" }
+    { k: "nav.home",    href: "./",           page: "home" },
+    { k: "nav.about",   href: "./#hakkimda" },
+    { k: "nav.vision",  href: "vizyon",       page: "vision" },
+    { k: "nav.blog",    href: "blog",         page: "blog" },
+    { k: "nav.roadmap", href: "roadmap",      page: "roadmap", soon: true },
+    { k: "nav.gateway", href: "gateway",      page: "gateway" },
+    { k: "nav.threat",  href: "tehdit",       page: "threat" },
+    { k: "nav.check",   href: "kontrol",      page: "check" },
+    { k: "nav.contact", href: "./#iletisim" }
   ],
 
   /* ── SOSYAL HESAPLAR ───────────────────────────────────────────

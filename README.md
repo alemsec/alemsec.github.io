@@ -8,7 +8,7 @@ Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyay�
 
 | Ne yapacaksın | Hangi dosya | Nasıl |
 |---|---|---|
-| **Link eklemek** | `data/links.js` | Yeni satır: `adres \| görünen ad \| kategori`. Örnek: `tryhackme.com \| TryHackMe \| methodology`. Açıklama ve renk istersen sonra eklersin. Kategori kimliklerini `gateway.html?duzenle` sayfasının en üstünde görürsün. |
+| **Link eklemek** | `data/links.js` | Yeni satır: `adres \| görünen ad \| kategori`. Örnek: `tryhackme.com \| TryHackMe \| methodology`. Açıklama ve renk istersen sonra eklersin. Kategori kimliklerini `gateway?duzenle` sayfasının en üstünde görürsün. |
 | **YouTube kanalı eklemek** | `data/links.js` | Yeni satır: `youtube.com/@kanaladi \| Kanal adı \| TR açıklama \| EN açıklama \| youtube/bug`. Küçük YouTube simgesi adresten kendiliğinden gelir. Alt başlıklar: `bug` `malware` `egitim` `belgesel` `kripto` `yazilim` `genel` (yenisi için `data/categories.js`'e `youtube/yeni \| TR ad \| EN ad` satırı ekle). |
 | **Yeni kategori açmak** | `data/categories.js` | Yeni satır: `id \| TR ad \| EN ad \| TR açıklama \| EN açıklama`. Sonra `links.js`'te o id'yi kullan. |
 | **Ana sayfada bölüm gizlemek** | `data/config.js` | `HOME: { about: true, posts: true, gateway: true, contact: true }` satırında istediğini `false` yap. |
@@ -23,7 +23,7 @@ Her şeyi **github.com'dan tarayıcıyla** yapabilirsin (telefondan da): dosyay�
 | **Menü, sosyal hesap, kanal** | `data/config.js` | Satır ekle/sil. |
 | **Sitedeki diğer yazılar** | `data/texts.js` | `tr:` ve `en:` içindeki metni değiştir. |
 
-Yazı dosyalarında kullanabileceklerin: `## Başlık`, `- madde`, `**kalın**`, `*eğik*`, `[yazı](https://link)`, `> alıntı`, kod için üç ters tırnak (kod bloğunun sağ üstünde otomatik **Kopyala** düğmesi çıkar; bloğa tıklayınca kopyalamaz, böylece kelime/satır seçebilirsin). Komut bloğunda her satır `$ ` ile başlıyorsa **Kopyala** `$ `'u almadan kopyalar; çıktı satırı karışıksa olduğu gibi kopyalar. Tek tırnakla yazdığın `kod` parçasına dokununca da kopyalanır. Uzun satırlar için çubuktaki satır-kır düğmesi var. Enter satırı alta geçirir, boş satır yeni paragraf açar. Yazarken hata varsa `blog.html?duzenle` adresi neyin yanlış olduğunu listeler.
+Yazı dosyalarında kullanabileceklerin: `## Başlık`, `- madde`, `**kalın**`, `*eğik*`, `[yazı](https://link)`, `> alıntı`, kod için üç ters tırnak (kod bloğunun sağ üstünde otomatik **Kopyala** düğmesi çıkar; bloğa tıklayınca kopyalamaz, böylece kelime/satır seçebilirsin). Komut bloğunda her satır `$ ` ile başlıyorsa **Kopyala** `$ `'u almadan kopyalar; çıktı satırı karışıksa olduğu gibi kopyalar. Tek tırnakla yazdığın `kod` parçasına dokununca da kopyalanır. Uzun satırlar için çubuktaki satır-kır düğmesi var. Enter satırı alta geçirir, boş satır yeni paragraf açar. Yazarken hata varsa `blog?duzenle` adresi neyin yanlış olduğunu listeler.
 
 ## Klasörler: hangisine dokunacaksın?
 
@@ -43,6 +43,8 @@ assets/                                            ← KOD (dokunma)
 posts/            blog yazıları: liste.txt (yedek liste + gizlenenler) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
 tools/linkkontrol.mjs     ölü link kontrolü (haftalık, Telegram'a bildirir)
+tools/trafik.mjs          haftalık ziyaretçi özeti (GoatCounter → Telegram)
+tools/sunucu.mjs          siteyi bilgisayarında açmak için küçük sunucu
 robots.txt  sitemap.xml    arama motorları için (dokunma)
 ```
 
@@ -50,8 +52,10 @@ robots.txt  sitemap.xml    arama motorları için (dokunma)
 
 `index.html`'e çift tıklamak çoğu şeyi gösterir ama blog ve son yazılar çalışmaz (tarayıcı `file://` ile dosya okutmaz). Doğru yol:
 
-- **VS Code:** *Live Server* eklentisini kur → `index.html`'e sağ tık → *Open with Live Server*.
-- **ya da** klasörde `python3 -m http.server 8000` çalıştır → tarayıcıda `http://localhost:8000`.
+- Klasörde `node tools/sunucu.mjs` çalıştır → tarayıcıda `http://localhost:8000`. GitHub Pages gibi davranır, `/gateway` gibi temiz adresler de açılır.
+- (Live Server ya da `python3 -m http.server` da olur ama menüdeki `/gateway` gibi `.html`'siz adresleri açamazlar.)
+
+**Adresler `.html`'siz:** menü ve linkler `alemsec.github.io/gateway` biçiminde. GitHub Pages bunu `gateway.html` dosyasına kendisi bağlar. Eski `gateway.html` linkleri de çalışır, adres çubuğunda sessizce temizlenir. Yeni bir link yazarken de `.html` koyma.
 
 Değişiklik sonrası **Ctrl+F5**.
 
@@ -85,7 +89,7 @@ tria.ge | Tria.ge | Ücretsiz sandbox | Free sandbox | malware/sandbox | yesil
 - Metin içinde `|` ve `` ` `` kullanma.
 - Bozuk satır yalnızca kendini atlatır, sayfa bozulmaz.
 
-**Kolaylaştırıcı:** adresin sonuna `?duzenle` ekle (`gateway.html?duzenle`). Her linkin "!" kutusu yazılabilir olur; düzeltince *Satırı kopyala*, sonra `links.js`'te aynı satırın yerine yapıştır. Açıklaması boş linkler kesikli çerçeveyle görünür, "Eksikleri göster" yalnızca onları listeler. Hatalı satırlar da bu çubukta yazılır. (Bu mod hiçbir şeyi kaydetmez, sadece kopyalanacak metin üretir. Kapatmak için `config.js` → `EDIT_MODE: false`.)
+**Kolaylaştırıcı:** adresin sonuna `?duzenle` ekle (`gateway?duzenle`). Her linkin "!" kutusu yazılabilir olur; düzeltince *Satırı kopyala*, sonra `links.js`'te aynı satırın yerine yapıştır. Açıklaması boş linkler kesikli çerçeveyle görünür, "Eksikleri göster" yalnızca onları listeler. Hatalı satırlar da bu çubukta yazılır. (Bu mod hiçbir şeyi kaydetmez, sadece kopyalanacak metin üretir. Kapatmak için `config.js` → `EDIT_MODE: false`.)
 
 ## Kategori eklemek
 
@@ -124,7 +128,7 @@ Sıra, ekrandaki sıradır. Uyarı notu doluysa kategori açılınca listenin ü
    ```
    İngilizce başlık/özet istersen `baslik-en:` ve `ozet-en:` satırları ekle (boşsa Türkçesi görünür). Kategori: `malware`, `cti`, `linux`, `gizlilik`, `genel` (`data/config.js` → `BLOG_CATEGORIES`). `yazar:` değeri `data/config.js` → `AUTHORS` içindeki `id` ile aynı olmalı; boş bırakırsan ilk yazar sayılır.
 3. Bloğun altına yazını yaz.
-4. Dosyayı `posts/` klasörüne yükle. Blog, GitHub'daki `posts` klasörüne bakıp yeni yazıyı kendisi bulur (ziyaretçi tarayıcısı 10 dakikada bir yeniler). GitHub'a ulaşılamazsa sadece `liste.txt`'deki yazılar görünür, o yüzden adını oraya da yazmak zararsız bir yedektir. Sorunları görmek için `blog.html?duzenle` aç.
+4. Dosyayı `posts/` klasörüne yükle. Blog, GitHub'daki `posts` klasörüne bakıp yeni yazıyı kendisi bulur (ziyaretçi tarayıcısı 10 dakikada bir yeniler). GitHub'a ulaşılamazsa sadece `liste.txt`'deki yazılar görünür, o yüzden adını oraya da yazmak zararsız bir yedektir. Sorunları görmek için `blog?duzenle` aç.
 
 Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıyı gösterir.
 
@@ -135,8 +139,18 @@ Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıy�
 - **YouTube:** linki satırda tek başına yapıştır. Belirli saniyeden başlasın istersen `?t=90` gibi eklenmiş link de çalışır.
 - **Kendi video dosyan:** `posts/`'a yükle, `![açıklama](video.mp4)`.
 - **Gizlemek/silmek:** yazıya `taslak: evet` yaz ya da `liste.txt`'ye `#ag-izleme.md` satırı ekle. Silmek için dosyayı sil.
-- **Hata bulmak:** `blog.html?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
+- **Hata bulmak:** `blog?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
 - Yazıyı yerelde görmek için siteyi sunucuyla aç (yukarıdaki "Bilgisayarında açmak"); çift tıklayınca blog `file://` ile çalışmaz. GitHub'da sorun olmaz.
+
+## Ziyaretçi sayacı (GoatCounter)
+
+Site, ziyaretleri **GoatCounter** ile sayar: çerez yok, kişisel veri yok, bu yüzden çerez uyarısı da gerekmez. Sayaç kodu sitenin içinde (`assets/vendor/goatcounter.js`), adres `tools/seo.mjs` içindeki `GC` satırında. Siteden dışarı giden tıklamalar (Gateway linkleri dahil) panelde `dis/alanadi` diye görünür.
+
+**Kurulum (bir kere):**
+1. goatcounter.com → **Sign up** → Code alanına `alemsec` yaz (alınmışsa başka bir kod seç, sonra `tools/seo.mjs` içindeki `GC` satırını değiştirip `node tools/seo.mjs` çalıştır).
+2. Panel: `alemsec.goatcounter.com`. Sayılar birkaç dakika içinde gelmeye başlar.
+3. Kendi ziyaretlerin sayılmasın: kendi tarayıcılarında bir kere `https://alemsec.github.io/#toggle-goatcounter` adresini aç.
+4. Haftalık özet Telegram'a gelsin: GoatCounter → Settings → **API** → yeni token, sadece **Read statistics** yetkisi → GitHub'da `GOATCOUNTER_TOKEN` adıyla gizli anahtar olarak ekle. (Telegram kurulumu aşağıda.) Anahtarı kimseye yazma.
 
 ## Ölü link kontrolü (Telegram botu)
 
@@ -158,7 +172,7 @@ Kendi bilgisayarında: `node tools/linkkontrol.mjs` → sonuç `link-raporu.txt`
 - [ ] `config.js`'te GitHub, LinkedIn, Signal vb. adresleri doğru mu?
 - [ ] Olmayan sayfa (`roadmap.html`) `soon: true` mu?
 - [ ] `sayfalar/vizyon.md` metni senin istediğin gibi mi?
-- [ ] `blog.html?duzenle` açınca "sorun yok ✓" yazıyor mu?
+- [ ] `blog?duzenle` açınca "sorun yok ✓" yazıyor mu?
 - [ ] `404.html` içinde "Proje sayfasıysa" notunu okudun mu? (`kullaniciadi.github.io/repo` ise `href="/repo/"` yap.)
 - [ ] Telefonda aç: menü (☰), kategoriler, "!" kutuları, Sorumluluk reddi.
 

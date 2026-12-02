@@ -19,7 +19,7 @@
 
    KISA YAZIM (en kolayı):   adres | görünen ad | kategori
         örnek:   tryhackme.com | TryHackMe | methodology
-        açıklama ve rengi sonra eklersin. Kategori kimlikleri için gateway.html?duzenle aç, en üstte yazar.
+        açıklama ve rengi sonra eklersin. Kategori kimlikleri için gateway?duzenle aç, en üstte yazar.
 
    • kategori sonuna !  : o kategoride en üstte durur.  Örnek:  cti!   forum!   (favoriler sari onların altında)
    • aynı adres 2 kez   : SON satır geçerli olur. Güncellemek için eskisini aramana gerek yok, yeni satırı alta yaz.
@@ -28,7 +28,7 @@
    Silmek      = satırı sil.      Geçici kapatmak = satırın başına  #  koy.
    Satırda  |  ve  `  karakterlerini metin içinde kullanma.
    Hatalı satır sadece kendini bozar; sayfanın geri kalanı çalışır.
-   Hata bulmak için adres sonuna  ?duzenle  ekle:  gateway.html?duzenle
+   Hata bulmak için adres sonuna  ?duzenle  ekle:  gateway?duzenle
    ════════════════════════════════════════════════════════════════ */
 window.GW_LINKS = String.raw`
 

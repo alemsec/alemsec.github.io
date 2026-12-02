@@ -10,11 +10,11 @@ on:
   # GitHub zamanlanmış işleri yoğunlukta atlayabiliyor; veri kodu değişince de hemen çalışsın
   push:
     branches: [main]
-    paths: ["tools/veri.mjs", "tools/linkkontrol.mjs", ".github/workflows/veri.yml"]
+    paths: ["tools/veri.mjs", "tools/linkkontrol.mjs", "tools/trafik.mjs", ".github/workflows/veri.yml"]
   workflow_dispatch:
     inputs:
       link_kontrol:
-        description: "Link kontrolünü şimdi yap (normalde haftada bir)"
+        description: "Link kontrolünü ve trafik özetini şimdi yolla (normalde haftada bir)"
         type: boolean
         default: false
 
@@ -50,6 +50,7 @@ jobs:
             git show origin/veri:radar.json > prev/radar.json 2>/dev/null || true
             git show origin/veri:usom-iz.bin > prev/usom-iz.bin 2>/dev/null || true
             git show origin/veri:link-durum.json > prev/link-durum.json 2>/dev/null || true
+            git show origin/veri:trafik-durum.json > prev/trafik-durum.json 2>/dev/null || true
           fi
 
       - name: Veriyi topla
@@ -75,6 +76,19 @@ jobs:
           node tools/linkkontrol.mjs out prev || true
           # kontrol yarıda kesilirse eski durum kaybolmasın
           [ -f out/link-durum.json ] || cp prev/link-durum.json out/ 2>/dev/null || true
+
+      # Haftada bir ziyaretçi özeti (GoatCounter) → Telegram
+      - name: Trafik özeti (haftalık)
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LINK_ZORLA: ${{ inputs.link_kontrol }}
+        run: |
+          node tools/trafik.mjs out prev || true
+          [ -f out/trafik-durum.json ] || cp prev/trafik-durum.json out/ 2>/dev/null || true
 
       - name: veri dalına yaz
         run: |

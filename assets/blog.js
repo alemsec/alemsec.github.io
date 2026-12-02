@@ -31,7 +31,7 @@ function renderList() {
   const m = posts.filter(p => (cur === "all" || p.category === cur) &&
     words.every(w => norm([pick(p.title), pick(p.summary), catName(p.category)].join(" ")).indexOf(w) > -1));
   list.innerHTML = problemBox() + (failed ? failBox() :
-    m.length ? m.map(p => '<a class="card" href="blog.html?p=' + encodeURIComponent(p.id) + '" data-a="' + esc((Site.author(p.author) || {}).id || "") + '"><div class="h">' + esc(join([catName(p.category), p.date && (Site.fmtDate(p.date) || p.date)])) + "</div><h3>" + esc(pick(p.title)) + "</h3><p>" + esc(pick(p.summary)) + "</p>" + (multi ? '<span class="cby"></span>' : "") + "</a>").join("") :
+    m.length ? m.map(p => '<a class="card" href="blog?p=' + encodeURIComponent(p.id) + '" data-a="' + esc((Site.author(p.author) || {}).id || "") + '"><div class="h">' + esc(join([catName(p.category), p.date && (Site.fmtDate(p.date) || p.date)])) + "</div><h3>" + esc(pick(p.title)) + "</h3><p>" + esc(pick(p.summary)) + "</p>" + (multi ? '<span class="cby"></span>' : "") + "</a>").join("") :
     '<div class="none">' + esc(T(posts.length ? "blog.none" : "blog.empty")) + "</div>");
   if (multi) $$(".card[data-a]", list).forEach(c => {
     const a = Site.author(c.dataset.a), by = $(".cby", c);

@@ -5,3 +5,6 @@ d3 7.9.0 (ISC) - https://github.com/d3/d3
 topojson-client 3.1.0 (ISC) - https://github.com/topojson/topojson-client
 world-atlas 2.0.2 (ISC; veri: Natural Earth, kamu malı) - https://github.com/topojson/world-atlas  -> data/dunya.json
 Tehdit Agi sayfasi (tehdit.html) icin yerel kopya olarak kullanilir.
+
+goatcounter count.js (ISC) - https://github.com/arp242/goatcounter  -> assets/vendor/goatcounter.js
+Ziyaretci sayaci: cerez yok, kisisel veri yok; sayilar alemsec.goatcounter.com panelinde.
