@@ -150,20 +150,39 @@ function runTerm() {
 /* terminal penceresi: ✕ ya da — ile kapanır (eski monitör gibi söner), giriş tek sütuna geçip ortalanır,
    logo gelir ve başlık yeniden çözülür. "terminali aç" ile geri gelir. */
 const hero = $(".hero"), tw = $(".hero .term"), reo = $("#reopen");
+/* logo arada bir ana sayfada belirir: içerik olmayan boş bir noktada süzülüp parlar, birkaç saniye sonra kaybolur */
+(function logoVisit() {
+  if (Site.reduceMotion() || !window.SITE_LOGO) return;
+  let n = 0;
+  const free = (x, y) => { const el = document.elementFromPoint(x, y); return !el || el === document.body || el === document.documentElement || /^(MAIN|SECTION|CANVAS)$/.test(el.tagName) && !el.closest(".hero h1, .term, .cta, .lead, .sh, footer") || el.classList.contains("wrap") || el.classList.contains("hero"); };
+  function show() {
+    if (document.hidden || document.body.classList.contains("is-read")) return later();
+    const s = innerWidth < 700 ? 54 : 78, hh = 70;
+    for (let t = 0; t < 40; t++) {
+      const x = s / 2 + Math.random() * (innerWidth - s), y = hh + s / 2 + Math.random() * (innerHeight - hh - s);
+      if (![[0, 0], [-s / 2, -s / 2], [s / 2, -s / 2], [-s / 2, s / 2], [s / 2, s / 2]].every(([dx, dy]) => free(x + dx, y + dy))) continue;
+      const l = document.createElement("div"); l.className = "lvisit"; l.setAttribute("aria-hidden", "true");
+      l.style.cssText = "left:" + (x - s / 2) + "px;top:" + (y - s / 2) + "px;width:" + s + "px";
+      l.innerHTML = window.SITE_LOGO("lv" + (++n), 30, 1.7); document.body.appendChild(l);
+      setTimeout(() => l.remove(), 7600); break;
+    }
+    later();
+  }
+  function later() { setTimeout(show, 30000 + Math.random() * 35000); }
+  setTimeout(show, 14000 + Math.random() * 10000);
+})();
 function solo(on) {
   const RMx = Site.reduceMotion();
   if (on) {
     tw.classList.add("off");
     setTimeout(() => {
       hero.classList.add("solo"); reo.hidden = false;
-      if (!$(".solo-lg") && window.SITE_LOGO) { const l = document.createElement("div"); l.className = "solo-lg"; l.setAttribute("aria-hidden", "true"); l.innerHTML = window.SITE_LOGO("sl", 30, 1.7); $(".hero-l").prepend(l); }
       $("#ban").dataset.max = "720";
       if (window.Acilis) { Acilis.refit(); if (!RMx) Acilis.decode(); }
       setTimeout(() => $("#tOpen").focus({ preventScroll: true }), 50);
     }, RMx ? 0 : 460);
   } else {
     hero.classList.remove("solo"); reo.hidden = true; $("#ban").dataset.max = "640";
-    const l = $(".solo-lg"); if (l) l.remove();
     if (window.Acilis) Acilis.refit();
     tw.classList.remove("off"); tw.classList.add("on");
     setTimeout(() => tw.classList.remove("on"), 600);

@@ -192,9 +192,10 @@ main>section{border-top:0;padding:44px 0 48px}
 
 /* ── kategori işaretleri: Türkiye bayrağı, X / Telegram / YouTube logoları ── */
 .res{position:relative;isolation:isolate}
-.cmk{position:absolute;z-index:-1;top:6px;right:6px;pointer-events:none;line-height:0}
+.cmk{position:sticky;z-index:-1;top:calc(var(--hh, 64px) + 14px);float:right;height:0;margin-right:6px;pointer-events:none;line-height:0}
+.cmk>svg{position:relative}
 .cmk svg{display:block;width:150px;height:auto}
-.cmk.mk-flag{top:-8px;right:-8px;width:min(420px,52%)}
+.cmk.mk-flag{width:min(420px,52%);margin-right:-8px}
 .cmk.mk-flag svg{width:100%;opacity:.2;-webkit-mask:radial-gradient(ellipse 70% 70% at 55% 45%,#000 35%,transparent 75%);mask:radial-gradient(ellipse 70% 70% at 55% 45%,#000 35%,transparent 75%)}
 .cmk.mk-xx svg{width:120px;fill:#e7eef7;opacity:.07}
 .cmk.mk-tg svg{width:130px;fill:#2aabee;opacity:.11}
