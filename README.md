@@ -157,6 +157,8 @@ Site, ziyaretleri **Umami Cloud** ile sayar: çerez yok, kişisel veri yok, bu y
 
 **Canlı Telegram bildirimi:** siteye dışarıdan biri girince Telegram'a anında "👀 Yeni ziyaretçi 🇹🇷 · Sayfa · Nereden · Cihaz" mesajı gelir (site içinde sayfa değiştirmek mesaj atmaz, IP yazılmaz). Cloudflare → worker → Settings → **Variables and Secrets** → tür *Secret* olarak `TELEGRAM_BOT_TOKEN` ve `TELEGRAM_CHAT_ID` ekle. Dış link tıklamaları da gelsin istersen `TELEGRAM_TIKLAMA` = `1`. Kapatmak için değişkenleri sil.
 
+**Telegram komutları:** bota `/bugun`, `/trafik` (ya da `/trafik 30`), `/canli`, `/linkler`, `/radar` yazınca cevap verir; yalnızca sana (TELEGRAM_CHAT_ID). Worker değişkenlerine `UMAMI_SHARE_URL` (GitHub'dakinin aynısı) ve `TELEGRAM_WEBHOOK_SIR` (kendin uydurduğun uzun rastgele bir kelime) ekle, sonra tarayıcıda bir kere `https://alemsec-veri.alem-cve.workers.dev/tg-kur?k=<TELEGRAM_WEBHOOK_SIR>` aç. `/canli` için Umami'deki paylaşımda **Realtime** işaretli olmalı.
+
 ## Ölü link kontrolü (Telegram botu)
 
 "Canlı veri" işi haftada bir Gateway'deki bütün linkleri dener ve sonucu Telegram'dan sana yollar: ölüler (404, alan adı yok, silinmiş Telegram kanalı), iki denemede de açılmayan şüpheliler ve bot engelleyen siteler (403/429; bunlar çoğu zaman sağlamdır). Geçen haftadan beri bozulanların yanında `YENİ` yazar. X hesapları giriş istediği için denenmez.
