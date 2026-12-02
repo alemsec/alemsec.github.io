@@ -10,8 +10,13 @@ on:
   # GitHub zamanlanmış işleri yoğunlukta atlayabiliyor; veri kodu değişince de hemen çalışsın
   push:
     branches: [main]
-    paths: ["tools/veri.mjs", ".github/workflows/veri.yml"]
+    paths: ["tools/veri.mjs", "tools/linkkontrol.mjs", ".github/workflows/veri.yml"]
   workflow_dispatch:
+    inputs:
+      link_kontrol:
+        description: "Link kontrolünü şimdi yap (normalde haftada bir)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,7 +29,7 @@ concurrency:
 jobs:
   veri:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Kodu al
         uses: actions/checkout@v4
@@ -44,6 +49,7 @@ jobs:
             git show origin/veri:canli.json > prev/canli.json 2>/dev/null || true
             git show origin/veri:radar.json > prev/radar.json 2>/dev/null || true
             git show origin/veri:usom-iz.bin > prev/usom-iz.bin 2>/dev/null || true
+            git show origin/veri:link-durum.json > prev/link-durum.json 2>/dev/null || true
           fi
 
       - name: Veriyi topla
@@ -56,6 +62,19 @@ jobs:
           MYMEMORY_EMAIL: ${{ secrets.MYMEMORY_EMAIL }}         # isteğe bağlı: anahtarsız çevirinin günlük sınırını 10 katına çıkarır
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/veri.mjs out prev
+
+      # Haftada bir ölü link kontrolü; sonucu Telegram botuyla yollar. Hata verse de veri yazılmaya devam eder.
+      - name: Ölü link kontrolü (haftalık)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LINK_ZORLA: ${{ inputs.link_kontrol }}
+        run: |
+          node tools/linkkontrol.mjs out prev || true
+          # kontrol yarıda kesilirse eski durum kaybolmasın
+          [ -f out/link-durum.json ] || cp prev/link-durum.json out/ 2>/dev/null || true
 
       - name: veri dalına yaz
         run: |

@@ -42,7 +42,7 @@ assets/                                            ← KOD (dokunma)
   icons.js  vendor/       simgeler, markdown kütüphaneleri
 posts/            blog yazıları: liste.txt (yedek liste + gizlenenler) + her yazı bir .md + resimler + _sablon.md
 sayfalar/         vizyon.md ve vizyon.en.md (Vizyon sayfasının yazısı)
-tools/check_links.py      ölü link kontrolü (isteğe bağlı)
+tools/linkkontrol.mjs     ölü link kontrolü (haftalık, Telegram'a bildirir)
 robots.txt  sitemap.xml    arama motorları için (dokunma)
 ```
 
@@ -138,9 +138,20 @@ Sıra önemli değil; yazılar tarihe göre dizilir, ana sayfa en yeni 3 yazıy�
 - **Hata bulmak:** `blog.html?duzenle` adresini aç; yazı bulunamadı, tarih yanlış, kategori yok gibi sorunları listeler (`EDIT_MODE` kapalıysa çalışmaz).
 - Yazıyı yerelde görmek için siteyi sunucuyla aç (yukarıdaki "Bilgisayarında açmak"); çift tıklayınca blog `file://` ile çalışmaz. GitHub'da sorun olmaz.
 
-## Ölü link kontrolü (isteğe bağlı)
+## Ölü link kontrolü (Telegram botu)
 
-Klasörde: `python3 tools/check_links.py` → sorunlular `link-raporu.txt`'e yazılır. `403`/`429`, sitenin botları engellemesidir, ölü demek değildir.
+"Canlı veri" işi haftada bir Gateway'deki bütün linkleri dener ve sonucu Telegram'dan sana yollar: ölüler (404, alan adı yok, silinmiş Telegram kanalı), iki denemede de açılmayan şüpheliler ve bot engelleyen siteler (403/429; bunlar çoğu zaman sağlamdır). Geçen haftadan beri bozulanların yanında `YENİ` yazar. X hesapları giriş istediği için denenmez.
+
+**Kurulum (bir kere):**
+1. Telegram'da **@BotFather**'a yaz → `/newbot` → isim ver. Sana bir **token** verir. Anahtarı kimseye yazma.
+2. Yeni botunu açıp **Başlat**'a bas (bot sana ancak böyle yazabilir).
+3. **@userinfobot**'a herhangi bir şey yaz; sana kendi **Id** numaranı söyler.
+4. GitHub → depo → Settings → Secrets and variables → Actions → New repository secret:
+   - `TELEGRAM_BOT_TOKEN` = BotFather'ın verdiği token
+   - `TELEGRAM_CHAT_ID` = userinfobot'un söylediği numara
+5. Denemek için: Actions → "Canlı veri" → Run workflow → "Link kontrolünü şimdi yap" kutusunu işaretle → Run.
+
+Kendi bilgisayarında: `node tools/linkkontrol.mjs` → sonuç `link-raporu.txt`'e yazılır (Telegram'a atmaz).
 
 ## Yayından önce son kontrol
 
