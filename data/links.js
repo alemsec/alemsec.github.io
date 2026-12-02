@@ -544,6 +544,9 @@ x.com/58_158_177_102 | @58_158_177_102 |  |  | x/av
 x.com/G60930953 | @G60930953 |  |  | x/av
 x.com/bsforvt727 | @bsforvt727 |  |  | x/av
 x.com/0x6rss | @0x6rss |  |  | x/av
+x.com/malwrhunterteam | @malwrhunterteam | Yeni malware kampanyalarını çoğu zaman ilk yakalayan hesap | Often the first to spot new malware campaigns | x/av
+x.com/vxunderground | @vxunderground | Malware örnek, kaynak kod ve makale arşivi; üslubu argo | Malware sample, source code and paper archive; crude tone | x/av
+x.com/TheDFIRReport | @TheDFIRReport | Gerçek saldırıların baştan sona analizleri | End-to-end analyses of real intrusions | x/av
 x.com/XenoKovah | @XenoKovah | OpenSecurityTraining2 kurucusu; firmware ve tersine mühendislik | OpenSecurityTraining2 founder; firmware and RE | x/re
 x.com/chompie1337 | @chompie1337 | Windows çekirdek exploit geliştirme | Windows kernel exploit development | x/re
 x.com/5aelo | @5aelo | Project Zero; tarayıcı motoru exploitleri | Project Zero; browser engine exploitation | x/re
@@ -555,6 +558,9 @@ x.com/rhotav | @rhotav | Tersine mühendislik | Reverse engineering | x/re
 x.com/0xZ0F | @0xZ0F |  |  | x/re
 x.com/5mukx | @5mukx | Malware geliştirme ve ofansif araçlar | Malware development and offensive tooling | x/re
 x.com/satoki00 | @satoki00 | CTF ve web güvenliği | CTF and web security | x/re
+x.com/maddiestone | @maddiestone | Zero-day araştırmaları | Zero-day research | x/re
+x.com/wdormann | @wdormann | Zafiyet analizi; yamaların gerçekten işe yarayıp yaramadığı | Vulnerability analysis; whether patches really work | x/re
+x.com/VulnCheck | @VulnCheck | Aktif sömürülen açıklar | Actively exploited vulnerabilities | x/re
 x.com/kaganisildak | @kaganisildak |  |  | x/genel
 x.com/habib_karatas | @habib_karatas |  |  | x/genel
 x.com/skocherhan | @skocherhan |  |  | x/genel
@@ -564,6 +570,15 @@ x.com/MosheTov | @MosheTov |  |  | x/genel
 x.com/0xabc0 | @0xabc0 |  |  | x/genel
 x.com/luminaryxd | @luminaryxd |  |  | x/genel
 x.com/ifsecure | @ifsecure |  |  | x/genel
+x.com/campuscodi | @campuscodi | Günlük siber güvenlik haber özeti; Catalin Cimpanu | Daily security news digest; Catalin Cimpanu | x/genel
+x.com/JohnHultquist | @JohnHultquist | Devlet destekli saldırgan grupları; Google Threat Intelligence | State-backed threat actors; Google Threat Intelligence | x/genel
+x.com/MsftSecIntel | @MsftSecIntel | Microsoft Threat Intelligence | Microsoft Threat Intelligence | x/genel
+x.com/threatinsight | @threatinsight | Proofpoint tehdit araştırmaları | Proofpoint threat research | x/genel
+x.com/Volexity | @Volexity | APT ve olay müdahale raporları | APT and incident response reports | x/genel
+x.com/IntelTechniques | @IntelTechniques | OSINT teknikleri | OSINT techniques | x/genel
+x.com/dutch_osintguy | @dutch_osintguy | OSINT araştırmaları | OSINT research | x/genel
+x.com/Sector035 | @Sector035 | Haftalık OSINT özeti | Weekly OSINT digest | x/genel
+cyberplace.social/@GossiTheDog | Kevin Beaumont (Mastodon) | Güncel tehdit istihbaratı; X'i bırakıp Mastodon'a geçti | Current threat intel; moved from X to Mastodon | x/genel
 
 # ───── Yeni eklenenler (01.12.2026) ─────
 orcascanner.com | Orca Scanner | Kullanıcı adı, e-posta ve telefon numarasını birçok kaynakta arayıp tek rapor çıkarır | Searches usernames, emails and phone numbers across many sources and returns one report | osint,cti
