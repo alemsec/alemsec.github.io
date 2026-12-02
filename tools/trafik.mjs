@@ -34,14 +34,19 @@ if (!SITE || !(KEY || SHARE) || !TOKEN || !CHAT) {
   console.log("Trafik özeti: SAYAC (config.js) / UMAMI_SHARE_URL ya da UMAMI_API_KEY / TELEGRAM_* eksik, atlandı.");
   process.exit(0);
 }
-if (prev && !zorla && Date.now() - Date.parse(prev.son) < HAFTA) {
+/* haftalık: 6,5 günde bir.  aylık: ayın ilk günlerinde, biten ayın özeti (bir kez) */
+const trAy = (t) => new Date(t + 3 * 36e5).toISOString().slice(0, 7);
+const buAy = trAy(Date.now());
+const gecenAy = (() => { const [y, m] = buAy.split("-").map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`; })();
+const haftalik = zorla || !prev || !prev.son || Date.now() - Date.parse(prev.son) >= HAFTA;
+const aylik = prev && prev.son && prev.ay !== gecenAy && trAy(Date.parse(prev.son)) <= gecenAy;   // ilk kurulumda geçmiş ay için rapor yok
+if (!haftalik && !aylik) {
   sakla(prev);
-  console.log("Trafik özeti: bu hafta gönderilmiş, atlandı.");
+  console.log("Trafik özeti: bu hafta gönderilmiş, ay raporu da gönderilmiş; atlandı.");
   process.exit(0);
 }
 
 const simdi = Date.now();
-const bas = simdi - 7 * 864e5, oncekiBas = simdi - 14 * 864e5;
 async function api(p, q) {
   const r = await fetch(`${API}/websites/${SITE}/${p}?` + new URLSearchParams(q), { headers: { Accept: "application/json", ...AUTH }, signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw Object.assign(new Error(p + " → " + r.status), { status: r.status });
@@ -63,45 +68,66 @@ async function shareLogin() {
   AUTH = { "x-umami-share-token": j.token };
 }
 
-let metin;
-try {
-  if (!KEY) await shareLogin();
-  const bu = { startAt: bas, endAt: simdi }, once = { startAt: oncekiBas, endAt: bas };
+const tarihStr = (t) => new Date(t).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" });
+/* İstanbul saatiyle ayın 1'i 00:00 */
+const ayBasi = (ym) => Date.parse(ym + "-01T00:00:00+03:00");
+
+async function rapor(baslik, aralik, bu, once, gunBirim) {
   const [st, stOnce, sayfa, ref, ulke, olay, gun] = await Promise.all([
     api("stats", bu), api("stats", once),
     metric(["path", "url"], bu), metric(["referrer"], bu), metric(["country"], bu), metric(["event"], bu),
-    api("pageviews", { ...bu, unit: "day", timezone: "Europe/Istanbul" }).catch(() => null),
+    api("pageviews", { ...bu, unit: gunBirim, timezone: "Europe/Istanbul" }).catch(() => null),
   ]);
   const n = val(st.visitors), nOnce = val(stOnce.visitors), pv = val(st.pageviews);
   const fark = nOnce ? Math.round(((n - nOnce) / nOnce) * 100) : null;
-  const gunluk = ((gun && (gun.sessions || gun.pageviews)) || []).map((x) => x.y);
-  const tarih = new Date(simdi).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" });
+  const ham = (gun && (gun.sessions || gun.pageviews)) || [], seri = ham.map((x) => x.y);
   const ad = (p) => (!p || p === "/" ? "Ana sayfa" : p.replace(/^\//, "").replace(/\.html$/, ""));
   const ulkeAd = (c) => { try { return new Intl.DisplayNames(["tr"], { type: "region" }).of(c) || c; } catch { return c; } };
   const dis = olay.filter((e) => String(e.x).startsWith("dis:"));
-
   const s = [
-    `📈 alemSecurity haftalık trafik, ${tarih}`,
-    `Son 7 gün: ${n} ziyaretçi, ${pv} sayfa görüntüleme` + (fark === null ? "" : ` (önceki hafta ${nOnce} ziyaretçi, ${fark >= 0 ? "+" : ""}${fark}%)`),
+    baslik,
+    `${aralik}: ${n} ziyaretçi, ${pv} sayfa görüntüleme` + (fark === null ? "" : ` (öncekinde ${nOnce} ziyaretçi, ${fark >= 0 ? "+" : ""}${fark}%)`),
   ];
-  if (gunluk.length) s.push("Günlük: " + gunluk.join(" · "));
+  if (seri.length && seri.length <= 8) s.push("Günlük: " + seri.join(" · "));
+  else if (seri.length) { const mx = Math.max(...seri); const i = seri.indexOf(mx); const gx = Date.parse(String(ham[i].x).replace(" ", "T")); s.push(`En yoğun gün: ${isNaN(gx) ? i + 1 + ". gün" : tarihStr(gx)}, ${mx} ziyaretçi; günlük ortalama ${Math.round(seri.reduce((a, b) => a + b, 0) / seri.length)}`); }
   if (sayfa.length) s.push("", "📄 En çok bakılan sayfalar", ...sayfa.slice(0, 6).map((h) => `• ${ad(h.x)}: ${h.y}`));
   if (ref.length) s.push("", "🔗 Nereden geldiler", ...ref.slice(0, 6).map((r) => `• ${r.x || "doğrudan"}: ${r.y}`));
   if (ulke.length) s.push("", "🌍 Ülkeler", ...ulke.slice(0, 6).map((r) => `• ${ulkeAd(r.x)}: ${r.y}`));
   if (dis.length) s.push("", "🚪 Siteden en çok tıklanan dış linkler", ...dis.slice(0, 8).map((h) => `• ${String(h.x).slice(4)}: ${h.y}`));
   s.push("", "Panel: cloud.umami.is");
-  metin = s.join("\n");
-} catch (e) {
-  metin = e.status === 401 || e.status === 403
-    ? "📈 Trafik özeti alınamadı: Umami erişimi kabul edilmedi (" + e.status + "). " + (KEY ? "API anahtarını kontrol et." : "Paylaşım linki (UMAMI_SHARE_URL) açık mı, doğru mu kontrol et.")
-    : `📈 Trafik özeti alınamadı: ${e.message}.`;
+  return s.join("\n");
 }
-console.log(metin);
 
-const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ chat_id: CHAT, text: metin.slice(0, 4000), disable_web_page_preview: true }),
-});
-if (!r.ok) { const j = await r.json().catch(() => ({})); console.log("Telegram mesajı gitmedi:", r.status, j.description || ""); if (prev) sakla(prev); }
-else sakla({ son: new Date(simdi).toISOString() });
+async function gonder(metin) {
+  console.log(metin, "\n");
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: CHAT, text: metin.slice(0, 4000), disable_web_page_preview: true }),
+  });
+  if (!r.ok) { const j = await r.json().catch(() => ({})); console.log("Telegram mesajı gitmedi:", r.status, j.description || ""); }
+  return r.ok;
+}
+
+const durum = { ...(prev || {}) };
+try {
+  if (!KEY) await shareLogin();
+  if (haftalik) {
+    const bas = simdi - 7 * 864e5;
+    const m = await rapor(`📈 alemSecurity haftalık trafik (${tarihStr(bas)} - ${tarihStr(simdi)})`, "Son 7 gün",
+      { startAt: bas, endAt: simdi }, { startAt: simdi - 14 * 864e5, endAt: bas }, "day");
+    if (await gonder(m)) durum.son = new Date(simdi).toISOString();
+  }
+  if (aylik) {
+    const b = ayBasi(gecenAy), e = ayBasi(buAy) - 1, ob = ayBasi(trAy(b - 864e5));
+    const ayAd = new Date(b + 12 * 36e5).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+    const m = await rapor(`🗓 alemSecurity aylık trafik: ${ayAd}`, ayAd, { startAt: b, endAt: e }, { startAt: ob, endAt: b - 1 }, "day");
+    if (await gonder(m)) durum.ay = gecenAy;
+  }
+} catch (e) {
+  await gonder(e.status === 401 || e.status === 403
+    ? "📈 Trafik özeti alınamadı: Umami erişimi kabul edilmedi (" + e.status + "). " + (KEY ? "API anahtarını kontrol et." : "Paylaşım linki (UMAMI_SHARE_URL) açık mı, doğru mu kontrol et.")
+    : `📈 Trafik özeti alınamadı: ${e.message}.`);
+}
+if (!durum.ay) durum.ay = gecenAy;   // ilk kurulum: geçen ay için geriye dönük rapor yok, bir sonraki ay başında gelir
+sakla(durum);
