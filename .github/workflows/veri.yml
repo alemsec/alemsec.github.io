@@ -52,6 +52,8 @@ jobs:
           VULNCHECK_KEY: ${{ secrets.VULNCHECK_KEY }}
           ABUSECH_KEY: ${{ secrets.ABUSECH_KEY }}   # isteğe bağlı
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # isteğe bağlı; varsa çeviri Claude ile yapılır
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}         # isteğe bağlı, ücretsiz: aistudio.google.com/apikey
+          MYMEMORY_EMAIL: ${{ secrets.MYMEMORY_EMAIL }}         # isteğe bağlı: anahtarsız çevirinin günlük sınırını 10 katına çıkarır
           GITHUB_TOKEN: ${{ github.token }}
         run: node tools/veri.mjs out prev
 

@@ -121,6 +121,18 @@ async function askModel(titles) {
     if (!r.ok) throw new Error("Anthropic HTTP " + r.status);
     const j = await r.json(); return j.content && j.content[0] && j.content[0].text;
   });
+  /* Google Gemini: AI Studio'dan ücretsiz anahtar (kart gerekmez). Ücretsiz katmanda gönderilen metin Google'ın ürün geliştirmesinde kullanılabilir;
+     burada yalnızca herkese açık haber başlıkları gönderiliyor. */
+  const gk = process.env.GEMINI_API_KEY;
+  if (gk) for (const model of [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean)) tries.push(async () => {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", { method: "POST", signal: AbortSignal.timeout(60000),
+      headers: { "content-type": "application/json", "x-goog-api-key": gk },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: TR_SYS }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 2000 } }) });
+    const raw = await r.text();
+    if (!r.ok) throw new Error("Gemini " + model + " HTTP " + r.status + " " + raw.slice(0, 120).replace(/\s+/g, " "));
+    let j; try { j = JSON.parse(raw); } catch { throw new Error("Gemini " + model + " JSON değil"); }
+    return ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join("");
+  });
   if (gt) for (const model of [process.env.TR_MODEL_GH, "openai/gpt-4.1", "openai/gpt-4o"].filter(Boolean)) tries.push(async () => {
     const r = await fetch("https://models.github.ai/inference/chat/completions", { method: "POST", signal: AbortSignal.timeout(60000),
       headers: { "content-type": "application/json", authorization: "Bearer " + gt, accept: "application/json" },
@@ -134,9 +146,30 @@ async function askModel(titles) {
     try { const out = parseTrReply(await t(), titles.length); if (out) return out; log("çeviri: yanıt biçimi geçersiz"); } catch (e) { log("çeviri:", String(e.message || e)); }
   }
   /* son çare: anahtarsız makine çevirisi (kalitesi daha düşük ama başlık İngilizce kalmaz) */
+  const mm = await myMemory(titles);
+  if (mm) { log("çeviri: MyMemory kullanıldı (" + mm.filter(Boolean).length + "/" + titles.length + ")"); return mm; }
   const mt = await machineTr(titles);
   if (mt) { log("çeviri: makine çevirisi kullanıldı"); return mt; }
   return null;
+}
+/* MyMemory: anahtarsız, ücretsiz (adressiz günde ~5.000, MYMEMORY_EMAIL verilirse ~50.000 karakter).
+   Başlık başına bir istek; çevrilemeyen başlık İngilizce kalır, ötekiler yine Türkçe olur. */
+export function mmText(j) {
+  const t = j && j.responseData && j.responseData.translatedText, st = j && Number(j.responseStatus);
+  if (!t || (st && st !== 200) || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(t)) return null;
+  return String(t).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim().slice(0, 300) || null;
+}
+async function myMemory(titles) {
+  const em = process.env.MYMEMORY_EMAIL, out = [];
+  for (const t of titles) {
+    const q = String(t).replace(/\s+/g, " ").slice(0, 450);
+    const j = await get("https://api.mymemory.translated.net/get?langpair=en%7Ctr&q=" + encodeURIComponent(q) + (em ? "&de=" + encodeURIComponent(em) : ""), { json: true }, 1);
+    const s = mmText(j); out.push(s);
+    if (!s && j && /MYMEMORY WARNING/i.test(JSON.stringify(j))) { log("çeviri: MyMemory günlük sınırı doldu"); break; }
+    await new Promise(r => setTimeout(r, 350));
+  }
+  while (out.length < titles.length) out.push(null);
+  return out.some(Boolean) ? out : null;
 }
 /* Tüm başlıklar tek istekte, satır satır: başlık başına istek atınca paylaşılan Actions IP'leri hemen 429 alıyor */
 export function splitMt(j, n) {
@@ -159,8 +192,8 @@ export async function translate(items, old) {
   const todo = items.filter(x => !x.tr);
   if (!todo.length) return items;
   const out = await askModel(todo.map(x => x.t));
-  if (out) todo.forEach((x, i) => { x.tr = out[i]; });
-  log("çeviri:", out ? todo.length + " başlık çevrildi" : "yapılamadı, İngilizce kalacak", "(önbellekten " + (items.length - todo.length) + ")");
+  if (out) todo.forEach((x, i) => { if (out[i]) x.tr = out[i]; });
+  log("çeviri:", out ? out.filter(Boolean).length + "/" + todo.length + " başlık çevrildi" : "yapılamadı, İngilizce kalacak", "(önbellekten " + (items.length - todo.length) + ")");
   return items;
 }
 async function news(old) {

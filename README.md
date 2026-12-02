@@ -226,3 +226,13 @@ Sitede bir şey değiştikten sonra `node tools/seo.mjs` çalıştır (tekrar ç
 
 Google Search Console doğrulama etiketi (`google-site-verification`) `index.html` içinde, seo bloğunun dışında durur.
 
+## Haber çevirisi (ücretsiz seçenekler)
+
+`tools/veri.mjs` başlıkları sırayla şunlarla çevirmeyi dener; ilk çalışan kullanılır, çevrilen başlık bir sonraki çalışmada önbellekten gelir:
+
+1. `ANTHROPIC_API_KEY` (ücretli, Claude Console)
+2. `GEMINI_API_KEY` (ücretsiz: aistudio.google.com/apikey, kart gerekmez; ücretsiz katmanda metin Google'ın ürün geliştirmesinde kullanılabilir, burada yalnızca herkese açık haber başlıkları gider)
+3. GitHub Models (`GITHUB_TOKEN`, ek anahtar gerekmez; şu an GitHub tarafında "OK" dönüyor)
+4. MyMemory (anahtarsız; adressiz günde ~5.000 karakter, `MYMEMORY_EMAIL` secret'ı verilirse ~50.000)
+5. Hiçbiri olmazsa başlık İngilizce kalır ("EN" rozeti)
+
