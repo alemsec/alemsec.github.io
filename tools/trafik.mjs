@@ -49,7 +49,7 @@ if (!haftalik && !aylik) {
 const simdi = Date.now();
 async function api(p, q) {
   const r = await fetch(`${API}/websites/${SITE}/${p}?` + new URLSearchParams(q), { headers: { Accept: "application/json", ...AUTH }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw Object.assign(new Error(p + " → " + r.status), { status: r.status });
+  if (!r.ok) { console.log("umami:", p, "→", r.status, (await r.text().catch(() => "")).slice(0, 160).replace(/ey[\w-]{20,}\.[\w-]+\.[\w-]+/g, "[anahtar]")); throw Object.assign(new Error(p + " → " + r.status), { status: r.status }); }
   return r.json();
 }
 const val = (x) => (x && typeof x === "object" ? x.value : x) || 0;
@@ -74,6 +74,7 @@ async function shareLogin() {
   for (const a of adaylar) {
     const r = await fetch(`${a}/share/${m[2]}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) }).catch(() => null);
     son = r ? r.status : 0;
+    console.log("paylaşım:", a.replace(/^https?:\/\/[^/]+/, ""), "→", son || "bağlantı yok");   // kod/anahtar yazılmaz
     if (r && r.ok) { const x = await r.json().catch(() => null); if (x && x.token) { j = x; API = a; break; } }
   }
   if (!j) throw Object.assign(new Error("paylaşım linki açılmadı → " + son), { status: son === 401 || son === 403 ? son : 0 });
