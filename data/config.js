@@ -16,6 +16,11 @@ window.SITE_CONFIG = {
   /* Saatlik veri (haber akışı, fidye/açık sayıları) bu daldan okunur: .github/workflows/veri.yml yazar */
   DATA_BRANCH: "veri",
 
+  /* Ziyaretçi sayacı (Umami Cloud, çerezsiz). cloud.umami.is → Websites → siten → "Website ID" buraya.
+     Boş bırakırsan sayaç hiç çalışmaz. Değiştirdikten sonra  node tools/seo.mjs  çalıştır. */
+  SAYAC: "",
+  SAYAC_HOST: "https://cloud.umami.is",
+
   /* ── ÜST MENÜ ──────────────────────────────────────────────────
      k    : data/texts.js içindeki metin anahtarı (TR/EN yazı orada)
      href : gidilecek adres

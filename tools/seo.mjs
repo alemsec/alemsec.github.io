@@ -19,9 +19,10 @@ const SITE = "https://alemsec.github.io/";
 /* görsel değişince adres de değişsin: Telegram, X ve WhatsApp önizlemeyi adrese göre önbelleğe alır */
 const OG = SITE + "assets/og.png?v=" + createHash("sha1").update(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "assets/og.png"))).digest("hex").slice(0, 8);
 /* arama sonuçlarında öne çıkacak sayfalar önce; 404 haritaya girmez */
-/* Ziyaretçi sayacı: alemsec.goatcounter.com (çerezsiz). Kapatmak için "" yap ve bu dosyayı çalıştır. */
-const GC = "alemsec";
-const GC_URL = GC ? "https://" + GC + ".goatcounter.com" : "";
+/* Ziyaretçi sayacı (Umami, çerezsiz): data/config.js → SAYAC (Website ID) ve SAYAC_HOST. Boşsa sayaç eklenmez. */
+const CFG = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data/config.js"), "utf8");
+const SAYAC = (CFG.match(/^\s*SAYAC:\s*"([^"]*)"/m) || [])[1] || "";
+const SAYAC_HOST = SAYAC ? ((CFG.match(/^\s*SAYAC_HOST:\s*"([^"]*)"/m) || [])[1] || "https://cloud.umami.is").replace(/\/$/, "") : "";
 const PAGES = ["index.html", "kontrol.html", "tehdit.html", "rapor.html", "gateway.html", "blog.html", "vizyon.html"];
 const PRIO = { "index.html": "1.0", "kontrol.html": "0.9", "tehdit.html": "0.9", "rapor.html": "0.8", "gateway.html": "0.8", "blog.html": "0.6", "vizyon.html": "0.5" };
 
@@ -55,14 +56,14 @@ function head(file, html) {
       ]
     }) + "</script>" : "",
     '<link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
-    GC_URL ? '<script data-goatcounter="' + GC_URL + '/count" async src="assets/vendor/goatcounter.js"></script>' : "",
+    SAYAC ? '<script defer src="assets/sayac.js"></script>' : "",
     '<!-- seo:bitir -->'
   ].filter(Boolean).join("\n");
   html = html.replace(/<!-- seo:basla[\s\S]*?<!-- seo:bitir -->\n?/, "");
   /* eski tekil og:image/og:url varsa çakışmasın */
   html = html.replace(/<meta property="og:(?:url|image)" content="[^"]*">/g, "");
-  /* sayaca izin: CSP connect-src içinde goatcounter adresi olsun (yoksa tarayıcı sayımı engeller) */
-  html = html.replace(/(connect-src [^;"]*?)(?: https:\/\/[a-z0-9-]+\.goatcounter\.com)?(;|")/, (m, a, b) => a + (GC_URL ? " " + GC_URL : "") + b);
+  /* sayaca izin: CSP connect-src içinde sayaç adresi olsun (yoksa tarayıcı engeller); eski goatcounter adresi silinir */
+  html = html.replace(/(connect-src [^;"]*?)((?: https:\/\/[a-z0-9-]+\.(?:goatcounter\.com|umami\.is))*)(;|")/, (m, a, old, b) => a + (SAYAC_HOST ? " " + SAYAC_HOST : "") + b);
   return html.replace(/<title>/, block + "\n<title>");
 }
 

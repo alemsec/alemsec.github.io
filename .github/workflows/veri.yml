@@ -82,12 +82,12 @@ jobs:
           # kontrol yarıda kesilirse eski durum kaybolmasın
           [ -f out/link-durum.json ] || cp prev/link-durum.json out/ 2>/dev/null || true
 
-      # Haftada bir ziyaretçi özeti (GoatCounter) → Telegram
+      # Haftada bir ziyaretçi özeti (Umami) → Telegram
       - name: Trafik özeti (haftalık)
         continue-on-error: true
         timeout-minutes: 2
         env:
-          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          UMAMI_API_KEY: ${{ secrets.UMAMI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           LINK_ZORLA: ${{ inputs.link_kontrol }}
