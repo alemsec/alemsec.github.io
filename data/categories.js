@@ -16,7 +16,7 @@
    ════════════════════════════════════════════════════════════════ */
 window.GW_CATEGORIES = String.raw`
 methodology | Metodoloji | Methodology | Saldırı–savunma metodolojisi ve öğrenme platformları. | Attack–defense methodology and learning platforms.
-malware | Malware | Malware | Zararlı yazılım analizi, örnek paylaşımı ve tersine mühendislik araçları. | Malware analysis, sample sharing and reverse-engineering tools. | Bu kategorideki bazı bağlantılar gerçek zararlı yazılım barındırır. Kırmızı ⚠ ile işaretlileri yalnızca izole bir sanal makinede aç. | Some links in this category host real malware. Open the ones marked with a red ⚠ only inside an isolated virtual machine.
+malware | Malware | Malware | Zararlı yazılım analizi, örnek paylaşımı ve tersine mühendislik araçları. | Malware analysis, sample sharing and reverse-engineering tools. | Bu kategorideki bazı bağlantılar gerçek zararlı yazılım barındırır. Kırmızı ⚠ ile işaretlileri yalnızca izole bir sanal makinede aç. Ücretsiz sandboxlara yüklediğin dosya ve rapor herkese açık olur: şirket ya da kişisel dosya yükleme. | Some links in this category host real malware. Open the ones marked with a red ⚠ only inside an isolated virtual machine. Files sent to free sandboxes are made public along with the report: never upload company or personal files.
   malware/ornek | Örnek arşivleri | Sample archives
   malware/sandbox | Sandbox ve analiz | Sandbox and analysis
   malware/re | Tersine mühendislik | Reverse engineering

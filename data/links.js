@@ -44,6 +44,9 @@ vulnhub.com | VulnHub | Canlı deneyim için zafiyetli makineler | Vulnerable VM
 pentesterlab.com | PentesterLab | Kendini test et | Test yourself | methodology
 pwn.college |  | Düşük seviye tersine mühendislik | Low-level reverse engineering | methodology | sari,mor
 
+gchq.github.io/CyberChef | CyberChef | Kod çözme, base64, XOR, hash ve veri dönüştürme için "siber İsviçre çakısı" | The "cyber Swiss Army knife" for decoding, base64, XOR, hashing and data transforms | methodology,malware/re | sari,yesil
+github.com/swisskyrepo/PayloadsAllTheThings | PayloadsAllTheThings | Web ve pentest payload başvuru kaynağı | Reference collection of web and pentest payloads | methodology,malware/shell | sari
+picoctf.org | picoCTF | Yeni başlayanlar için en iyi ücretsiz CTF ve pratik alanı | The best free CTF and practice ground for beginners | methodology | yesil
 hacktricks.wiki | HackTricks | Pentest ve red team bilgi tabanı | Pentest and red-team knowledge base | methodology,blog | sari,mor
 ost2.fyi/Learning-Paths.html | OpenSecurityTraining2 | Bedava, ciddi eğitim: öğrenme yolları; tersine mühendislik, Windows ve firmware güvenliği | Free, serious training: learning paths for reverse engineering, Windows and firmware security | methodology | sari,yesil
 hackers-arise.com | Hackers-Arise | Master OTW’den etik hacking: ücretsiz yazılar, ücretli canlı kurslar | Ethical hacking from Master OTW: free articles, paid live courses | methodology,blog
@@ -54,7 +57,7 @@ medium.com/katies-five-cents/a-cyber-threat-intelligence-self-study-plan-part-2-
 # ───── Malware (malware) · 44 ─────
 bazaar.abuse.ch | MalwareBazaar | Zararlı örnek çekmek için standart; API’si var | The standard place to pull samples; has an API | malware/ornek | kirmizi
 threatfox.abuse.ch | ThreatFox | IOC paylaşım platformu (abuse.ch) | IOC sharing platform (abuse.ch) | malware/ioc,cti
-tria.ge | Triage | Hızlı, ücretsiz sandbox; raporu okunur | Fast, free sandbox with readable reports | malware/sandbox | yesil
+tria.ge | Triage | Hızlı, ücretsiz sandbox; okunur rapor ve otomatik zararlı yapılandırması çıkarma. Gönderilenler herkese açık, silinemez | Fast, free sandbox with readable reports and automatic malware config extraction. Submissions are public and can't be deleted | malware/sandbox | yesil,sari
 intezer.com |  | Kod benzerlik analizi | Code similarity analysis | malware/sandbox
 ghidra-sre.org |  | Tersine mühendislik aracı | Reverse engineering tool | malware/re | mor
 vx-underground.org |  | Zararlı yazılım arşivi | Malware archive | malware/ornek | kirmizi,sari
@@ -72,7 +75,7 @@ revshells.com |  | Reverse shell üretici | Reverse shell generator | malware/sh
 github.com/rootkit-io/awesome-malware-development | Awesome Malware Development | Malware geliştirme kaynaklarının derlemesi; kalan her şeyin dizini | Curated malware-development resources; an index of everything else | malware/dev,index
 gtfobins.github.io |  | Yetki yükseltme listesi | Privilege escalation list | malware/shell
 docguard.io |  | Zararlı belge analizi | Malicious document analysis | malware
-capesandbox.com |  | CAPE sandbox’ı | CAPE sandbox | malware/sandbox
+capesandbox.com | CAPE | Zararlıdan yapılandırma ve asıl yükü çıkarmada en iyisi; ücretsiz sürüm hesap açtıktan sonra elle onay ister | Best at extracting malware configs and payloads; the free instance needs manual account activation | malware/sandbox | mor
 lolbas-project.github.io |  | LOLBAS listesi | LOLBAS list | malware/shell
 offsec.tools |  | Offsec araç arama | Offsec tool search | malware/shell
 dnspy.io |  | dnSpy .NET aracı | dnSpy .NET tool | malware/re
@@ -80,10 +83,13 @@ urlhaus.abuse.ch | URLhaus | Zararlı URL listesi (abuse.ch) | Malicious URL fee
 feodotracker.abuse.ch |  | Botnet C2 listesi | Botnet C2 tracker | malware/ioc,cti
 sslbl.abuse.ch |  | Kötü SSL sertifikaları | Bad SSL certificates | malware/ioc,cti
 yaraify.abuse.ch |  | YARA ile tarama | YARA scanning | malware/ioc,cti
-any.run |  | İnteraktif sandbox | Interactive sandbox | malware/sandbox,cti
-hybrid-analysis.com |  | Ücretsiz sandbox | Free sandbox | malware/sandbox,cti
+any.run | ANY.RUN | Etkileşimli sandbox: zararlıyı kendin tıklayarak çalıştırırsın. Ücretsiz planda analizler herkese açık | Interactive sandbox: you click through the malware yourself. Free-plan analyses are public | malware/sandbox,cti | yesil,sari
+hybrid-analysis.com | Hybrid Analysis | CrowdStrike Falcon Sandbox altyapısıyla ücretsiz sandbox; ayda 30 dosya yükleme sınırı | Free sandbox powered by CrowdStrike Falcon Sandbox; 30 uploads a month | malware/sandbox,cti
+opentip.kaspersky.com | Kaspersky OpenTIP | Kaspersky'nin ücretsiz tehdit portalı ve bulut sandbox'ı; ücretsizlerde nadir olan gizli gönderim seçeneği var | Kaspersky's free threat portal and cloud sandbox; offers private submission, rare among free tools | malware/sandbox,cti | sari
+docguard.io | DocGuard | Word, Excel ve PDF eklerinde uzman yapısal analiz; VirusTotal'ın belge motorlarından biri | Structural analysis specialised in Office and PDF attachments; one of VirusTotal's document engines | malware/sandbox
+metadefender.com | MetaDefender Cloud | OPSWAT'ın 20'den fazla antivirüs motoruyla dosya, URL ve IP taraması; hesap gerekmez | OPSWAT's scanner with 20+ antivirus engines for files, URLs and IPs; no account needed | malware/sandbox,cti | yesil
 threat.zone | Threat.Zone | Malwation'ın hipervizör tabanlı sandbox'ı: Windows, Linux, macOS, Android; ücretsiz planda günde 50 analiz | Malwation's hypervisor-level sandbox for Windows, Linux, macOS and Android; free plan: 50 submissions a day | malware/sandbox,cti | sari
-joesandbox.com |  | Detaylı sandbox | Deep sandbox | malware/sandbox,cti
+joesandbox.com | Joe Sandbox | En derin raporları veren sandbox; ücretsiz Cloud Basic sürümünde analizler herkese açık | The deepest reports of any sandbox; the free Cloud Basic tier publishes analyses | malware/sandbox,cti | sari
 malware-traffic-analysis.net |  | Ağ trafiği vakaları | PCAP case studies | malware/sandbox
 github.com/mandiant/capa |  | Yetenek tespiti | Capability detection | malware/re | mor
 github.com/mandiant/flare-floss |  | Gizli string çıkarma | Hidden string extraction | malware/re
@@ -100,6 +106,8 @@ arkime.com |  | Paket yakalama | Packet capture | malware/sandbox
 
 # ───── CTI (Siber Tehdit İstihbaratı) (cti) · 100 ─────
 shodan.io |  | İnternet cihaz arama | Internet device search | cti
+www.cisa.gov/known-exploited-vulnerabilities-catalog | CISA KEV | Gerçekte sömürülen açıkların resmî listesi: yama önceliği için ilk bakılacak yer | Official list of vulnerabilities exploited in the wild: the first stop for patch priority | cti | sari
+detection.fyi | detection.fyi | Hazır Sigma, YARA ve diğer tespit kurallarında arama | Search across ready-made Sigma, YARA and other detection rules | cti,malware/ioc | sari
 censys.io |  | İnternet tarama motoru | Internet scan engine | cti
 # KAPANDI (BinaryEdge 31.03.2025’te kapatıldı): binaryedge.io |  | Saldırı yüzeyi taraması | Attack surface scanning | cti
 onyphe.io |  | Siber savunma araması | Cyber defense search | cti
