@@ -78,7 +78,7 @@ async function shareLogin() {
     if (r && r.ok) { const x = await r.json().catch(() => null); if (x && x.token) { j = x; API = a; break; } }
   }
   if (!j) throw Object.assign(new Error("paylaşım linki açılmadı → " + son), { status: son === 401 || son === 403 ? son : 0 });
-  AUTH = { "x-umami-share-token": j.token };
+  AUTH = { "x-umami-share-token": j.token, "x-umami-share-context": "1" };   // Umami paylaşım sayfası da ikisini birlikte yollar
 }
 
 const tarihStr = (t) => new Date(t).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "long" });
