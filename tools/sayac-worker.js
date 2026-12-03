@@ -52,7 +52,7 @@ export default {
       headers: { "Content-Type": "application/json", "User-Agent": ua, "x-umami-client-ip": ip },
       body: JSON.stringify({ type: "event", payload: body.payload }),
     });
-    if (r.ok && env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) ctx.waitUntil(notify(env, body.payload, ua, req.cf || {}).catch(() => {}));
+    if (r.ok && env && env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) ctx.waitUntil(notify(env, body.payload, ua, req.cf || {}, ip).catch(() => {}));
     return new Response(await r.text(), { status: r.status, headers: { ...cors, "Content-Type": "application/json" } });
   },
 };
@@ -66,7 +66,7 @@ function device(ua) {
   return `${mob} ${os}, ${br}`;
 }
 const PAGE = { "/": "Ana sayfa", "/kontrol": "Link kontrol", "/tehdit": "Tehdit Ağı", "/gateway": "Gateway", "/blog": "Blog", "/vizyon": "Vizyon", "/rapor": "Aylık rapor" };
-async function notify(env, p, ua, cf) {
+async function notify(env, p, ua, cf, ip) {
   if (p.name) {
     // dış link tıklaması: sadece adı "dis:" ile başlayanlar
     if (!String(p.name).startsWith("dis:")) return;
@@ -81,8 +81,13 @@ async function notify(env, p, ua, cf) {
     `Sayfa: ${PAGE[p.url] || p.url || "?"}`,
     `Nereden: ${from}`,
     device(ua),
-  ].join("\n");
-  return send(env, t);
+  ];
+  if (env.TELEGRAM_IP !== "0") {                               // kapatmak için TELEGRAM_IP = 0
+    const yer = [cf.city, cf.region, (cf.country ? ULKE(cf.country) : "")].filter((x, i, a) => x && a.indexOf(x) === i).join(", ");
+    t.push("", `IP: ${ip || "?"}`, `Yer: ${yer || "?"} (IP'den tahmini)`);
+    if (cf.asOrganization) t.push(`Operatör: ${cf.asOrganization}${cf.asn ? " (AS" + cf.asn + ")" : ""}`);
+  }
+  return send(env, t.join("\n"));
 }
 async function send(env, text) {
   await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
