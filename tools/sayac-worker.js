@@ -11,7 +11,8 @@
      TELEGRAM_CHAT_ID   = @userinfobot'un söylediği numara
    Sadece siteye DIŞARIDAN girişte mesaj gelir (site içinde sayfa değiştirmek mesaj atmaz). Kapatmak için değişkenleri sil.
    Mesajda IP adresi, IP'den tahmin edilen şehir/ülke, operatör, cihaz, sayfa ve nereden gelindiği yazar. IP hiçbir yere kaydedilmez.
-   IP satırlarını kapatmak için Secret/Text değişkeni ekle:  TELEGRAM_IP = 0
+   IP satırlarını kapatmak için Text değişkeni ekle:  TELEGRAM_IP = 0
+   Site içinde sayfa değiştirenler de mesaj atsın istersen:  TELEGRAM_HEPSI = 1
 
    TELEGRAM KOMUTLARI (isteğe bağlı): bota /trafik, /bugun, /canli, /linkler, /radar yazınca cevap verir.
    Ek değişkenler (Secret):
@@ -74,11 +75,12 @@ async function notify(env, p, ua, cf, ip) {
     if (env.TELEGRAM_TIKLAMA !== "1") return;   // tıklama bildirimi ayrıca açılır (TELEGRAM_TIKLAMA = 1)
     return send(env, `🚪 ${PAGE[p.url] || p.url} sayfasından ${String(p.name).slice(4)} linkine tıklandı`);
   }
-  if (p.referrer && /^\//.test(p.referrer)) return;          // site içi gezinme: mesaj yok
+  const ici = !!(p.referrer && /^\//.test(p.referrer));
+  if (ici && env.TELEGRAM_HEPSI !== "1") return;              // site içi gezinme: mesaj yok (TELEGRAM_HEPSI = 1 ile açılır)
   let from = "doğrudan / uygulama";
-  try { if (p.referrer) from = new URL(p.referrer).hostname.replace(/^www\./, ""); } catch {}
+  try { if (p.referrer) from = ici ? "site içi: " + (PAGE[p.referrer] || p.referrer) : new URL(p.referrer).hostname.replace(/^www\./, ""); } catch {}
   const t = [
-    `👀 Yeni ziyaretçi ${FLAG(cf.country)} ${cf.country || ""}`.trim(),
+    `${ici ? "🔁 Sayfa değiştirdi" : "👀 Yeni ziyaretçi"} ${FLAG(cf.country)} ${cf.country || ""}`.trim(),
     `Sayfa: ${PAGE[p.url] || p.url || "?"}`,
     `Nereden: ${from}`,
     device(ua),
