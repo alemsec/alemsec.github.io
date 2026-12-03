@@ -10,7 +10,8 @@
      TELEGRAM_BOT_TOKEN = BotFather'ın verdiği token
      TELEGRAM_CHAT_ID   = @userinfobot'un söylediği numara
    Sadece siteye DIŞARIDAN girişte mesaj gelir (site içinde sayfa değiştirmek mesaj atmaz). Kapatmak için değişkenleri sil.
-   IP adresi mesaja yazılmaz; yalnızca ülke, cihaz, sayfa ve nereden gelindiği.
+   Mesajda IP adresi, IP'den tahmin edilen şehir/ülke, operatör, cihaz, sayfa ve nereden gelindiği yazar. IP hiçbir yere kaydedilmez.
+   IP satırlarını kapatmak için Secret/Text değişkeni ekle:  TELEGRAM_IP = 0
 
    TELEGRAM KOMUTLARI (isteğe bağlı): bota /trafik, /bugun, /canli, /linkler, /radar yazınca cevap verir.
    Ek değişkenler (Secret):
