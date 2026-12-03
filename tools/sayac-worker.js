@@ -112,10 +112,11 @@ async function bot(req, env, yol) {
     const eksik = ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "TELEGRAM_WEBHOOK_SIR", "UMAMI_SHARE_URL"].filter((k) => !env[k]);
     if (eksik.length) return yazi("Olmadı: worker'da şu değişkenler yok ya da boş: " + eksik.join(", ") + ". Settings → Variables and Secrets'tan ekle, sonra Deploy.", 400);
     if ((new URL(req.url).searchParams.get("k") || "").trim() !== String(sir).trim()) return yazi("Olmadı: adresin sonundaki şifre TELEGRAM_WEBHOOK_SIR ile aynı değil. Büyük-küçük harfe dikkat.", 403);
+    if (!/^[A-Za-z0-9_-]{1,256}$/.test(String(sir))) return yazi("Olmadı: TELEGRAM_WEBHOOK_SIR'da izin verilmeyen karakter var. Yalnızca İngilizce harf (a-z, A-Z), rakam, _ ve - olabilir; boşluk, Türkçe harf (ç ğ ı ö ş ü) ve diğer işaretler olmaz. Cloudflare'de bu Secret'ı Edit ile yeniden yaz, Deploy et, adresi yeni şifreyle aç.", 400);
     const api = (m, b) => fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${m}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
     const w = await api("setWebhook", { url: new URL("/tg", req.url).href, secret_token: sir, allowed_updates: ["message"], drop_pending_updates: true });
     await api("setMyCommands", { commands: KOMUTLAR.map(([c, d]) => ({ command: c, description: d })) });
-    return yazi(w.ok ? "Tamam: bot bağlandı. Telegram'da botuna /yardim yaz." : "Olmadı, Telegram şunu dedi: " + (w.description || "bilinmeyen hata") + " (TELEGRAM_BOT_TOKEN doğru mu?)");
+    return yazi(w.ok ? "Tamam: bot bağlandı. Telegram'da botuna /yardim yaz." : "Olmadı, Telegram şunu dedi: " + (w.description || "bilinmeyen hata") + (/token|unauthorized|not found/i.test(w.description || "") && !/secret/i.test(w.description || "") ? " (TELEGRAM_BOT_TOKEN doğru mu?)" : ""));
   }
 
   if (!sir || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return new Response("", { status: 404 });
