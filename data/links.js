@@ -158,6 +158,7 @@ ivre.rocks |  | Ağ keşif çerçevesi | Network recon framework | cti
 intelligencesecurity.io |  |  |  | cti
 behindtheemail.com |  | E-posta OSINT’i | Email OSINT | cti,osint
 whatsmyname.app | WhatsMyName | Kullanıcı adını yüzlerce sitede arar (yeni adres) | Searches a username across hundreds of sites (new address) | cti,osint
+osint.industries | OSINT Industries | E-posta, telefon ve kullanıcı adına bağlı hesapları anlık bulan ücretli OSINT servisi (araştırmacılar için) | Paid OSINT service that finds accounts tied to an email, phone or username in real time (for investigators) | cti,osint
 osint.link |  | OSINT bağlantı dizini | OSINT link index | cti,index,osint
 osintframework.com |  | OSINT araç dizini | OSINT tool index | cti,index,osint | yesil
 osint.al |  | Bağlantı derlemesi | Link aggregator | cti,index
